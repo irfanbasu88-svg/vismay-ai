@@ -1,0 +1,2051 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Vismay AI - Simple GST, E-Way, Voice &amp; AI Billing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; }
+    @media print {
+      body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+      body > *:not(#printableArea) { display: none !important; }
+      #printableArea { display: block !important; width: 100% !important; padding: 6px !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-900">
+
+  <!-- 1. BRIGHT WELCOME & LOGIN SCREEN -->
+  <div id="authOverlay" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-slate-50 via-blue-50 to-amber-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200">
+      <div class="text-center space-y-1.5">
+        <div class="inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-1.5 rounded-full text-sm font-extrabold">
+          <span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full text-xs">VA</span> Vismay AI
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 pt-1">Bolkar &amp; Photo Scan Se Billing</h1>
+        <p class="text-xs text-slate-600">Regular GST &bull; 1% Composition &bull; E-Way Bill &bull; Kharcha &bull; 10-Bill AI Scan</p>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button onclick="loginWithGoogle()" class="w-full border-2 border-slate-300 hover:bg-slate-50 font-bold py-3 rounded-xl flex items-center justify-center gap-2 text-sm"><span>🔵</span> Continue with Google (1-Tap Free)</button>
+        <div class="flex items-center gap-2 text-[11px] text-slate-400"><hr class="flex-1"/><span>YA EMAIL OTP SE LOGIN</span><hr class="flex-1"/></div>
+        <div class="flex gap-2">
+          <input id="authEmailInput" type="email" placeholder="aapka.email@gmail.com" class="flex-1 border rounded-xl px-3 py-2.5 text-sm font-medium" />
+          <button onclick="sendEmailOtp()" class="bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-xs whitespace-nowrap">OTP Bhejein</button>
+        </div>
+        <div id="authOtpBox" class="hidden space-y-2 bg-blue-50 p-3 rounded-xl border border-blue-200">
+          <p class="text-[11px] text-blue-900 font-semibold">Email par aaya 6-digit OTP daalein:</p>
+          <div class="flex gap-2">
+            <input id="authOtpInput" type="number" placeholder="123456" class="flex-1 border rounded-lg px-3 py-2 text-center font-extrabold tracking-widest bg-white" />
+            <button onclick="verifyEmailOtp()" class="bg-blue-600 text-white font-bold px-4 py-2 rounded-lg text-xs">Verify</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t space-y-2">
+        <button onclick="enterDemoMode()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm shadow">⚡ Abhi Free Trial / Demo Shuru Karein</button>
+        <div class="flex justify-between items-center text-[11px] text-slate-500 pt-1">
+          <span>🔒 Har company ka data 100% alag</span>
+          <button onclick="openSettingsModal()" class="text-blue-700 font-bold underline">☁️ Cloud / API Setup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. BRIGHT 2-TAP ONBOARDING & 4 LIVE BILL FORMATS -->
+  <div id="onboardingOverlay" class="hidden fixed inset-0 z-50 bg-slate-50 overflow-y-auto p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl mx-auto p-4 sm:p-6 space-y-5 shadow-xl border">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">🏢 2-Tap Dukaan Setup &amp; Bill Design</h2>
+          <p class="text-xs text-slate-500">Tax Mode chunein aur apna purana bill scan karein — sab khud bhar jayega!</p>
+        </div>
+        <button onclick="closeOnboardingIfReady()" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-xs font-extrabold text-slate-800">1️⃣ Tap 1: Aapki Dukaan Kis Type Ki Hai?</p>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button type="button" onclick="selectObTaxMode('REGULAR')" id="obTaxBtnREGULAR" class="p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 text-left"><p class="font-extrabold text-blue-900">🏢 Regular GST</p><p class="text-[10px] text-slate-600">CGST/SGST/IGST &amp; ITC</p></button>
+          <button type="button" onclick="selectObTaxMode('COMPOSITION')" id="obTaxBtnCOMPOSITION" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-left"><p class="font-extrabold text-slate-900">🏪 1% Composition</p><p class="text-[10px] text-slate-600">Bill of Supply (CMP-08)</p></button>
+          <button type="button" onclick="selectObTaxMode('NONGST')" id="obTaxBtnNONGST" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-left"><p class="font-extrabold text-slate-900">📝 Non-GST</p><p class="text-[10px] text-slate-600">Simple Estimate Bill</p></button>
+        </div>
+        <input type="hidden" id="obTaxMode" value="REGULAR" />
+      </div>
+
+      <div class="bg-gradient-to-r from-amber-50 to-indigo-50 border-2 border-dashed border-amber-400 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div>
+          <p class="font-extrabold text-sm text-slate-900">2️⃣ Tap 2: 📸 Purana Bill / GST Certificate Scan Karein</p>
+          <p class="text-xs text-slate-600">Zero Typing! Company Name, GSTIN, Address, Bank, UPI sab auto-fill hoga</p>
+          <p id="obScanStatus" class="hidden text-xs font-bold text-indigo-700 mt-1"></p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <label class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs cursor-pointer shadow">
+            <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleCompanySetupScan(event)" />
+            📸 Photo / PDF Scan
+          </label>
+          <button type="button" onclick="fillDemoCompanyProfile()" class="bg-white border border-slate-300 font-bold px-3 py-2.5 rounded-xl text-xs">⚡ Sample Fill</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="sm:col-span-2"><label class="font-bold text-slate-700">Company / Dukaan Name *</label><input id="obName" type="text" oninput="renderFormatChooser()" placeholder="e.g. SHREE GANESH TRADERS" class="w-full border rounded-xl p-2 mt-0.5 font-bold uppercase" /></div>
+        <div><label class="font-bold text-slate-700">Mobile No. *</label><input id="obPhone" type="tel" oninput="renderFormatChooser()" placeholder="9876543210" class="w-full border rounded-xl p-2 mt-0.5 font-bold" /></div>
+        <div><label class="font-bold text-slate-700">GSTIN (15 Digits)</label><input id="obGstin" type="text" maxlength="15" oninput="onObGstinInput();renderFormatChooser();" placeholder="24ABCDE1234F1Z5" class="w-full border rounded-xl p-2 mt-0.5 font-mono uppercase" /></div>
+        <div><label class="font-bold text-slate-700">Apna State *</label><select id="obState" onchange="renderFormatChooser()" class="w-full border rounded-xl p-2 mt-0.5 font-bold bg-white"></select></div>
+        <div><label class="font-bold text-slate-700">PIN Code (E-Way ke liye)</label><input id="obPin" type="number" oninput="renderFormatChooser()" placeholder="385001" class="w-full border rounded-xl p-2 mt-0.5 font-bold" /></div>
+        <div class="sm:col-span-2"><label class="font-bold text-slate-700">Shop Address</label><input id="obAddress" type="text" oninput="renderFormatChooser()" placeholder="Shop No, Market, City..." class="w-full border rounded-xl p-2 mt-0.5" /></div>
+        <div><label class="font-bold text-slate-700">Tagline / Terms</label><input id="obTagline" type="text" oninput="renderFormatChooser()" placeholder="All Genuine Products" class="w-full border rounded-xl p-2 mt-0.5" /></div>
+        <div><label class="font-bold text-slate-700">Bank Name &amp; A/C No.</label><input id="obBank" type="text" oninput="renderFormatChooser()" placeholder="SBI - 0000123456" class="w-full border rounded-xl p-2 mt-0.5" /></div>
+        <div class="sm:col-span-2 grid grid-cols-2 gap-2">
+          <div><label class="font-bold text-slate-700">IFSC Code</label><input id="obIfsc" type="text" oninput="renderFormatChooser()" placeholder="SBIN0001234" class="w-full border rounded-xl p-2 mt-0.5 uppercase font-mono" /></div>
+          <div><label class="font-bold text-slate-700">UPI ID (Bill QR Code)</label><input id="obUpi" type="text" oninput="renderFormatChooser()" placeholder="myshop@okaxis" class="w-full border rounded-xl p-2 mt-0.5" /></div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-slate-900">🎨 Apna Bill Format Chunein (Live Preview):</h3><span class="text-[11px] text-slate-500">1 tap mein select karein</span></div>
+        <div id="formatCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+      <button onclick="saveCompanyProfile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg">✅ Meri Dukaan Shuru Karein (14-Day Free Trial)</button>
+    </div>
+  </div>
+
+  <!-- 3. MAIN APP SHELL (MOBILE + LAPTOP) -->
+  <div id="appShell" class="min-h-screen flex flex-col md:flex-row">
+    <aside class="hidden md:flex md:flex-col md:w-60 bg-slate-900 text-white shrink-0 sticky top-0 h-screen">
+      <div class="p-4 border-b border-slate-800 space-y-1">
+        <div class="flex items-center gap-2"><span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-extrabold text-xs">VA</span><span class="font-extrabold text-sm tracking-wide">Vismay AI</span></div>
+        <p id="sideShopName" class="text-xs font-bold text-amber-300 truncate pt-1">My Shop</p>
+        <p id="sideTaxBadge" class="text-[10px] text-slate-400">Regular GST</p>
+      </div>
+      <nav class="flex-1 p-3 space-y-1.5 text-sm">
+        <button onclick="switchTab('STOCK')" id="sideNavSTOCK" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold bg-amber-500 text-slate-950"><span>📦</span><span>Stock &amp; AI Scan</span></button>
+        <button onclick="switchTab('SELL')" id="sideNavSELL" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800"><span class="flex items-center gap-2.5"><span>💰</span><span>Sell &amp; E-Way</span></span><kbd class="text-[10px] bg-slate-800 px-1.5 rounded">F2</kbd></button>
+        <button onclick="switchTab('KHARCHA')" id="sideNavKHARCHA" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800"><span class="flex items-center gap-2.5"><span>💸</span><span>Kharcha</span></span><kbd class="text-[10px] bg-slate-800 px-1.5 rounded">F4</kbd></button>
+        <button onclick="switchTab('HISAB')" id="sideNavHISAB" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800"><span>📊</span><span>Hisab &amp; History</span></button>
+      </nav>
+      <div class="p-3 border-t border-slate-800 space-y-1.5 text-xs">
+        <button onclick="openHsnModal()" class="w-full bg-slate-800 hover:bg-slate-700 py-2 rounded-xl font-bold">🔎 HSN / GST Finder</button>
+        <button onclick="openHelpModal()" class="w-full bg-slate-800 hover:bg-slate-700 py-2 rounded-xl font-bold">❓ Sahayak &amp; Repair</button>
+        <button onclick="openSettingsModal()" class="w-full bg-slate-800 hover:bg-slate-700 py-2 rounded-xl font-bold">⚙️ Settings &amp; Sync</button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-6">
+      <div id="offlineBar" class="hidden bg-amber-400 text-slate-950 text-[11px] font-extrabold text-center py-1 px-2">📡 Offline Mode — Billing &amp; Stock Search Chalu Hai</div>
+      <div id="govtNoticeBar" class="hidden bg-blue-600 text-white text-xs font-bold px-3 py-2 flex items-center justify-between gap-2">
+        <span id="govtNoticeText"></span>
+        <button onclick="dismissGovtNotice()" class="bg-white/20 px-2.5 py-0.5 rounded text-[11px] shrink-0">Samajh Gaya ✓</button>
+      </div>
+      <header class="bg-slate-900 md:bg-white md:border-b text-white md:text-slate-900 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h1 id="hdrShopName" class="text-sm sm:text-base font-extrabold truncate flex items-center gap-1.5"><span class="md:hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded text-[10px]">VA</span><span>Vismay AI</span></h1>
+            <p class="text-[10px] sm:text-xs text-slate-300 md:text-slate-500 truncate"><span id="hdrTaxBadge" class="font-bold text-amber-300 md:text-blue-700">Regular GST</span> &bull; <span id="hdrSyncBadge">Local / Trial</span></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="startVoiceAssistant('AUTO')" class="bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold shadow">🎤 Bolkar</button>
+            <button onclick="openOnboarding()" class="hidden sm:inline-block bg-slate-800 md:bg-slate-100 text-white md:text-slate-800 px-2.5 py-1.5 rounded-lg text-[11px] font-bold">🎨 Format</button>
+            <button onclick="openHelpModal()" class="md:hidden bg-blue-600 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold">❓</button>
+            <button onclick="openSettingsModal()" class="md:hidden bg-slate-800 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold">⚙️</button>
+            <button onclick="openRoleModal()" id="hdrRoleBtn" class="bg-amber-500 text-slate-950 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold">👑 Owner</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="max-w-5xl w-full mx-auto p-3 sm:p-4 space-y-3">
+        <!-- TAB 1: STOCK -->
+        <section id="tabSTOCK" class="space-y-3">
+          <div id="stLowBanner" class="hidden bg-red-50 border border-red-300 rounded-xl p-2.5 flex justify-between items-center text-xs">
+            <span id="stLowText" class="font-bold text-red-800"></span>
+            <button onclick="openLowStockModal()" class="bg-red-600 text-white font-bold px-3 py-1 rounded-lg">Dekhein 📋</button>
+          </div>
+          <div id="stockUndoBox" class="hidden bg-amber-50 border-2 border-amber-300 rounded-xl p-2.5 text-xs flex justify-between items-center shadow-sm">
+            <span id="stockUndoText" class="text-amber-950 font-bold truncate pr-2"></span>
+            <div class="flex items-center gap-1.5"><button onclick="undoLastDelete()" class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded-lg">↩️ Undo</button><button onclick="document.getElementById('stockUndoBox').classList.add('hidden')" class="font-bold px-1">✕</button></div>
+          </div>
+          <div id="stKpiGrid" class="grid grid-cols-3 gap-2">
+            <div class="bg-white p-2.5 rounded-xl border shadow-sm"><p class="text-[10px] text-slate-500">Total Items</p><p id="stItems" class="text-base font-extrabold">0</p><p class="text-[10px] text-emerald-700 font-bold"><span id="stQty">0</span> Pcs</p></div>
+            <div class="bg-white p-2.5 rounded-xl border shadow-sm"><p class="text-[10px] text-slate-500">Stock Value</p><p id="stVal" class="text-base font-extrabold text-blue-700">₹0</p><p class="text-[10px] text-slate-500">Kharid Cost</p></div>
+            <button onclick="switchTab('KHARCHA')" class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-left"><p class="text-[10px] text-emerald-800">Asli Munafa 📊</p><p id="stNetProfit" class="text-base font-extrabold text-emerald-700">₹0</p><p class="text-[10px] text-emerald-700">Kharcha Baad</p></button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button id="btnPurScan" onclick="openPurScanModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold p-2.5 rounded-xl text-xs shadow-sm">📄 Multi-Bill Purchase Scan</button>
+            <button onclick="openBoxScanModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold p-2.5 rounded-xl text-xs shadow-sm">📸 Box Photo Scan</button>
+            <button id="btnAddItem" onclick="openItemModal()" class="col-span-2 sm:col-span-1 bg-slate-900 text-white font-extrabold p-2.5 rounded-xl text-xs shadow-sm">➕ Naya Item Add</button>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border shadow-sm">
+            <input id="stockSearch" type="text" oninput="renderStock()" placeholder="🔍 Item Name, Part No, HSN ya Rack search karein..." class="w-full bg-slate-50 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div id="stockList" class="space-y-2"></div>
+        </section>
+
+        <!-- TAB 2: SELL & E-WAY -->
+        <section id="tabSELL" class="hidden space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-white p-2.5 rounded-xl border shadow-sm"><p class="text-[10px] text-slate-500">Aaj ki Bikri</p><p id="slToday" class="text-base font-extrabold text-emerald-700">₹0</p></div>
+            <div class="bg-white p-2.5 rounded-xl border shadow-sm"><p class="text-[10px] text-slate-500">Is Mahine</p><p id="slMonth" class="text-base font-extrabold text-slate-900">₹0</p></div>
+            <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-200 shadow-sm"><p id="slTaxLabel" class="text-[10px] text-blue-800 font-bold">GST Tax</p><p id="slTaxAmt" class="text-base font-extrabold text-blue-700">₹0</p></div>
+            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-sm"><p class="text-[10px] text-emerald-800 font-bold">Bikri Profit</p><p id="slProfit" class="text-base font-extrabold text-emerald-700">₹0</p></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openSellModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow">🧾 + Naya Sell Bill</button>
+            <button onclick="startVoiceAssistant('SELL')" class="bg-indigo-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs">🎤 Voice Bill</button>
+            <button onclick="exportGstCsv()" class="bg-slate-900 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs">📊 GST Excel</button>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center bg-white p-2.5 rounded-xl border text-xs">
+            <select id="sellPeriodFilter" onchange="renderSellTab()" class="border rounded-lg px-2 py-1.5 font-bold bg-slate-50"><option value="ALL">Sabhi Bills</option><option value="TODAY">Aaj</option><option value="MONTH">Is Mahine</option><option value="YEAR">Is Saal</option></select>
+            <input id="sellSearch" type="text" oninput="renderSellTab()" placeholder="🔍 Customer, Bill No ya Date..." class="flex-1 border rounded-lg px-3 py-1.5" />
+          </div>
+          <div id="sellList" class="space-y-2"></div>
+        </section>
+
+        <!-- TAB 3: KHARCHA -->
+        <section id="tabKHARCHA" class="hidden space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-white p-2.5 rounded-xl border shadow-sm"><p class="text-[10px] text-slate-500">Aaj ka Kharcha</p><p id="khToday" class="text-base font-extrabold text-red-600">₹0</p></div>
+            <div class="bg-white p-2.5 rounded-xl border shadow-sm"><p class="text-[10px] text-slate-500">Is Mahine</p><p id="khMonth" class="text-base font-extrabold text-red-700">₹0</p></div>
+            <div class="bg-white p-2.5 rounded-xl border shadow-sm"><p class="text-[10px] text-slate-500">Filtered Total</p><p id="khTotal" class="text-base font-extrabold text-slate-900">₹0</p></div>
+            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-sm"><p class="text-[10px] text-emerald-800 font-bold">Asli Net Profit</p><p id="khNetProfit" class="text-base font-extrabold text-emerald-700">₹0</p></div>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border shadow-sm space-y-2.5 text-xs">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <p class="font-extrabold text-sm text-slate-900">💸 Naya Company Kharcha Likhein:</p>
+              <div class="flex gap-1.5">
+                <label class="bg-amber-500 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer"><input type="file" accept="image/*" class="hidden" onchange="handleExpensePhotoScan(event)" />📸 Parchi Scan</label>
+                <button onclick="startVoiceAssistant('EXPENSE')" class="bg-indigo-600 text-white font-bold px-2.5 py-1.5 rounded-lg">🎤 Bolkar</button>
+              </div>
+            </div>
+            <p id="khAiStatus" class="hidden text-[11px] font-bold text-indigo-700"></p>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div><label class="text-[10px] font-bold text-slate-500">Date</label><input id="khDate" type="date" class="w-full border rounded-lg p-1.5 font-bold mt-0.5" /></div>
+              <div><label class="text-[10px] font-bold text-slate-500">Kya Kharcha?</label><select id="khCat" class="w-full border rounded-lg p-1.5 font-bold mt-0.5 bg-white"><option>Dukaan Kiraya</option><option>Staff Salary</option><option>Light / Bijli Bill</option><option>Bhada / Transport</option><option>Petrol / Diesel</option><option>Chai / Nashta</option><option>Packaging / Repair</option><option>Other Kharcha</option></select></div>
+              <div><label class="text-[10px] font-bold text-slate-500">Kitne Rupaye (₹) *</label><input id="khAmt" type="number" min="1" placeholder="500" class="w-full border-2 border-red-300 rounded-lg p-1.5 font-extrabold text-red-700 mt-0.5" /></div>
+              <div><label class="text-[10px] font-bold text-slate-500">Mode</label><select id="khMode" class="w-full border rounded-lg p-1.5 font-bold mt-0.5 bg-white"><option>Cash</option><option>UPI</option><option>Bank</option></select></div>
+              <div><label class="text-[10px] font-bold text-slate-500">Note</label><input id="khNote" type="text" placeholder="Details..." class="w-full border rounded-lg p-1.5 mt-0.5" /></div>
+            </div>
+            <button onclick="saveExpense()" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-extrabold px-5 py-2 rounded-xl shadow-sm">✅ Kharcha Save Karein</button>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border flex flex-wrap gap-2 items-center text-xs">
+            <select id="khPeriodFilter" onchange="onKhPeriodChange()" class="border rounded-lg px-2 py-1.5 font-bold bg-slate-50"><option value="ALL">Sabhi Dates</option><option value="TODAY">Aaj</option><option value="MONTH">Is Mahine</option><option value="CUSTOM">📅 Custom Date</option></select>
+            <div id="khCustomDates" class="hidden flex gap-1.5"><input id="khFrom" type="date" onchange="renderKharchaTab()" class="border rounded p-1" /><input id="khTo" type="date" onchange="renderKharchaTab()" class="border rounded p-1" /></div>
+            <input id="khSearch" type="text" oninput="renderKharchaTab()" placeholder="🔍 Category ya note..." class="flex-1 border rounded-lg px-2.5 py-1.5" />
+            <button onclick="exportExpenseCsv()" class="bg-slate-900 text-white font-bold px-3 py-1.5 rounded-lg">📊 Excel</button>
+          </div>
+          <div id="kharchaList" class="space-y-2"></div>
+        </section>
+
+        <!-- TAB 4: HISAB, GST & DATE-WISE FULL HISTORY -->
+        <section id="tabHISAB" class="hidden space-y-3">
+          <div id="gstSummaryBox" class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 text-xs space-y-1.5"></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-red-50 p-3 rounded-xl border border-red-200"><p class="text-[11px] text-red-700 font-bold">Suppliers Dena Baki</p><p id="hsPayable" class="text-lg font-extrabold text-red-700">₹0</p></div>
+            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200"><p class="text-[11px] text-emerald-700 font-bold">Customers Lena Baki</p><p id="hsReceivable" class="text-lg font-extrabold text-emerald-700">₹0</p></div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setHisabView('HISTORY')" id="hvHistory" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">📅 Date History</button>
+            <button onclick="setHisabView('PARTIES')" id="hvParties" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white border">👥 Parties Khata</button>
+            <button onclick="setHisabView('PURCHASES')" id="hvPurchases" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white border">📥 Purchase</button>
+            <button onclick="openPartyModal()" class="bg-blue-600 text-white font-bold px-3 py-2 rounded-xl text-xs">+ Party</button>
+          </div>
+          <div id="hsDateBar" class="bg-white p-2.5 rounded-xl border flex flex-wrap gap-2 items-center text-xs">
+            <select id="hsPeriodFilter" onchange="onHsPeriodChange()" class="border rounded-lg px-2 py-1.5 font-bold bg-slate-50"><option value="TODAY">Aaj ki History</option><option value="YESTERDAY">Kal ki History</option><option value="MONTH">Is Mahine</option><option value="ALL">Puri History (All)</option><option value="CUSTOM">📅 Custom Date</option></select>
+            <div id="hsCustomDates" class="hidden flex gap-1.5"><input id="hsFrom" type="date" onchange="renderHisabTab()" class="border rounded p-1" /><input id="hsTo" type="date" onchange="renderHisabTab()" class="border rounded p-1" /></div>
+            <span id="hsDayTotals" class="ml-auto font-bold text-[11px] text-slate-700"></span>
+          </div>
+          <input id="hisabSearch" type="text" oninput="renderHisabTab()" placeholder="🔍 Party, GSTIN, Bill No ya Date..." class="w-full bg-white border rounded-xl px-3 py-2 text-xs" />
+          <div id="hisabList" class="space-y-2"></div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex h-16 z-30 shadow-lg">
+      <button onclick="switchTab('STOCK')" id="mobNavSTOCK" class="flex-1 flex flex-col items-center justify-center text-amber-600 font-extrabold text-[11px]"><span class="text-lg">📦</span><span>Stock</span></button>
+      <button onclick="switchTab('SELL')" id="mobNavSELL" class="flex-1 flex flex-col items-center justify-center text-slate-500 font-semibold text-[11px]"><span class="text-lg">💰</span><span>Sell</span></button>
+      <button onclick="switchTab('KHARCHA')" id="mobNavKHARCHA" class="flex-1 flex flex-col items-center justify-center text-slate-500 font-semibold text-[11px]"><span class="text-lg">💸</span><span>Kharcha</span></button>
+      <button onclick="switchTab('HISAB')" id="mobNavHISAB" class="flex-1 flex flex-col items-center justify-center text-slate-500 font-semibold text-[11px]"><span class="text-lg">📊</span><span>History</span></button>
+    </nav>
+  </div>
+
+  <!-- SELL BILL MODAL -->
+  <div id="sellModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-emerald-800 text-white flex justify-between items-center">
+        <h2 class="font-extrabold text-base">🧾 Naya Sell Bill (<span id="sbModeTag">GST</span>)</h2>
+        <button onclick="closeSellModal()" class="text-emerald-200 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1 text-xs">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-1.5">
+            <label class="font-bold text-emerald-900">👤 Customer / Company:</label>
+            <div class="flex gap-1.5">
+              <label class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold cursor-pointer"><input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleSellCustomerScan(event)" />📸 Card/Bill Scan</label>
+              <button onclick="openPartyModal('CUSTOMER', true)" class="bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold">+ Add</button>
+            </div>
+          </div>
+          <p id="sbScanStatus" class="hidden text-[11px] font-bold text-indigo-700"></p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="sbParty" onchange="onSellPartyChange()" class="sm:col-span-2 border rounded-lg p-2 bg-white font-bold"></select>
+            <input id="sbDate" type="date" class="border rounded-lg p-2 bg-white font-bold" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <div id="sbPlaceWrap" class="flex items-center justify-between gap-2"><span class="font-semibold">Customer State:</span><select id="sbState" onchange="renderSellCart()" class="flex-1 border rounded-lg px-2 py-1 bg-white font-bold"></select></div>
+            <div id="sbRateModeWrap" class="flex items-center justify-between gap-2"><span class="font-semibold">Rate Type:</span><select id="sbRateMode" onchange="renderSellCart()" class="flex-1 border-2 border-blue-400 rounded-lg px-2 py-1 bg-blue-50 text-blue-900 font-extrabold"><option value="EXCL">Rate Bina GST (Tax Extra)</option><option value="INCL">Rate With GST (MRP Incl.)</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="sbTransport" type="text" placeholder="Transport / LR (Optional)" class="border rounded-lg px-2 py-1 bg-white" />
+            <input id="sbVehicle" type="text" placeholder="Vehicle No. (e.g. GJ08AB1234)" class="border rounded-lg px-2 py-1 bg-white uppercase font-mono" />
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex gap-1.5 items-center">
+            <input id="sbItemSearch" type="text" oninput="renderSellSuggestions()" placeholder="🔍 Stock se Item jodein (Name / Part No / HSN)..." class="flex-1 border-2 border-emerald-400 rounded-xl p-2 text-sm" />
+            <button type="button" onclick="startVoiceAssistant('SELL_CART')" class="bg-slate-900 text-white px-2.5 py-2.5 rounded-xl font-bold text-xs shrink-0">🎤</button>
+            <label class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-xl font-extrabold text-xs cursor-pointer shrink-0 shadow-sm"><input type="file" accept="image/*" class="hidden" onchange="handleSellBoxScan(event)" />📸 Box</label>
+          </div>
+          <p id="sbItemScanStatus" class="hidden text-[11px] font-bold text-indigo-700 px-1"></p>
+          <div id="sbSuggestions" class="hidden max-h-40 overflow-y-auto border rounded-xl divide-y bg-white"></div>
+        </div>
+        <div id="sbCartList" class="space-y-2"></div>
+        <div class="bg-slate-100 rounded-xl p-3 space-y-1.5 border">
+          <div class="flex justify-between"><span>Taxable Value:</span><b id="sbSubtotal">₹0</b></div>
+          <div id="sbTaxBreakup" class="text-[11px] text-blue-800 font-semibold"></div>
+          <div class="flex justify-between text-[11px] text-slate-500"><span>Round Off:</span><b id="sbRoundOff">₹0.00</b></div>
+          <div class="flex justify-between text-base font-extrabold border-t pt-1.5"><span>Grand Total:</span><span id="sbGrandTotal" class="text-emerald-700">₹0</span></div>
+          <div id="sbEwayAlert" class="hidden bg-amber-100 border border-amber-400 text-amber-950 font-bold p-2 rounded-lg text-[11px]">🚚 Bill ₹50,000+ hai! Save karne ke baad <b>E-Way Bill JSON</b> bana sakte hain.</div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div><label class="text-[11px] font-bold">Jama Mila (₹):</label><input id="sbPaid" type="number" oninput="updateSellDue()" class="w-full border rounded-lg p-1.5 bg-white font-bold text-emerald-700" /></div>
+            <div><p class="text-[11px] font-bold">Udhar / Baki:</p><p id="sbDue" class="text-base font-extrabold text-red-600">₹0</p></div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="setSellPaid('FULL')" class="flex-1 bg-white border rounded-lg py-1 font-bold text-emerald-700">💵 Full Paid</button>
+            <button type="button" onclick="setSellPaid('ZERO')" class="flex-1 bg-white border rounded-lg py-1 font-bold text-red-600">📝 Pura Udhar</button>
+          </div>
+        </div>
+      </div>
+      <div class="p-3 border-t bg-white"><button onclick="saveSellBill()" class="w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl shadow">✅ Save Bill &amp; Preview Photo / Print</button></div>
+    </div>
+  </div>
+
+  <!-- E-WAY BILL MODAL -->
+  <div id="ewayModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base text-slate-900">🚚 E-Way Bill &amp; NIC JSON</h2><button onclick="document.getElementById('ewayModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <p id="ewBillMeta" class="font-bold text-blue-800 bg-blue-50 p-2 rounded-lg"></p>
+      <div id="ewValidationBox" class="hidden bg-red-50 border border-red-300 text-red-800 p-2.5 rounded-xl font-semibold"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="font-bold">Mode</label><select id="ewMode" class="w-full border rounded-lg p-2 mt-0.5 bg-white font-bold"><option value="1">1 - Road</option><option value="2">2 - Rail</option><option value="3">3 - Air</option><option value="4">4 - Ship</option></select></div>
+        <div><label class="font-bold">Distance (KM) *</label><input id="ewDist" type="number" value="50" class="w-full border rounded-lg p-2 mt-0.5 font-bold" /></div>
+        <div><label class="font-bold">Vehicle No. *</label><input id="ewVehicle" type="text" placeholder="GJ08AB1234" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono font-bold" /></div>
+        <div><label class="font-bold">Transporter Name</label><input id="ewTransName" type="text" class="w-full border rounded-lg p-2 mt-0.5" /></div>
+        <div class="col-span-2"><label class="font-bold">Transporter ID / GSTIN</label><input id="ewTransId" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono" /></div>
+        <div class="col-span-2 bg-emerald-50 border border-emerald-300 p-2.5 rounded-xl"><label class="font-bold text-emerald-900">14-Digit E-Way Bill No.:</label><input id="ewNo" type="text" placeholder="e.g. 14100987654321" class="w-full border rounded-lg p-2 mt-1 bg-white font-mono font-extrabold" /></div>
+      </div>
+      <button onclick="downloadEwayJson()" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">📥 Official NIC E-Way JSON Download</button>
+      <button onclick="saveEwayDetails()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">💾 Save on Bill</button>
+    </div>
+  </div>
+
+  <!-- BILL VIEW MODAL -->
+  <div id="billViewModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-sm">🧾 Invoice / Bill Preview</h2><p id="bvSub" class="text-[11px] text-amber-300"></p></div><button onclick="document.getElementById('billViewModal').classList.add('hidden')" class="text-slate-300 text-2xl leading-none">&times;</button></div>
+      <div class="p-3 bg-slate-200 flex-1 overflow-y-auto flex justify-center"><img id="bvImg" src="" alt="Bill" class="w-full max-w-md rounded-lg shadow bg-white object-contain" /></div>
+      <div class="p-3 bg-white border-t grid grid-cols-4 gap-2 text-xs font-bold">
+        <button onclick="shareBillImg()" class="bg-emerald-600 text-white py-2.5 rounded-xl">📤 Share</button>
+        <button onclick="downloadBillImg()" class="bg-blue-600 text-white py-2.5 rounded-xl">⬇️ Save</button>
+        <button onclick="printActiveBill()" class="bg-slate-900 text-white py-2.5 rounded-xl">🖨️ Print</button>
+        <button onclick="shareBillTextWa()" class="bg-emerald-100 text-emerald-900 py-2.5 rounded-xl">📲 Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-BILL / MULTI-PAGE SMART PURCHASE SCANNER -->
+  <div id="purScanModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center">
+        <div><h2 class="font-bold text-base">📄 Multi-Bill Purchase / Return Scanner</h2><p class="text-[10px] text-amber-300">10 pages ek saath dalein — AI khud Bill A, B, C, D ko alag karega!</p></div>
+        <button onclick="document.getElementById('purScanModal').classList.add('hidden')" class="text-2xl">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="border-2 border-dashed border-amber-400 bg-amber-50 rounded-xl p-3 text-center cursor-pointer block"><input type="file" accept="image/*,application/pdf" multiple class="hidden" onchange="handlePurScanUpload(event)" /><div class="text-xl">📸 / 📄</div><div class="font-extrabold">1 ya 10+ Bill Upload Karein</div></label>
+          <button onclick="loadDemoPurScan()" class="border rounded-xl p-3 bg-slate-50 font-bold">⚡ Demo Multi-Bill Test</button>
+        </div>
+        <p id="psLoading" class="hidden text-center font-bold text-indigo-700 py-3"></p>
+        <div id="psPreview" class="hidden space-y-2.5">
+          <div id="psBatchBar" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-2 space-y-1.5">
+            <p class="font-extrabold text-indigo-950 text-[11px]">📚 Alag-Alag Bills Detect Hue (Click karke check karein):</p>
+            <div id="psBatchTabs" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="psModePur" onclick="setPurScanMode('PUR')" class="py-2 rounded-xl font-bold bg-amber-500 text-slate-950">📥 Naya Purchase (Stock +)</button>
+            <button id="psModeRet" onclick="setPurScanMode('RET')" class="py-2 rounded-xl font-bold bg-white border">↩️ Credit Note / Return (Stock −)</button>
+          </div>
+          <div id="psDupWarn" class="hidden bg-red-50 border-2 border-red-400 text-red-800 font-bold p-2 rounded-xl"></div>
+          <div id="psTotalCheck" class="hidden p-2 rounded-xl border font-bold"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+            <div class="col-span-2"><label class="font-bold">Supplier Name *</label><input id="psSupName" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-bold" /></div>
+            <div><label class="font-bold">GSTIN</label><input id="psSupGstin" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-mono" /></div>
+            <div><label class="font-bold">Mobile</label><input id="psSupPhone" oninput="syncActiveBatchHeader()" type="tel" class="w-full border rounded p-1.5 bg-white" /></div>
+            <div><label class="font-bold">Bill / CN No.</label><input id="psInvNo" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-mono" /></div>
+            <div><label class="font-bold">Date</label><input id="psDate" oninput="syncActiveBatchHeader()" type="date" class="w-full border rounded p-1.5 bg-white font-bold" /></div>
+            <div><label class="font-bold">Grand Total (₹)</label><input id="psTotal" type="number" step="0.01" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white font-extrabold" /></div>
+            <div><label class="font-bold">Paid (₹)</label><input id="psPaid" oninput="syncActiveBatchHeader()" type="number" value="0" class="w-full border rounded p-1.5 bg-white font-bold text-emerald-700" /></div>
+            <div><label class="font-bold">P &amp; F (+₹)</label><input id="psPf" type="number" step="0.01" value="0" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white" /></div>
+            <div><label class="font-bold">C.D. (%)</label><input id="psCd" type="number" step="0.1" value="0" oninput="syncActiveBatchHeader();recalcPurCd();" class="w-full border rounded p-1.5 bg-white font-bold text-blue-700" /></div>
+            <div><label class="font-bold">Round Off</label><input id="psRound" type="number" step="0.01" value="0" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white" /></div>
+            <label class="flex items-center gap-1.5 font-bold text-emerald-900"><input id="psKeepOldSell" type="checkbox" checked class="w-4 h-4" /> Saste par Purana Sell Rate Rakhein</label>
+          </div>
+          <div class="overflow-x-auto border rounded-xl max-h-56">
+            <table class="w-full text-left min-w-[650px]">
+              <thead class="bg-slate-100 sticky top-0"><tr><th class="p-2">Name / Status</th><th class="p-2">Part / HSN</th><th class="p-2 w-14">Qty</th><th class="p-2 w-18">Net Cost</th><th class="p-2 w-12">GST%</th><th class="p-2 w-16">Sell</th><th class="p-2 w-6"></th></tr></thead>
+              <tbody id="psTableBody" class="divide-y"></tbody>
+            </table>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button onclick="saveActivePurBatch()" class="flex-1 bg-slate-900 text-white font-bold py-2.5 rounded-xl">✅ Sirf Yeh Bill Save Karein</button>
+            <button id="btnSaveAllBatches" onclick="saveAllPurBatches()" class="flex-1 bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl shadow">🚀 Sabhi Bills Save &amp; Sync Karein</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOX PHOTO SCAN MODAL -->
+  <div id="boxScanModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base">📸 Box Photo Scanner</h2><button onclick="document.getElementById('boxScanModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="bg-indigo-50 border-2 border-indigo-400 rounded-xl p-3 text-center font-bold cursor-pointer"><input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleBoxPhotoScan(event)" />📷 Camera</label>
+        <label class="bg-slate-50 border-2 border-dashed rounded-xl p-3 text-center font-bold cursor-pointer"><input type="file" accept="image/*" class="hidden" onchange="handleBoxPhotoScan(event)" />🖼️ Gallery</label>
+      </div>
+      <p id="bsStatus" class="hidden font-bold text-indigo-700 text-center"></p>
+      <div id="bsResults" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- VOICE AI MODAL -->
+  <div id="voiceModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🎤 Vismay Voice AI</h2><button onclick="closeVoiceModal()" class="text-2xl">&times;</button></div>
+      <p class="text-slate-600">Bolein ya type karein (jaise: <i>"Walk-in ko 2 Oil Filter ka bill banao"</i> ya <i>"300 rupaye chai nashta kharcha likho"</i>):</p>
+      <textarea id="voiceTextInput" rows="3" placeholder="Mic dabayein ya yahan likhein..." class="w-full border-2 border-indigo-300 rounded-xl p-2.5 text-sm font-medium"></textarea>
+      <p id="voiceStatus" class="hidden font-bold text-indigo-700"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="listenVoiceMic()" class="bg-indigo-600 text-white font-extrabold py-2.5 rounded-xl">🎙️ Mic Chalu Karein</button>
+        <button onclick="processVoiceCommand()" class="bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl">⚡ AI Se Banayein</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HSN FINDER MODAL -->
+  <div id="hsnModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🔎 Smart HSN &amp; GST Finder</h2><button onclick="document.getElementById('hsnModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <div class="flex gap-2">
+        <input id="hsnQuery" type="text" placeholder="Item likhein (e.g. Brake Pad, Mobile Phone, Rice)" class="flex-1 border rounded-xl p-2" />
+        <button onclick="findHsnWithAi()" class="bg-slate-900 text-white font-bold px-4 rounded-xl">Khojein</button>
+      </div>
+      <div id="hsnResult" class="bg-slate-50 border rounded-xl p-3 text-xs space-y-1">Common: Auto Parts `8708` (18%) &bull; Filter `8421` (18%) &bull; Oil `2710` (18%) &bull; Kirana/Food (0–5%)</div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT ITEM MODAL -->
+  <div id="itemModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-2.5 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2"><h2 id="imTitle" class="font-extrabold text-base">➕ Naya Item</h2><button onclick="document.getElementById('itemModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <input type="hidden" id="imId" />
+      <div><label class="font-bold">Item Name *</label><input id="imName" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-bold" /></div>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="font-bold">Part No</label><input id="imPartNo" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono" /></div>
+        <div><label class="font-bold">HSN Code</label><input id="imHsn" type="text" placeholder="8708" class="w-full border rounded-lg p-2 mt-0.5 font-mono" /></div>
+        <div><label class="font-bold">GST Slab %</label><select id="imGst" onchange="calcItemModal()" class="w-full border rounded-lg p-2 mt-0.5 font-bold bg-white"><option value="18">18%</option><option value="5">5%</option><option value="0">0%</option><option value="40">40%</option><option value="12">12%</option><option value="28">28%</option></select></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="font-bold">Rack</label><input id="imRack" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase" /></div>
+        <div><label class="font-bold">Qty</label><input id="imQty" type="number" value="1" class="w-full border rounded-lg p-2 mt-0.5 font-bold text-center" /></div>
+        <div><label class="font-bold">Profit %</label><input id="imProfit" type="number" value="15" oninput="calcItemModal()" class="w-full border rounded-lg p-2 mt-0.5 font-bold text-amber-700" /></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 bg-blue-50 p-2 rounded-xl border border-blue-200">
+        <div><label class="font-bold">Net Cost</label><input id="imNet" type="number" step="0.01" oninput="calcItemModal()" class="w-full border rounded p-1.5 bg-white font-bold mt-0.5" /></div>
+        <div><label class="font-bold text-blue-800">With GST</label><input id="imWithGst" type="number" step="0.01" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold mt-0.5" /></div>
+        <div><label class="font-bold text-emerald-800">Sell Price *</label><input id="imSell" type="number" class="w-full border rounded p-1.5 bg-white font-extrabold text-emerald-700 mt-0.5" /></div>
+      </div>
+      <button onclick="saveItemModal()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">✅ Save Item</button>
+    </div>
+  </div>
+
+  <!-- ITEM HISTORY MODAL -->
+  <div id="itemHistoryModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden text-xs">
+      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><h2 id="ihTitle" class="font-bold text-sm truncate">Supplier History</h2><button onclick="document.getElementById('itemHistoryModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <div id="ihBody" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- PARTY MODAL -->
+  <div id="partyModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-2.5 shadow-2xl text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">👤 Party Add / Edit</h2><button onclick="document.getElementById('partyModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <label class="block bg-indigo-50 border-2 border-dashed border-indigo-400 rounded-xl p-2.5 text-center font-bold text-indigo-900 cursor-pointer"><input type="file" accept="image/*,application/pdf" class="hidden" onchange="handlePartyModalScan(event)" />📸 Visiting Card / Bill Scan (Auto Fill!)</label>
+      <p id="pmScanStatus" class="hidden text-center font-bold text-indigo-700"></p>
+      <input type="hidden" id="pmId" />
+      <select id="pmType" class="w-full border rounded-lg p-2 font-bold bg-white"><option value="CUSTOMER">Customer / Company</option><option value="SUPPLIER">Supplier</option></select>
+      <input id="pmName" type="text" placeholder="Party / Company Name *" class="w-full border rounded-lg p-2 uppercase font-bold" />
+      <div class="grid grid-cols-2 gap-2"><input id="pmPhone" type="tel" placeholder="Mobile" class="border rounded-lg p-2" /><input id="pmGstin" type="text" oninput="onPmGstinInput()" placeholder="GSTIN" class="border rounded-lg p-2 uppercase font-mono" /></div>
+      <div class="grid grid-cols-2 gap-2"><select id="pmState" class="border rounded-lg p-2 bg-white font-bold"></select><input id="pmPin" type="number" placeholder="PIN Code" class="border rounded-lg p-2" /></div>
+      <input id="pmAddress" type="text" placeholder="Full Address" class="w-full border rounded-lg p-2" />
+      <button onclick="savePartyModal()" class="w-full bg-blue-600 text-white font-extrabold py-2.5 rounded-xl">✅ Save Party</button>
+    </div>
+  </div>
+
+  <!-- PARTY LEDGER -->
+  <div id="partyLedgerModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden text-xs">
+      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><h2 id="plTitle" class="font-bold text-sm truncate">Party Khata</h2><button onclick="document.getElementById('partyLedgerModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <div id="plSummary" class="p-3 bg-slate-50 border-b"></div>
+      <div id="plRows" class="p-3 overflow-y-auto flex-1 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- LOW STOCK MODAL -->
+  <div id="lowStockModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[80vh] flex flex-col p-4 space-y-2.5 text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base text-red-700">🔔 Low / 0 Stock Items</h2><button onclick="document.getElementById('lowStockModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <div id="lowStockBody" class="overflow-y-auto flex-1 space-y-1.5"></div>
+      <button onclick="copyLowStockWa()" class="bg-emerald-600 text-white font-bold py-2 rounded-xl">📲 WhatsApp Order Copy</button>
+    </div>
+  </div>
+
+  <!-- HELP & SELF-REPAIR MODAL -->
+  <div id="helpModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">❓ Vismay Sahayak &amp; Self-Repair</h2><button onclick="document.getElementById('helpModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border">
+        <p class="font-bold text-sm">⚡ Aasaan Guide:</p>
+        <p>1. <b>Multi-Bill Scan:</b> 10 bill photo ek saath dalein — AI khud alag-alag bills banayega.</p>
+        <p>2. <b>Self-Healing AI:</b> Ek AI model busy ya band ho toh app khud dusra live model dhoondh leta hai.</p>
+        <p>3. <b>0 Stock Safe:</b> Koi item 0 hone par delete nahi hoga.</p>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+        <p class="font-bold text-emerald-950">🛠️ 1-Click Health Check &amp; Auto-Repair:</p>
+        <div id="healthReport" class="text-[11px] text-slate-700">Check karne ke liye neeche dabayein.</div>
+        <button onclick="runSelfRepair()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">🔧 Check &amp; Repair App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLE MODAL -->
+  <div id="roleModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base">👑 Owner / Staff Control</h2><button onclick="document.getElementById('roleModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <div id="rmUnlock" class="hidden space-y-2"><input id="rmPin" type="number" placeholder="Owner PIN (Default 1234)" class="w-full border-2 border-amber-400 rounded-lg p-2 text-center font-extrabold" /><button onclick="unlockOwner()" class="w-full bg-amber-500 font-bold py-2 rounded-xl">🔓 Unlock Owner</button></div>
+      <div id="rmLock" class="space-y-2"><p class="text-emerald-700 font-bold">✅ Abhi aap Owner Mode mein hain.</p><button onclick="lockStaff()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-xl">🔒 Staff Mode mein Lock Karein</button></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">⚙️ Vismay Settings &amp; Cloud</h2><button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+      <button onclick="document.getElementById('settingsModal').classList.add('hidden');openOnboarding();" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">🏢 Company Details &amp; 4 Bill Formats Badlein</button>
+      <div class="bg-slate-50 border rounded-xl p-2.5 space-y-1.5">
+        <p class="font-bold">🤖 Gemini AI Key / Server Proxy URL:</p>
+        <input id="setApiKey" type="text" placeholder="AIzaSy... ya Supabase Edge Function URL" class="w-full border rounded-lg p-2 bg-white" />
+        <button onclick="saveSetApiKey()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg">Save AI Key</button>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+        <p class="font-bold text-emerald-950">☁️ Supabase Multi-Device Live Sync (Mobile ↔ Laptop):</p>
+        <input id="setSbUrl" type="text" placeholder="https://xxx.supabase.co" class="w-full border rounded-lg p-1.5 bg-white" />
+        <input id="setSbKey" type="text" placeholder="Publishable / Anon Key" class="w-full border rounded-lg p-1.5 bg-white" />
+        <div class="grid grid-cols-2 gap-1.5"><button onclick="saveSupabaseCfg()" class="bg-emerald-600 text-white font-bold py-2 rounded-lg">✅ Connect</button><button onclick="syncNow()" class="bg-white border border-emerald-500 text-emerald-800 font-bold py-2 rounded-lg">🔄 Sync Now</button></div>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-1.5">
+        <p class="font-bold text-blue-950">🏛️ Dynamic Tax Rules:</p>
+        <div class="grid grid-cols-2 gap-2"><div><label>E-Way Limit (₹)</label><input id="setEwayLimit" type="number" class="w-full border rounded p-1 bg-white font-bold" /></div><div><label>Comp. Tax %</label><input id="setCompPct" type="number" step="0.1" class="w-full border rounded p-1 bg-white font-bold" /></div></div>
+        <button onclick="saveTaxRules()" class="w-full bg-blue-600 text-white font-bold py-1.5 rounded-lg">Save Tax Rules</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2"><button onclick="downloadFullBackup()" class="bg-blue-600 text-white font-bold py-2 rounded-lg">⬇️ Backup JSON</button><label class="bg-slate-800 text-white font-bold py-2 rounded-lg text-center cursor-pointer">⬆️ Restore<input type="file" accept=".json" class="hidden" onchange="restoreFullBackup(event)" /></label></div>
+      <div class="grid grid-cols-4 gap-1.5 pt-1 border-t">
+        <button onclick="dlPwaManifest()" class="border py-1.5 rounded font-bold">manifest</button>
+        <button onclick="dlPwaSw()" class="border py-1.5 rounded font-bold">sw.js</button>
+        <button onclick="dlPwaIcon(192)" class="border py-1.5 rounded font-bold">192px</button>
+        <button onclick="dlPwaIcon(512)" class="border py-1.5 rounded font-bold">512px</button>
+      </div>
+      <button onclick="signOutApp()" class="w-full bg-red-100 text-red-700 font-bold py-2 rounded-xl">🚪 Logout (Clear Company Cache)</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM DELETE CONFIRMATION MODAL -->
+  <div id="deleteConfirmModal" style="z-index:60;" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl border-2 border-red-200">
+      <div class="flex items-center gap-2 text-red-700"><span class="text-2xl">⚠️</span><h2 id="dcTitle" class="font-extrabold text-base">Item Delete Karein?</h2></div>
+      <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs space-y-1">
+        <p id="dcPartName" class="font-extrabold text-slate-900 text-sm"></p>
+        <p id="dcPartMeta" class="text-slate-600"></p>
+        <p id="dcWarn" class="text-red-700 font-semibold pt-1">Yeh stock list se hat jayega (Undo kar sakte hain)!</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2"><button onclick="closeDeleteConfirm()" class="py-2.5 rounded-xl bg-slate-100 font-bold text-xs">Cancel</button><button onclick="executeConfirmedDelete()" class="py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">🗑️ Haan, Delete</button></div>
+    </div>
+  </div>
+
+  <div id="printableArea" class="hidden bg-white"></div>
+
+  <script>
+    const BV_KEYS = {
+      profile: 'bv_profile_v1', shopId: 'bv_shop_id_v1', items: 'bv_items_v1', parties: 'bv_parties_v1',
+      sales: 'bv_sales_v1', pur: 'bv_purchases_v1', exp: 'bv_expenses_v1',
+      pay: 'bv_payments_v1', rules: 'bv_tax_rules_v1', cnt: 'bv_bill_cnt_v1',
+      api: 'bv_gemini_key_v1', sbUrl: 'bv_sb_url_v1', sbKey: 'bv_sb_key_v1',
+      demo: 'bv_demo_mode_v1', role: 'bv_role_v1'
+    };
+
+    const DEFAULT_AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
+
+    const GST_STATES = [
+      ['01','Jammu & Kashmir'],['02','Himachal Pradesh'],['03','Punjab'],['04','Chandigarh'],
+      ['05','Uttarakhand'],['06','Haryana'],['07','Delhi'],['08','Rajasthan'],
+      ['09','Uttar Pradesh'],['10','Bihar'],['11','Sikkim'],['12','Arunachal Pradesh'],
+      ['13','Nagaland'],['14','Manipur'],['15','Mizoram'],['16','Tripura'],
+      ['17','Meghalaya'],['18','Assam'],['19','West Bengal'],['20','Jharkhand'],
+      ['21','Odisha'],['22','Chhattisgarh'],['23','Madhya Pradesh'],['24','Gujarat'],
+      ['26','Dadra & Nagar Haveli and Daman & Diu'],['27','Maharashtra'],['29','Karnataka'],
+      ['30','Goa'],['31','Lakshadweep'],['32','Kerala'],['33','Tamil Nadu'],
+      ['34','Puducherry'],['35','Andaman & Nicobar'],['36','Telangana'],['37','Andhra Pradesh'],['38','Ladakh']
+    ];
+
+    const BILL_FORMATS = [
+      { id: 'CLASSIC_BLUE', name: '1. Classic Trade Pro', desc: 'Clean blue GST trade invoice', color: '#1e40af' },
+      { id: 'MODERN_CORP', name: '2. Corporate Boxed', desc: 'Ratewise GST + UPI QR + HSN', color: '#0f172a' },
+      { id: 'BOLD_PRO', name: '3. Bold Saffron Pro', desc: 'Dark header + E-Way + Bank box', color: '#b45309' },
+      { id: 'COMPACT_SLIP', name: '4. Compact / Composition', desc: 'Fast counter & 1% Bill of Supply', color: '#059669' }
+    ];
+
+    let profile = JSON.parse(localStorage.getItem(BV_KEYS.profile) || 'null');
+    let currentShopId = localStorage.getItem(BV_KEYS.shopId) || '';
+    let items = JSON.parse(localStorage.getItem(BV_KEYS.items) || '[]');
+    let parties = JSON.parse(localStorage.getItem(BV_KEYS.parties) || '[]');
+    let sales = JSON.parse(localStorage.getItem(BV_KEYS.sales) || '[]');
+    let purchases = JSON.parse(localStorage.getItem(BV_KEYS.pur) || '[]');
+    let expenses = JSON.parse(localStorage.getItem(BV_KEYS.exp) || '[]');
+    let payments = JSON.parse(localStorage.getItem(BV_KEYS.pay) || '[]');
+    let taxRules = JSON.parse(localStorage.getItem(BV_KEYS.rules) || '{"ewayLimit":50000,"compPct":1.0,"aiModels":["gemini-3.5-flash-lite","gemini-helium","gemini-3.8-flash","gemini-3.1-flash-lite","gemini-4-hydrogen"],"govtNotice":"","noticeVersion":1}');
+    let billCounter = Number(localStorage.getItem(BV_KEYS.cnt) || '101');
+    let isDemoMode = localStorage.getItem(BV_KEYS.demo) === '1';
+    let currentRole = localStorage.getItem(BV_KEYS.role) || 'OWNER';
+
+    let sbClient = null, sbRealtime = null, activeTab = 'STOCK', hisabView = 'HISTORY';
+    let sellCart = [], purBatches = [], activePurBatchIdx = 0;
+    let activeEwayBillId = null, activeViewBillId = null, activeViewImgUrl = '';
+    let selectedFormatId = (profile && profile.format) || 'CLASSIC_BLUE';
+    let returnToSellAfterParty = false, pendingDeleteId = null, lastDeletedItems = [], voiceContextMode = 'AUTO';
+
+    const isOwner = () => currentRole === 'OWNER';
+    const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-IN');
+    const fmt2 = n => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const panFromGstin = g => (String(g || '').trim().length >= 12) ? String(g).trim().toUpperCase().slice(2, 12) : '';
+    const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+    const yesterdayIso = () => { const d = new Date(Date.now() - 86400000); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+    const isoToDmy = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || ''); };
+
+    function numToWords(num) {
+      const n = Math.round(Number(num) || 0); if (n === 0) return 'Rupees Zero Only';
+      const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+      const b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+      const two = x => x < 20 ? a[x] : b[Math.floor(x/10)] + (x%10 ? ' '+a[x%10] : '');
+      const three = x => x < 100 ? two(x) : a[Math.floor(x/100)] + ' Hundred' + (x%100 ? ' '+two(x%100) : '');
+      let r = ''; const cr = Math.floor(n/10000000), lk = Math.floor((n%10000000)/100000), th = Math.floor((n%100000)/1000), rs = n%1000;
+      if (cr) r += three(cr)+' Crore '; if (lk) r += two(lk)+' Lakh '; if (th) r += two(th)+' Thousand '; if (rs) r += three(rs);
+      return 'Rupees ' + r.trim() + ' Only';
+    }
+
+    function calcItemCostBasis(netCost, gstPct) {
+      const mode = (profile && profile.taxMode) || 'REGULAR';
+      return mode === 'COMPOSITION' ? Number(netCost || 0) * (1 + Number(gstPct || 0) / 100) : Number(netCost || 0);
+    }
+
+    function ensureDefaults() {
+      if (!parties.some(p => p.id === 'WALKIN')) {
+        parties.unshift({ id: 'WALKIN', type: 'CUSTOMER', name: 'WALK-IN CASH CUSTOMER', phone: '', gstin: '', state: (profile && profile.state) || '24', pin: (profile && profile.pin) || '', address: '' });
+      }
+      if (!items.length && isDemoMode && !localStorage.getItem('bv_seeded_v1')) {
+        items = [
+          { id: 'IT_1', name: 'OIL FILTER ELEMENT PRO', partNo: 'OF1042', hsn: '8421', gstPct: 18, rack: 'A-1', qty: 12, netCost: 220, profitPct: 20, sellPrice: 264, supplierHistory: [{ supplier: 'APEX AUTO DISTRIBUTORS', billNo: 'GT/1144', date: isoToDmy(todayIso()), qty: 12, netCost: 220 }] },
+          { id: 'IT_2', name: 'BRAKE PAD SET FRONT', partNo: 'BP9021', hsn: '8708', gstPct: 18, rack: 'B-2', qty: 6, netCost: 650, profitPct: 15, sellPrice: 748, supplierHistory: [{ supplier: 'METRO SPARES AGENCY', billNo: 'GT/3312', date: isoToDmy(todayIso()), qty: 6, netCost: 650 }] }
+        ];
+        localStorage.setItem('bv_seeded_v1', '1');
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(BV_KEYS.items, JSON.stringify(items));
+      localStorage.setItem(BV_KEYS.parties, JSON.stringify(parties));
+      localStorage.setItem(BV_KEYS.sales, JSON.stringify(sales));
+      localStorage.setItem(BV_KEYS.pur, JSON.stringify(purchases));
+      localStorage.setItem(BV_KEYS.exp, JSON.stringify(expenses));
+      localStorage.setItem(BV_KEYS.pay, JSON.stringify(payments));
+      localStorage.setItem(BV_KEYS.rules, JSON.stringify(taxRules));
+      localStorage.setItem(BV_KEYS.cnt, String(billCounter));
+      if (profile) localStorage.setItem(BV_KEYS.profile, JSON.stringify(profile));
+      if (currentShopId) localStorage.setItem(BV_KEYS.shopId, currentShopId);
+      renderAll();
+    }
+
+    function fillStateSelect(id, val) {
+      const el = document.getElementById(id); if (!el) return;
+      el.innerHTML = GST_STATES.map(([c, n]) => `<option value="${c}">${c} - ${n}</option>`).join('');
+      el.value = val || '24';
+    }
+
+    /* ================= GOVT NOTICE & SELF-UPDATING TAX RULES ================= */
+    function renderGovtNotice() {
+      const bar = document.getElementById('govtNoticeBar'); if (!bar) return;
+      const seenVer = Number(localStorage.getItem('bv_notice_seen_v1') || '0');
+      const show = taxRules.govtNotice && Number(taxRules.noticeVersion || 1) > seenVer;
+      bar.classList.toggle('hidden', !show);
+      if (show) document.getElementById('govtNoticeText').textContent = '📢 ' + taxRules.govtNotice;
+    }
+    function dismissGovtNotice() {
+      localStorage.setItem('bv_notice_seen_v1', String(taxRules.noticeVersion || 1));
+      renderGovtNotice();
+    }
+    async function syncPublicTaxRules() {
+      if (!sbClient) { renderGovtNotice(); return; }
+      const { data: tr } = await sbClient.from('tax_rules').select('*').eq('id', 1).maybeSingle().catch(() => ({ data: null }));
+      if (tr) {
+        taxRules.ewayLimit = Number(tr.eway_limit || 50000);
+        taxRules.compPct = Number(tr.comp_pct || 1.0);
+        if (Array.isArray(tr.ai_models) && tr.ai_models.length) taxRules.aiModels = tr.ai_models;
+        taxRules.govtNotice = tr.govt_notice || '';
+        taxRules.noticeVersion = Number(tr.notice_version || 1);
+        localStorage.setItem(BV_KEYS.rules, JSON.stringify(taxRules));
+      }
+      renderGovtNotice();
+    }
+
+    /* ================= MULTI-TENANT SUPABASE + REALTIME SYNC ================= */
+    function initSupabase() {
+      const url = localStorage.getItem(BV_KEYS.sbUrl), key = localStorage.getItem(BV_KEYS.sbKey);
+      if (!url || !key || !window.supabase) {
+        sbClient = null;
+        document.getElementById('hdrSyncBadge').textContent = isDemoMode ? 'Trial / Local' : 'Local Only';
+        return false;
+      }
+      try {
+        sbClient = window.supabase.createClient(url, key);
+        document.getElementById('hdrSyncBadge').textContent = '☁️ Live Sync';
+        return true;
+      } catch (e) { sbClient = null; return false; }
+    }
+
+    async function checkAuthState() {
+      if (initSupabase()) {
+        syncPublicTaxRules();
+        const { data } = await sbClient.auth.getSession();
+        if (data && data.session) {
+          document.getElementById('authOverlay').classList.add('hidden');
+          await pullCloudData();
+          if (!profile) openOnboarding();
+          else { applyProfileHeader(); renderAll(); }
+          return;
+        }
+      } else { renderGovtNotice(); }
+      if (profile) {
+        document.getElementById('authOverlay').classList.add('hidden');
+        ensureDefaults(); applyProfileHeader(); renderAll();
+      } else {
+        document.getElementById('authOverlay').classList.remove('hidden');
+      }
+    }
+
+    async function loginWithGoogle() {
+      if (!initSupabase()) return alert('Pehle neeche "Cloud / API Setup" mein apna Supabase URL aur Key daalein, ya "Free Trial / Demo" dabayein!');
+      const { error } = await sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
+      if (error) alert('Login Error: ' + error.message);
+    }
+    async function sendEmailOtp() {
+      const email = document.getElementById('authEmailInput').value.trim();
+      if (!email) return alert('Email likhein!');
+      if (!initSupabase()) return alert('Pehle Supabase URL/Key jodein, ya "Free Trial / Demo" dabayein!');
+      const { error } = await sbClient.auth.signInOtp({ email });
+      if (error) return alert('OTP Error: ' + error.message);
+      document.getElementById('authOtpBox').classList.remove('hidden');
+    }
+    async function verifyEmailOtp() {
+      const email = document.getElementById('authEmailInput').value.trim(), token = document.getElementById('authOtpInput').value.trim();
+      if (!token) return alert('OTP daalein!');
+      const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+      if (error) return alert('Galat OTP: ' + error.message);
+      document.getElementById('authOverlay').classList.add('hidden');
+      await pullCloudData();
+      if (!profile) openOnboarding();
+    }
+    function enterDemoMode() {
+      isDemoMode = true; localStorage.setItem(BV_KEYS.demo, '1');
+      document.getElementById('authOverlay').classList.add('hidden');
+      ensureDefaults();
+      if (!profile) openOnboarding();
+      else { applyProfileHeader(); saveLocal(); }
+    }
+    async function signOutApp() {
+      if (sbRealtime && sbClient) await sbClient.removeChannel(sbRealtime).catch(() => {});
+      if (sbClient) await sbClient.auth.signOut().catch(() => {});
+      [BV_KEYS.profile, BV_KEYS.shopId, BV_KEYS.items, BV_KEYS.parties, BV_KEYS.sales, BV_KEYS.pur, BV_KEYS.exp, BV_KEYS.pay, BV_KEYS.cnt, BV_KEYS.demo, 'bv_seeded_v1'].forEach(k => localStorage.removeItem(k));
+      profile = null; currentShopId = ''; items = []; parties = []; sales = []; purchases = []; expenses = []; payments = []; isDemoMode = false;
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('authOverlay').classList.remove('hidden');
+    }
+
+    const toItemRow = it => ({ shop_id: currentShopId, id: it.id, name: it.name, part_no: it.partNo || '', hsn: it.hsn || '8708', gst_pct: Number(it.gstPct ?? 18), rack: it.rack || '', qty: Number(it.qty || 0), net_cost: Number(it.netCost || 0), profit_pct: Number(it.profitPct ?? 15), sell_price: Number(it.sellPrice || 0), supplier_history: it.supplierHistory || [], updated_at: new Date().toISOString() });
+    const fromItemRow = r => ({ id: r.id, name: r.name, partNo: r.part_no || '', hsn: r.hsn || '8708', gstPct: Number(r.gst_pct ?? 18), rack: r.rack || '', qty: Number(r.qty || 0), netCost: Number(r.net_cost || 0), profitPct: Number(r.profit_pct ?? 15), sellPrice: Number(r.sell_price || 0), supplierHistory: Array.isArray(r.supplier_history) ? r.supplier_history : [] });
+
+    const toPartyRow = p => ({ shop_id: currentShopId, id: p.id, type: p.type || 'CUSTOMER', name: p.name, phone: p.phone || '', gstin: p.gstin || '', state_code: p.state || '24', pin: p.pin || '', address: p.address || '', updated_at: new Date().toISOString() });
+    const fromPartyRow = r => ({ id: r.id, type: r.type, name: r.name, phone: r.phone || '', gstin: r.gstin || '', state: r.state_code || '24', pin: r.pin || '', address: r.address || '' });
+
+    const toSellRow = b => ({ shop_id: currentShopId, id: b.id, inv_type: 'SELL', bill_no: b.billNo, date_iso: b.dateIso, party_id: b.partyId, party_name: b.partyName, party_state: b.partyState || '24', tax_mode: b.taxMode || 'REGULAR', rate_mode: b.rateMode || 'EXCL', is_same_state: b.isSameState !== false, transport: b.transport || '', vehicle_no: b.vehicle || '', subtotal: Number(b.subtotal || 0), cgst: Number(b.cgst || 0), sgst: Number(b.sgst || 0), igst: Number(b.igst || 0), round_off: Number(b.roundOff || 0), grand_total: Number(b.grandTotal || 0), paid: Number(b.paid || 0), profit: Number(b.profit || 0), items: b.items || [], eway_data: b.eway || null, updated_at: new Date().toISOString() });
+    const toPurRow = b => ({ shop_id: currentShopId, id: b.id, inv_type: b.isReturn ? 'CREDIT_NOTE' : 'PURCHASE', bill_no: b.invoiceNo || '', date_iso: b.dateIso, party_id: b.partyId || '', party_name: b.partyName, grand_total: Number(b.total || 0), paid: Number(b.paid || 0), items: b.items || [], updated_at: new Date().toISOString() });
+    const fromInvRow = r => r.inv_type === 'SELL'
+      ? { id: r.id, billNo: r.bill_no, dateIso: r.date_iso, date: isoToDmy(r.date_iso), partyId: r.party_id, partyName: r.party_name, partyState: r.party_state || '24', taxMode: r.tax_mode || 'REGULAR', rateMode: r.rate_mode || 'EXCL', isSameState: r.is_same_state !== false, transport: r.transport || '', vehicle: r.vehicle_no || '', subtotal: Number(r.subtotal || 0), cgst: Number(r.cgst || 0), sgst: Number(r.sgst || 0), igst: Number(r.igst || 0), roundOff: Number(r.round_off || 0), grandTotal: Number(r.grand_total || 0), paid: Number(r.paid || 0), profit: Number(r.profit || 0), items: Array.isArray(r.items) ? r.items : [], eway: r.eway_data || null }
+      : { id: r.id, partyId: r.party_id, partyName: r.party_name, invoiceNo: r.bill_no || '', dateIso: r.date_iso, date: isoToDmy(r.date_iso), total: Number(r.grand_total || 0), paid: Number(r.paid || 0), isReturn: r.inv_type === 'CREDIT_NOTE', items: Array.isArray(r.items) ? r.items : [] };
+
+    const toExpRow = e => ({ shop_id: currentShopId, id: e.id, date_iso: e.dateIso, category: e.cat, amount: Number(e.amount || 0), mode: e.mode || 'Cash', note: e.note || '', updated_at: new Date().toISOString() });
+    const fromExpRow = r => ({ id: r.id, dateIso: r.date_iso, date: isoToDmy(r.date_iso), cat: r.category, amount: Number(r.amount || 0), mode: r.mode || 'Cash', note: r.note || '' });
+
+    const toPayRow = p => ({ shop_id: currentShopId, id: p.id, party_id: p.partyId, amount: Number(p.amount || 0), date_iso: p.dateIso || todayIso(), mode: p.mode || 'Cash', note: p.note || '', updated_at: new Date().toISOString() });
+    const fromPayRow = r => ({ id: r.id, partyId: r.party_id, amount: Number(r.amount || 0), dateIso: r.date_iso, date: isoToDmy(r.date_iso), mode: r.mode || 'Cash', note: r.note || '' });
+
+    async function cloudUpsert(table, rows) {
+      if (!sbClient || !currentShopId) return;
+      const arr = Array.isArray(rows) ? rows : [rows];
+      if (!arr.length) return;
+      await sbClient.from(table).upsert(arr).catch(() => {});
+    }
+    async function cloudDelete(table, id) {
+      if (!sbClient || !currentShopId) return;
+      await sbClient.from(table).delete().eq('shop_id', currentShopId).eq('id', id).catch(() => {});
+    }
+
+    async function pullCloudData() {
+      if (!sbClient) return;
+      await syncPublicTaxRules();
+      const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} }));
+      const uid = uData?.user?.id; if (!uid) return;
+
+      const { data: mem } = await sbClient.from('shop_members').select('shop_id, role').eq('user_id', uid).eq('status', 'ACTIVE').limit(1).maybeSingle().catch(() => ({ data: null }));
+      if (!mem) return;
+      currentShopId = mem.shop_id;
+      if (mem.role === 'STAFF') { currentRole = 'STAFF'; localStorage.setItem(BV_KEYS.role, 'STAFF'); applyRoleUI(); }
+
+      const { data: sh } = await sbClient.from('shops').select('*').eq('id', currentShopId).maybeSingle().catch(() => ({ data: null }));
+      if (sh) {
+        profile = { name: sh.name, tagline: sh.tagline, taxMode: sh.tax_mode, gstin: sh.gstin, state: sh.state_code, phone: sh.phone, address: sh.address, pin: sh.pin, bank: sh.bank, ifsc: sh.ifsc, upi: sh.upi, format: sh.bill_format };
+        billCounter = Number(sh.bill_counter || 101);
+      }
+
+      const [rIt, rPt, rIn, rEx, rPy] = await Promise.all([
+        sbClient.from('items').select('*').eq('shop_id', currentShopId),
+        sbClient.from('parties').select('*').eq('shop_id', currentShopId),
+        sbClient.from('invoices').select('*').eq('shop_id', currentShopId).order('date_iso', { ascending: false }),
+        sbClient.from('expenses').select('*').eq('shop_id', currentShopId).order('date_iso', { ascending: false }),
+        sbClient.from('payments').select('*').eq('shop_id', currentShopId).order('date_iso', { ascending: false })
+      ]);
+      if (rIt.data) items = rIt.data.map(fromItemRow);
+      if (rPt.data) parties = rPt.data.map(fromPartyRow);
+      if (rIn.data) {
+        const allInv = rIn.data.map(fromInvRow);
+        sales = allInv.filter((_, i) => rIn.data[i].inv_type === 'SELL');
+        purchases = allInv.filter((_, i) => rIn.data[i].inv_type !== 'SELL');
+      }
+      if (rEx.data) expenses = rEx.data.map(fromExpRow);
+      if (rPy.data) payments = rPy.data.map(fromPayRow);
+
+      ensureDefaults(); applyProfileHeader(); saveLocal();
+      subscribeRealtime();
+    }
+
+    function subscribeRealtime() {
+      if (!sbClient || !currentShopId || sbRealtime) return;
+      let timer = null;
+      const reloadDebounced = () => { clearTimeout(timer); timer = setTimeout(() => pullCloudData(), 700); };
+      sbRealtime = sbClient.channel('bv-shop-' + currentShopId)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: `shop_id=eq.${currentShopId}` }, reloadDebounced)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'parties', filter: `shop_id=eq.${currentShopId}` }, reloadDebounced)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'invoices', filter: `shop_id=eq.${currentShopId}` }, reloadDebounced)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', filter: `shop_id=eq.${currentShopId}` }, reloadDebounced)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'payments', filter: `shop_id=eq.${currentShopId}` }, reloadDebounced)
+        .subscribe();
+    }
+
+    /* ================= SELF-HEALING GEMINI AI ROUTER + AUTO-DISCOVERY ================= */
+    function fileToBase64(file) {
+      return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+    }
+    async function resizeImgB64(file) {
+      if (!file.type.startsWith('image/')) return { mimeType: file.type || 'application/pdf', data: await fileToBase64(file) };
+      return new Promise((res, rej) => {
+        const r = new FileReader(); r.onerror = rej;
+        r.onload = e => {
+          const img = new Image();
+          img.onerror = async () => res({ mimeType: file.type || 'image/jpeg', data: await fileToBase64(file) });
+          img.onload = () => {
+            const MAX = 1600; let w = img.width, h = img.height;
+            if (w > MAX || h > MAX) { if (w > h) { h = Math.round(h * MAX / w); w = MAX; } else { w = Math.round(w * MAX / h); h = MAX; } }
+            const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(img, 0, 0, w, h);
+            res({ mimeType: 'image/jpeg', data: cv.toDataURL('image/jpeg', 0.86).split(',')[1] });
+          };
+          img.src = e.target.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+    function safeJsonParse(txt) {
+      const clean = String(txt || '').replace(/```json|```/gi, '').trim();
+      try { return JSON.parse(clean); } catch (e) {
+        const m = clean.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+        if (m) return JSON.parse(m[1]);
+        throw new Error('AI response format error — dubara try karein.');
+      }
+    }
+    async function discoverLiveGeminiModels(apiKey) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      if (!r.ok) return [];
+      const d = await r.json();
+      const valid = (d.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && !/tts|image|audio|embedding|live|veo|lyria/i.test(m.name))
+        .map(m => m.name.replace(/^models\//, ''));
+      return valid.sort((a, b) => {
+        const sc = x => /flash-lite|helium/i.test(x) ? 0 : /flash|hydrogen/i.test(x) ? 1 : 2;
+        return sc(a) - sc(b);
+      }).slice(0, 6);
+    }
+    async function callAI(parts) {
+      if (!navigator.onLine) throw new Error('Internet band hai! AI ke liye net chalu karein.');
+      const keyOrUrl = localStorage.getItem(BV_KEYS.api);
+      if (!keyOrUrl) throw new Error('Settings (⚙️) mein Gemini API Key ya Server URL save karein.');
+      if (keyOrUrl.startsWith('http')) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (sbClient) { const { data } = await sbClient.auth.getSession().catch(() => ({ data: {} })); if (data?.session?.access_token) headers.Authorization = 'Bearer ' + data.session.access_token; }
+        const r = await fetch(keyOrUrl, { method: 'POST', headers, body: JSON.stringify({ parts, shopId: currentShopId }) });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Proxy error');
+        return typeof j.data === 'string' ? safeJsonParse(j.data) : j.data;
+      }
+
+      const best = localStorage.getItem('bv_best_ai_model_v1');
+      const pool = [...new Set([best, ...(taxRules.aiModels || []), ...DEFAULT_AI_MODELS].filter(Boolean))];
+      const tryList = async (list) => {
+        let lastErr = 'AI error';
+        for (const m of list) {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(keyOrUrl)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } })
+          });
+          if (r.ok) {
+            const d = await r.json();
+            localStorage.setItem('bv_best_ai_model_v1', m);
+            return safeJsonParse(d?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+          }
+          const ej = await r.json().catch(() => ({}));
+          lastErr = ej?.error?.message || `HTTP ${r.status}`;
+          if (r.status === 400 && /api key/i.test(lastErr)) throw new Error(lastErr);
+        }
+        throw new Error(lastErr);
+      };
+
+      try { return await tryList(pool); }
+      catch (e) {
+        if (/api key/i.test(e.message)) throw e;
+        const live = await discoverLiveGeminiModels(keyOrUrl).catch(() => []);
+        const fresh = live.filter(m => !pool.includes(m));
+        if (!fresh.length) throw e;
+        taxRules.aiModels = [...fresh, ...pool].slice(0, 8);
+        localStorage.setItem(BV_KEYS.rules, JSON.stringify(taxRules));
+        return await tryList(fresh);
+      }
+    }
+
+    /* ================= 2-TAP ONBOARDING & 4 FORMATS ================= */
+    function selectObTaxMode(mode) {
+      document.getElementById('obTaxMode').value = mode;
+      ['REGULAR', 'COMPOSITION', 'NONGST'].forEach(m => {
+        const btn = document.getElementById('obTaxBtn' + m);
+        btn.className = (m === mode) ? 'p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 text-left' : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left';
+      });
+      renderFormatChooser();
+    }
+    function openOnboarding() {
+      fillStateSelect('obState', (profile && profile.state) || '24');
+      if (profile) {
+        document.getElementById('obName').value = profile.name || '';
+        selectObTaxMode(profile.taxMode || 'REGULAR');
+        document.getElementById('obGstin').value = profile.gstin || '';
+        document.getElementById('obPhone').value = profile.phone || '';
+        document.getElementById('obAddress').value = profile.address || '';
+        document.getElementById('obPin').value = profile.pin || '';
+        document.getElementById('obTagline').value = profile.tagline || '';
+        document.getElementById('obBank').value = profile.bank || '';
+        document.getElementById('obIfsc').value = profile.ifsc || '';
+        document.getElementById('obUpi').value = profile.upi || '';
+        selectedFormatId = profile.format || 'CLASSIC_BLUE';
+      } else { selectObTaxMode('REGULAR'); }
+      renderFormatChooser();
+      document.getElementById('onboardingOverlay').classList.remove('hidden');
+    }
+    function closeOnboardingIfReady() {
+      if (!profile) { fillDemoCompanyProfile(); return; }
+      document.getElementById('onboardingOverlay').classList.add('hidden');
+    }
+    function onObGstinInput() {
+      const g = document.getElementById('obGstin').value.trim().toUpperCase();
+      if (g.length >= 2 && GST_STATES.some(s => s[0] === g.slice(0, 2))) document.getElementById('obState').value = g.slice(0, 2);
+    }
+    function fillDemoCompanyProfile() {
+      document.getElementById('obName').value = 'SHREE GANESH TRADERS';
+      selectObTaxMode('REGULAR');
+      document.getElementById('obGstin').value = '24ABCDE1234F1Z5';
+      document.getElementById('obState').value = '24';
+      document.getElementById('obPhone').value = '9876543210';
+      document.getElementById('obAddress').value = 'Shop 12, Main Market Road, Ahmedabad, Gujarat';
+      document.getElementById('obPin').value = '380001';
+      document.getElementById('obTagline').value = 'Quality Wholesale & Retail Traders';
+      document.getElementById('obBank').value = 'SBI - 000012345678';
+      document.getElementById('obIfsc').value = 'SBIN0001234';
+      document.getElementById('obUpi').value = 'shreeganesh@okaxis';
+      renderFormatChooser();
+    }
+    async function handleCompanySetupScan(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const st = document.getElementById('obScanStatus'); st.classList.remove('hidden'); st.textContent = '⏳ AI Company Details padh raha hai...';
+      try {
+        const img = await resizeImgB64(f);
+        const data = await callAI([
+          { text: 'Extract business profile from this Indian invoice/GST certificate/visiting card JSON ONLY: {"name":"","tagline":"","gstin":"","phone":"","address":"","pin":"","bank":"","ifsc":"","upi":"","taxMode":"REGULAR or COMPOSITION or NONGST"}' },
+          { inlineData: { mimeType: img.mimeType, data: img.data } }
+        ]);
+        if (data.name) document.getElementById('obName').value = String(data.name).toUpperCase();
+        if (data.tagline) document.getElementById('obTagline').value = data.tagline;
+        if (data.gstin) { document.getElementById('obGstin').value = String(data.gstin).toUpperCase(); onObGstinInput(); }
+        if (data.phone) document.getElementById('obPhone').value = data.phone;
+        if (data.address) document.getElementById('obAddress').value = data.address;
+        if (data.pin) document.getElementById('obPin').value = data.pin;
+        if (data.bank) document.getElementById('obBank').value = data.bank;
+        if (data.ifsc) document.getElementById('obIfsc').value = String(data.ifsc).toUpperCase();
+        if (data.upi) document.getElementById('obUpi').value = data.upi;
+        if (data.taxMode) selectObTaxMode(data.taxMode);
+        renderFormatChooser();
+        st.textContent = '✅ Details auto-fill ho gayi! Format chunkar Save karein.';
+      } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
+    }
+    function renderFormatChooser() {
+      const name = (document.getElementById('obName').value || 'AAPKI DUKAAN NAME').toUpperCase();
+      const gstin = (document.getElementById('obGstin').value || '24ABCDE1234F1Z5').toUpperCase();
+      const mode = document.getElementById('obTaxMode').value;
+      const title = mode === 'COMPOSITION' ? 'BILL OF SUPPLY' : mode === 'REGULAR' ? 'TAX INVOICE' : 'ESTIMATE BILL';
+      const taxRow = mode === 'REGULAR' ? `<div class="flex justify-between text-[9px] text-slate-600"><span>Ratewise: CGST 9% + SGST 9%</span><span>₹180</span></div>` : mode === 'COMPOSITION' ? `<div class="text-[8px] text-slate-500">Composition Dealer (1% GST)</div>` : '';
+      document.getElementById('formatCardsGrid').innerHTML = BILL_FORMATS.map(f => {
+        const sel = (selectedFormatId === f.id);
+        return `<div onclick="selectedFormatId='${f.id}';renderFormatChooser();" class="cursor-pointer rounded-2xl p-3 border-2 transition ${sel?'border-emerald-600 bg-emerald-50/40 ring-2 ring-emerald-300':'border-slate-200 bg-white'}">
+          <div class="flex justify-between items-center mb-2"><div><p class="font-extrabold text-xs">${f.name}</p><p class="text-[10px] text-slate-500">${f.desc}</p></div><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${sel?'bg-emerald-600 text-white':'bg-slate-100 text-slate-600'}">${sel?'Selected ✅':'Select'}</span></div>
+          <div class="bg-white rounded-xl border p-2.5 space-y-1 text-[10px]" style="border-color:${f.color}">
+            <div class="flex justify-between items-center px-2 py-1 rounded text-white font-extrabold" style="background:${f.color}"><span class="truncate">${esc(name)}</span><span class="text-[9px] shrink-0">${title}</span></div>
+            <div class="flex justify-between text-[9px] text-slate-500"><span>GSTIN: ${esc(gstin)}</span><span>PAN: ${esc(panFromGstin(gstin)||'-')}</span></div>
+            <div class="border-y py-1 text-[9px] flex justify-between"><span>1. Sample Item (HSN 8708) × 1</span><b>₹1,000</b></div>
+            ${taxRow}
+            <div class="flex justify-between font-extrabold text-[11px]" style="color:${f.color}"><span>Grand Total</span><span>${mode==='REGULAR'?'₹1,180':'₹1,000'}</span></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    async function saveCompanyProfile() {
+      const name = document.getElementById('obName').value.trim().toUpperCase();
+      if (!name) return alert('Company / Dukaan Name likhna zaroori hai!');
+      profile = {
+        name, taxMode: document.getElementById('obTaxMode').value, gstin: document.getElementById('obGstin').value.trim().toUpperCase(),
+        state: document.getElementById('obState').value || '24', phone: document.getElementById('obPhone').value.trim(),
+        address: document.getElementById('obAddress').value.trim(), pin: document.getElementById('obPin').value.trim(),
+        tagline: document.getElementById('obTagline').value.trim(), bank: document.getElementById('obBank').value.trim(),
+        ifsc: document.getElementById('obIfsc').value.trim().toUpperCase(), upi: document.getElementById('obUpi').value.trim(), format: selectedFormatId
+      };
+      if (sbClient) {
+        const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} }));
+        const uid = uData?.user?.id;
+        if (uid) {
+          const shopPayload = { owner_id: uid, name: profile.name, tagline: profile.tagline, tax_mode: profile.taxMode, gstin: profile.gstin, state_code: profile.state, phone: profile.phone, address: profile.address, pin: profile.pin, bank: profile.bank, ifsc: profile.ifsc, upi: profile.upi, bill_format: profile.format, bill_counter: billCounter, updated_at: new Date().toISOString() };
+          if (!currentShopId) {
+            const { data: newSh } = await sbClient.from('shops').insert(shopPayload).select('id').single().catch(() => ({ data: null }));
+            if (newSh?.id) { currentShopId = newSh.id; subscribeRealtime(); }
+          } else {
+            await sbClient.from('shops').update(shopPayload).eq('id', currentShopId).catch(() => {});
+          }
+          ensureDefaults();
+          await cloudUpsert('parties', parties.map(toPartyRow));
+          await cloudUpsert('items', items.map(toItemRow));
+        }
+      }
+      document.getElementById('onboardingOverlay').classList.add('hidden');
+      ensureDefaults(); applyProfileHeader(); saveLocal();
+    }
+    function applyProfileHeader() {
+      if (!profile) return;
+      const modeMap = { REGULAR: 'Regular GST', COMPOSITION: '1% Composition', NONGST: 'Non-GST' };
+      document.getElementById('hdrShopName').innerHTML = `<span class="md:hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded text-[10px]">VA</span><span>${esc(profile.name)}</span>`;
+      document.getElementById('sideShopName').textContent = profile.name;
+      document.getElementById('hdrTaxBadge').textContent = modeMap[profile.taxMode] || 'Regular GST';
+      document.getElementById('sideTaxBadge').textContent = modeMap[profile.taxMode] || 'Regular GST';
+    }
+
+    /* ================= NAVIGATION & ROLE ================= */
+    function switchTab(tab) {
+      activeTab = tab;
+      ['STOCK','SELL','KHARCHA','HISAB'].forEach(t => {
+        document.getElementById('tab' + t).classList.toggle('hidden', t !== tab);
+        const mob = document.getElementById('mobNav' + t), side = document.getElementById('sideNav' + t), act = (t === tab);
+        if (mob) mob.className = act ? 'flex-1 flex flex-col items-center justify-center text-amber-600 font-extrabold text-[11px]' : 'flex-1 flex flex-col items-center justify-center text-slate-500 font-semibold text-[11px]';
+        if (side) side.className = act ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-bold bg-amber-500 text-slate-950' : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800';
+      });
+      renderAll();
+    }
+    function openRoleModal() {
+      document.getElementById('rmUnlock').classList.toggle('hidden', isOwner());
+      document.getElementById('rmLock').classList.toggle('hidden', !isOwner());
+      document.getElementById('roleModal').classList.remove('hidden');
+    }
+    function unlockOwner() {
+      if (document.getElementById('rmPin').value.trim() !== '1234') return alert('❌ Galat PIN (Default: 1234)');
+      currentRole = 'OWNER'; localStorage.setItem(BV_KEYS.role, 'OWNER');
+      document.getElementById('roleModal').classList.add('hidden'); applyRoleUI(); renderAll();
+    }
+    function lockStaff() {
+      currentRole = 'STAFF'; localStorage.setItem(BV_KEYS.role, 'STAFF');
+      document.getElementById('roleModal').classList.add('hidden'); applyRoleUI(); renderAll();
+    }
+    function applyRoleUI() {
+      const own = isOwner();
+      document.getElementById('hdrRoleBtn').textContent = own ? '👑 Owner' : '🔒 Staff';
+      document.getElementById('stKpiGrid').classList.toggle('hidden', !own);
+      document.getElementById('btnPurScan').classList.toggle('hidden', !own);
+      document.getElementById('btnAddItem').classList.toggle('hidden', !own);
+    }
+
+    /* ================= STOCK + 0-QTY SAFETY + DELETE CONFIRM + BEST SUPPLIER ================= */
+    function calcNetProfit() {
+      const grossProf = sales.reduce((s, b) => s + Number(b.profit || 0), 0);
+      const totalExp = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const compTax = (profile?.taxMode === 'COMPOSITION') ? sales.reduce((s, b) => s + Number(b.grandTotal || 0) * ((taxRules.compPct || 1) / 100), 0) : 0;
+      return grossProf - totalExp - compTax;
+    }
+    function getBestSupplier(it) {
+      const h = it.supplierHistory || []; if (!h.length) return null;
+      return h.reduce((best, cur) => (Number(cur.netCost || 0) < Number(best.netCost || Infinity) ? cur : best), h[0]);
+    }
+    function renderStock() {
+      const q = (document.getElementById('stockSearch').value || '').toLowerCase().trim();
+      const list = items.filter(i => !q || `${i.name} ${i.partNo} ${i.hsn} ${i.rack}`.toLowerCase().includes(q) || norm(i.name + i.partNo).includes(norm(q)));
+      const totQty = items.reduce((s, i) => s + Number(i.qty || 0), 0);
+      const stVal = items.reduce((s, i) => s + Number(i.qty || 0) * calcItemCostBasis(i.netCost, i.gstPct), 0);
+      document.getElementById('stItems').textContent = items.length;
+      document.getElementById('stQty').textContent = fmt(totQty);
+      document.getElementById('stVal').textContent = '₹' + fmt(stVal);
+      document.getElementById('stNetProfit').textContent = '₹' + fmt(calcNetProfit());
+
+      const low = items.filter(i => Number(i.qty || 0) <= 2);
+      document.getElementById('stLowBanner').classList.toggle('hidden', !isOwner() || !low.length);
+      if (low.length) {
+        const z = low.filter(i => Number(i.qty || 0) <= 0).length;
+        document.getElementById('stLowText').textContent = `🔔 ${z} Zero (0) Stock | ${low.length - z} Low Stock!`;
+      }
+
+      document.getElementById('stockList').innerHTML = list.length ? list.map(i => {
+        const best = isOwner() ? getBestSupplier(i) : null;
+        return `<div class="bg-white rounded-xl p-3 border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${i.qty<=0?'border-red-400 bg-red-50/30':''}">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h3 class="font-extrabold text-sm">${esc(i.name)}</h3>
+              ${i.rack?`<span class="bg-indigo-50 text-indigo-800 text-[10px] font-bold px-1.5 py-0.5 rounded">${esc(i.rack)}</span>`:''}
+              <span class="bg-slate-100 text-slate-600 text-[10px] font-mono px-1.5 py-0.5 rounded">HSN:${esc(i.hsn||'-')} | ${i.gstPct||18}%</span>
+              ${i.qty<=0?`<span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">0 Stock</span>`:''}
+            </div>
+            <p class="text-[11px] text-slate-500 font-mono mt-0.5">${esc(i.partNo||'No Part No')}${isOwner()?` | Net: ₹${Number(i.netCost||0).toFixed(2)}`:''}</p>
+            ${best?`<p class="text-[10px] text-emerald-800 font-semibold mt-0.5">🏆 Best: ${esc(best.supplier)} (₹${Number(best.netCost).toFixed(2)})</p>`:''}
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-1.5">
+            <div class="text-right mr-1">
+              <span class="px-2 py-0.5 rounded text-xs font-extrabold ${i.qty<=0?'bg-red-100 text-red-700':'bg-emerald-100 text-emerald-800'}">${i.qty} Pcs</span>
+              <p class="text-sm font-extrabold text-emerald-700">₹${fmt(i.sellPrice)}</p>
+            </div>
+            ${isOwner()?`<button onclick="openItemHistory('${i.id}')" class="bg-slate-100 px-2 py-1.5 rounded-lg text-xs font-bold">📜</button><button onclick="openItemModal('${i.id}')" class="bg-blue-50 text-blue-700 px-2 py-1.5 rounded-lg text-xs font-bold">✏️</button><button onclick="askDeleteItem('${i.id}')" class="bg-red-50 text-red-600 px-2 py-1.5 rounded-lg text-xs font-bold">🗑️</button>`:''}
+          </div>
+        </div>`;
+      }).join('') : `<div class="bg-white rounded-xl p-8 text-center text-xs text-slate-500 border">Abhi koi item nahi hai — Multi-Bill Purchase Scan karein ya "+ Naya Item Add" dabayein.</div>`;
+    }
+
+    function openItemHistory(id) {
+      const it = items.find(x => x.id === id); if (!it) return;
+      document.getElementById('ihTitle').textContent = `${it.name} (${it.partNo || '-'})`;
+      const hist = (it.supplierHistory || []).slice().reverse();
+      const minC = hist.length ? Math.min(...hist.map(h => Number(h.netCost || 0))) : 0;
+      document.getElementById('ihBody').innerHTML = hist.length ? hist.map(h => `
+        <div class="border rounded-xl p-2.5 ${Number(h.netCost)===minC?'bg-emerald-50 border-emerald-400':'bg-slate-50'}">
+          <div class="flex justify-between font-bold"><span>${esc(h.supplier)} ${Number(h.netCost)===minC?'<span class="bg-emerald-600 text-white px-1.5 py-0.5 rounded text-[10px]">🏆 Sabse Sasta</span>':''}</span><span>${esc(h.date)}</span></div>
+          <p class="text-slate-600 mt-1">Bill: <b>${esc(h.billNo||'-')}</b> | Qty: <b>${h.qty}</b> | Net Rate: <b class="text-blue-700">₹${Number(h.netCost||0).toFixed(2)}</b></p>
+        </div>
+      `).join('') : '<p class="text-center text-slate-400 py-6">Abhi koi purchase history nahi hai.</p>';
+      document.getElementById('itemHistoryModal').classList.remove('hidden');
+    }
+
+    function askDeleteItem(id) {
+      const it = items.find(x => x.id === id); if (!it) return;
+      pendingDeleteId = id;
+      document.getElementById('dcTitle').textContent = 'Item Delete Karein?';
+      document.getElementById('dcPartName').textContent = it.name;
+      document.getElementById('dcPartMeta').textContent = `Part No: ${it.partNo||'-'} | Stock: ${it.qty} Pcs | Sell: ₹${fmt(it.sellPrice)}`;
+      document.getElementById('dcWarn').textContent = 'Yeh stock list se hat jayega (Undo kar sakte hain)!';
+      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+    }
+    function closeDeleteConfirm() { pendingDeleteId = null; document.getElementById('deleteConfirmModal').classList.add('hidden'); }
+    function executeConfirmedDelete() {
+      if (!pendingDeleteId) return;
+      const idx = items.findIndex(x => x.id === pendingDeleteId);
+      if (idx > -1) {
+        const rem = items.splice(idx, 1)[0];
+        lastDeletedItems = [rem];
+        cloudDelete('items', rem.id);
+        document.getElementById('stockUndoText').textContent = `Deleted: ${rem.name}`;
+        document.getElementById('stockUndoBox').classList.remove('hidden');
+      }
+      closeDeleteConfirm(); saveLocal();
+    }
+    function undoLastDelete() {
+      if (!lastDeletedItems.length) return;
+      cloudUpsert('items', lastDeletedItems.map(toItemRow));
+      items = [...lastDeletedItems, ...items]; lastDeletedItems = [];
+      document.getElementById('stockUndoBox').classList.add('hidden');
+      saveLocal();
+    }
+
+    function openItemModal(id = '') {
+      document.getElementById('imId').value = id;
+      if (id) {
+        const i = items.find(x => x.id === id); if (!i) return;
+        document.getElementById('imTitle').textContent = '✏️ Edit Item';
+        document.getElementById('imName').value = i.name; document.getElementById('imPartNo').value = i.partNo || '';
+        document.getElementById('imHsn').value = i.hsn || ''; document.getElementById('imGst').value = i.gstPct ?? 18;
+        document.getElementById('imRack').value = i.rack || ''; document.getElementById('imQty').value = i.qty;
+        document.getElementById('imProfit').value = i.profitPct ?? 15; document.getElementById('imNet').value = i.netCost || 0;
+        calcItemModal(true); document.getElementById('imSell').value = i.sellPrice;
+      } else {
+        document.getElementById('imTitle').textContent = '➕ Naya Item Add';
+        ['imName','imPartNo','imHsn','imRack','imNet','imWithGst','imSell'].forEach(k => document.getElementById(k).value = '');
+        document.getElementById('imGst').value = '18'; document.getElementById('imQty').value = 1; document.getElementById('imProfit').value = 15;
+      }
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+    function calcItemModal(keepSell) {
+      const net = Number(document.getElementById('imNet').value) || 0, gst = Number(document.getElementById('imGst').value) || 0, prof = Number(document.getElementById('imProfit').value) || 0;
+      const wg = net * (1 + gst / 100); document.getElementById('imWithGst').value = wg.toFixed(2);
+      if (!keepSell) {
+        const basis = (profile && profile.taxMode === 'COMPOSITION') ? wg : net;
+        document.getElementById('imSell').value = Math.round(basis * (1 + prof / 100));
+      }
+    }
+    function saveItemModal() {
+      const id = document.getElementById('imId').value, name = document.getElementById('imName').value.trim().toUpperCase();
+      if (!name) return alert('Item Name likhein!');
+      const obj = {
+        id: id || ('IT_' + Date.now()), name, partNo: document.getElementById('imPartNo').value.trim().toUpperCase(),
+        hsn: document.getElementById('imHsn').value.trim(), gstPct: Number(document.getElementById('imGst').value) || 0,
+        rack: document.getElementById('imRack').value.trim().toUpperCase(), qty: Math.max(0, Number(document.getElementById('imQty').value) || 0),
+        netCost: Number(document.getElementById('imNet').value) || 0, profitPct: Number(document.getElementById('imProfit').value) || 0,
+        sellPrice: Number(document.getElementById('imSell').value) || 0, supplierHistory: []
+      };
+      if (id) { const idx = items.findIndex(x => x.id === id); if (idx > -1) { items[idx] = { ...items[idx], ...obj, supplierHistory: items[idx].supplierHistory || [] }; cloudUpsert('items', toItemRow(items[idx])); } }
+      else { items.unshift(obj); cloudUpsert('items', toItemRow(obj)); }
+      document.getElementById('itemModal').classList.add('hidden'); saveLocal();
+    }
+
+    /* ================= SELL BILL (EXCL/INCL GST + DIS% + ROUND OFF + CUSTOMER/BOX SCAN) ================= */
+    function openSellModal(keepCart) {
+      if (!keepCart) sellCart = [];
+      const cus = parties.filter(p => p.type === 'CUSTOMER');
+      document.getElementById('sbParty').innerHTML = cus.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      document.getElementById('sbDate').value = todayIso();
+      fillStateSelect('sbState', (profile && profile.state) || '24');
+      const mode = (profile && profile.taxMode) || 'REGULAR';
+      document.getElementById('sbModeTag').textContent = mode === 'COMPOSITION' ? '1% Comp' : mode === 'REGULAR' ? 'Regular GST' : 'Non-GST';
+      document.getElementById('sbPlaceWrap').classList.toggle('hidden', mode !== 'REGULAR');
+      document.getElementById('sbRateModeWrap').classList.toggle('hidden', mode !== 'REGULAR');
+      document.getElementById('sbTransport').value = ''; document.getElementById('sbVehicle').value = '';
+      document.getElementById('sbItemSearch').value = ''; document.getElementById('sbSuggestions').classList.add('hidden');
+      document.getElementById('sbItemScanStatus').classList.add('hidden'); document.getElementById('sbScanStatus').classList.add('hidden');
+      renderSellCart();
+      document.getElementById('sellModal').classList.remove('hidden');
+    }
+    function closeSellModal() { document.getElementById('sellModal').classList.add('hidden'); }
+    function onSellPartyChange() {
+      const p = parties.find(x => x.id === document.getElementById('sbParty').value);
+      if (p && p.state) document.getElementById('sbState').value = p.state;
+      renderSellCart();
+    }
+    async function handleSellCustomerScan(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const st = document.getElementById('sbScanStatus'); st.classList.remove('hidden'); st.textContent = '⏳ Customer Card/Bill scan ho raha hai...';
+      try {
+        const img = await resizeImgB64(f);
+        const myGst = (profile && profile.gstin) || '';
+        const d = await callAI([{ text: `Extract customer/company details (NOT "${(profile&&profile.name)||''}" / ${myGst}) JSON ONLY: {"name":"","phone":"","gstin":"","address":"","pin":""}` }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
+        const name = String(d.name || '').trim().toUpperCase(); if (!name) throw new Error('Naam padha nahi gaya.');
+        const state = (d.gstin && d.gstin.length >= 2) ? d.gstin.slice(0, 2) : ((profile && profile.state) || '24');
+        let ex = parties.find(p => norm(p.name) === norm(name) || (d.gstin && norm(p.gstin) === norm(d.gstin)));
+        if (!ex) { ex = { id: 'CUS_' + Date.now(), type: 'CUSTOMER', name, phone: d.phone || '', gstin: (d.gstin || '').toUpperCase(), state, pin: d.pin || '', address: d.address || '' }; parties.push(ex); cloudUpsert('parties', toPartyRow(ex)); saveLocal(); }
+        const cus = parties.filter(p => p.type === 'CUSTOMER');
+        document.getElementById('sbParty').innerHTML = cus.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+        document.getElementById('sbParty').value = ex.id; document.getElementById('sbState').value = ex.state || state;
+        st.textContent = `✅ Added & Selected: ${ex.name}`; renderSellCart();
+      } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
+    }
+    async function handleSellBoxScan(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const st = document.getElementById('sbItemScanStatus'), box = document.getElementById('sbSuggestions');
+      st.classList.remove('hidden'); st.textContent = '⏳ AI Box / Item padh raha hai...';
+      try {
+        const img = await resizeImgB64(f);
+        const d = await callAI([{ text: 'Read spare part / product box label. Return JSON ONLY: {"partNo":"","name":"","mrp":0}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
+        const pNo = String(d.partNo || '').trim(), nm = String(d.name || '').trim();
+        const hits = items.filter(i => (pNo && norm(i.partNo).includes(norm(pNo))) || (nm && (norm(i.name).includes(norm(nm)) || `${i.name} ${i.partNo}`.toLowerCase().includes(nm.toLowerCase()))));
+        if (hits.length === 1) { addCartItem(hits[0].id); st.textContent = `✅ Bill mein joda gaya: ${hits[0].name} (₹${fmt(hits[0].sellPrice)})`; }
+        else if (hits.length > 1) {
+          st.textContent = `📸 Mila: ${pNo || nm} — Neeche se chunein:`; box.classList.remove('hidden');
+          box.innerHTML = hits.map(h => `<button onclick="addCartItem('${h.id}')" class="w-full text-left p-2 hover:bg-emerald-50 flex justify-between items-center"><div><b>${esc(h.name)}</b> (${esc(h.partNo||'-')})<br/><span class="text-[10px]">Stock: ${h.qty}</span></div><b class="text-emerald-700">₹${fmt(h.sellPrice)} +</b></button>`).join('');
+        } else { st.textContent = `⚠️ "${pNo || nm || 'Item'}" stock mein nahi mila.`; box.classList.add('hidden'); }
+      } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
+    }
+    function renderSellSuggestions() {
+      const q = (document.getElementById('sbItemSearch').value || '').toLowerCase().trim(), box = document.getElementById('sbSuggestions');
+      if (!q) { box.classList.add('hidden'); return; }
+      const hits = items.filter(i => `${i.name} ${i.partNo} ${i.hsn}`.toLowerCase().includes(q) || norm(i.name + i.partNo).includes(norm(q))).slice(0, 12);
+      box.classList.remove('hidden');
+      box.innerHTML = hits.length ? hits.map(h => `<button onclick="addCartItem('${h.id}')" class="w-full text-left p-2 hover:bg-emerald-50 flex justify-between items-center"><div><b>${esc(h.name)}</b> <span class="text-slate-500">(${esc(h.partNo||'-')})</span><br/><span class="text-[10px] text-slate-500">Stock: ${h.qty} | HSN:${h.hsn||'-'} | ${h.gstPct||18}%</span></div><b class="text-emerald-700">₹${fmt(h.sellPrice)} +</b></button>`).join('') : `<p class="p-2 text-slate-500">Nahi mila</p>`;
+    }
+    function addCartItem(id, addQty = 1) {
+      const it = items.find(x => x.id === id); if (!it) return;
+      const ex = sellCart.find(c => c.itemId === id);
+      if (ex) ex.qty += addQty;
+      else sellCart.push({ itemId: it.id, name: it.name, partNo: it.partNo || '', hsn: it.hsn || '8708', gstPct: Number(it.gstPct ?? 18), qty: addQty, rate: Number(it.sellPrice || 0), disPct: 0, costBasis: calcItemCostBasis(it.netCost, it.gstPct) });
+      document.getElementById('sbItemSearch').value = ''; document.getElementById('sbSuggestions').classList.add('hidden');
+      renderSellCart();
+    }
+    function calcCartTotals() {
+      const mode = (profile && profile.taxMode) || 'REGULAR';
+      const rateMode = document.getElementById('sbRateMode').value || 'EXCL';
+      const isSameState = (document.getElementById('sbState').value === ((profile && profile.state) || '24'));
+      let sub = 0, cgst = 0, sgst = 0, igst = 0, prof = 0;
+      const lineCalcs = sellCart.map(c => {
+        const grossRate = Number(c.rate || 0) * (1 - (Number(c.disPct || 0) / 100));
+        let taxable = 0, tax = 0, lineTotal = 0;
+        if (mode === 'REGULAR') {
+          if (rateMode === 'INCL') { lineTotal = grossRate * c.qty; taxable = lineTotal / (1 + (c.gstPct / 100)); tax = lineTotal - taxable; }
+          else { taxable = grossRate * c.qty; tax = taxable * (c.gstPct / 100); lineTotal = taxable + tax; }
+          if (isSameState) { cgst += tax / 2; sgst += tax / 2; } else igst += tax;
+        } else { taxable = grossRate * c.qty; lineTotal = taxable; }
+        sub += taxable;
+        prof += taxable - (c.qty * (c.costBasis || 0));
+        return { ...c, taxable, tax, lineTotal };
+      });
+      const rawGrand = sub + cgst + sgst + igst, grand = Math.round(rawGrand), roundOff = +(grand - rawGrand).toFixed(2);
+      return { mode, rateMode, isSameState, sub, cgst, sgst, igst, roundOff, grand, prof, lineCalcs };
+    }
+    function renderSellCart() {
+      const mode = (profile && profile.taxMode) || 'REGULAR';
+      document.getElementById('sbCartList').innerHTML = sellCart.map((c, idx) => `
+        <div class="bg-slate-50 border rounded-xl p-2 flex flex-wrap items-center gap-1.5 justify-between">
+          <div class="min-w-0 flex-1"><p class="font-bold truncate">${esc(c.name)}</p><p class="text-[10px] text-slate-500">HSN:${esc(c.hsn)} ${mode==='REGULAR'?`| GST:${c.gstPct}%`:''}</p></div>
+          <input type="number" min="1" value="${c.qty}" onchange="sellCart[${idx}].qty=Number(this.value)||1;renderSellCart();" class="w-11 border rounded p-1 text-center font-bold bg-white" title="Qty" />
+          <input type="number" value="${c.rate}" onchange="sellCart[${idx}].rate=Number(this.value)||0;renderSellCart();" class="w-16 border rounded p-1 text-right font-bold bg-white text-emerald-700" title="Rate" />
+          <input type="number" min="0" max="99" value="${c.disPct||0}" onchange="sellCart[${idx}].disPct=Number(this.value)||0;renderSellCart();" class="w-11 border rounded p-1 text-center bg-white" title="Dis %" placeholder="Dis%" />
+          <button onclick="sellCart.splice(${idx},1);renderSellCart();" class="text-red-500 font-bold px-1">✕</button>
+        </div>
+      `).join('');
+      const t = calcCartTotals();
+      document.getElementById('sbSubtotal').textContent = '₹' + fmt2(t.sub);
+      document.getElementById('sbTaxBreakup').innerHTML = t.mode === 'REGULAR'
+        ? (t.isSameState ? `CGST: ₹${t.cgst.toFixed(2)} + SGST: ₹${t.sgst.toFixed(2)} (${t.rateMode==='INCL'?'Rate With GST':'Rate Bina GST'})` : `IGST: ₹${t.igst.toFixed(2)}`)
+        : (t.mode === 'COMPOSITION' ? 'Bill of Supply (Composition 1%)' : 'Non-GST Estimate');
+      document.getElementById('sbRoundOff').textContent = (t.roundOff >= 0 ? '+' : '') + t.roundOff.toFixed(2);
+      document.getElementById('sbGrandTotal').textContent = '₹' + fmt(t.grand);
+      document.getElementById('sbPaid').value = t.grand;
+      document.getElementById('sbEwayAlert').classList.toggle('hidden', t.grand < (taxRules.ewayLimit || 50000));
+      updateSellDue();
+    }
+    function setSellPaid(m) { document.getElementById('sbPaid').value = m === 'FULL' ? calcCartTotals().grand : 0; updateSellDue(); }
+    function updateSellDue() { const g = calcCartTotals().grand, p = Number(document.getElementById('sbPaid').value) || 0; document.getElementById('sbDue').textContent = '₹' + fmt(Math.max(0, g - p)); }
+    function saveSellBill() {
+      if (!sellCart.length) return alert('Kam se kam 1 item jodein!');
+      const pid = document.getElementById('sbParty').value, party = parties.find(p => p.id === pid) || { id: 'WALKIN', name: 'WALK-IN CASH CUSTOMER' };
+      const t = calcCartTotals(), touchedItems = [];
+      sellCart.forEach(c => { const it = items.find(x => x.id === c.itemId); if (it) { it.qty = Math.max(0, Number(it.qty || 0) - c.qty); touchedItems.push(it); } });
+      const bill = {
+        id: 'SB_' + Date.now(), billNo: 'VM-' + (billCounter++),
+        dateIso: document.getElementById('sbDate').value || todayIso(), date: isoToDmy(document.getElementById('sbDate').value || todayIso()),
+        partyId: party.id, partyName: party.name, partyState: document.getElementById('sbState').value,
+        taxMode: t.mode, rateMode: t.rateMode, isSameState: t.isSameState,
+        transport: document.getElementById('sbTransport').value.trim(), vehicle: document.getElementById('sbVehicle').value.trim().toUpperCase(),
+        subtotal: t.sub, cgst: t.cgst, sgst: t.sgst, igst: t.igst, roundOff: t.roundOff, grandTotal: t.grand,
+        paid: Number(document.getElementById('sbPaid').value) || 0, profit: t.prof, items: t.lineCalcs, eway: null
+      };
+      sales.unshift(bill);
+      cloudUpsert('invoices', toSellRow(bill));
+      if (touchedItems.length) cloudUpsert('items', touchedItems.map(toItemRow));
+      if (sbClient && currentShopId) sbClient.from('shops').update({ bill_counter: billCounter }).eq('id', currentShopId).catch(() => {});
+      closeSellModal(); saveLocal(); openBillView(bill.id);
+    }
+    function renderSellTab() {
+      const today = todayIso(), month = today.slice(0, 7), year = today.slice(0, 4), fMode = document.getElementById('sellPeriodFilter').value, q = (document.getElementById('sellSearch').value || '').toLowerCase();
+      document.getElementById('slToday').textContent = '₹' + fmt(sales.filter(b => b.dateIso === today).reduce((s, b) => s + Number(b.grandTotal || 0), 0));
+      document.getElementById('slMonth').textContent = '₹' + fmt(sales.filter(b => (b.dateIso || '').startsWith(month)).reduce((s, b) => s + Number(b.grandTotal || 0), 0));
+      const list = sales.filter(b => (fMode!=='TODAY'||b.dateIso===today) && (fMode!=='MONTH'||(b.dateIso||'').startsWith(month)) && (fMode!=='YEAR'||(b.dateIso||'').startsWith(year)) && `${b.partyName} ${b.billNo} ${b.date}`.toLowerCase().includes(q));
+      const mode = (profile && profile.taxMode) || 'REGULAR';
+      const taxTotal = mode === 'COMPOSITION' ? list.reduce((s, b) => s + Number(b.grandTotal || 0) * ((taxRules.compPct || 1) / 100), 0) : list.reduce((s, b) => s + Number(b.cgst || 0) + Number(b.sgst || 0) + Number(b.igst || 0), 0);
+      document.getElementById('slTaxLabel').textContent = mode === 'COMPOSITION' ? '1% Comp. Tax' : 'Total GST Output';
+      document.getElementById('slTaxAmt').textContent = '₹' + fmt(taxTotal);
+      document.getElementById('slProfit').textContent = '₹' + fmt(list.reduce((s, b) => s + Number(b.profit || 0), 0));
+      document.getElementById('sellList').innerHTML = list.length ? list.map(b => {
+        const due = Math.max(0, b.grandTotal - (b.paid || 0)), needEway = b.grandTotal >= (taxRules.ewayLimit || 50000);
+        return `<div class="bg-white rounded-xl p-3 border shadow-sm flex flex-wrap justify-between items-center gap-2 text-xs">
+          <div><p class="font-extrabold text-sm">${esc(b.partyName)} <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">${b.taxMode||'REGULAR'}</span></p><p class="text-slate-500"><b>${esc(b.billNo)}</b> | ${b.date} | ${b.items.length} items ${b.eway&&b.eway.no?`| <b class="text-indigo-700">EWB:${esc(b.eway.no)}</b>`:''}</p></div>
+          <div class="flex items-center gap-1.5"><div class="text-right mr-1"><p class="font-extrabold text-sm text-emerald-700">₹${fmt(b.grandTotal)}</p>${due>0?`<p class="text-[10px] text-red-600 font-bold">Baki: ₹${fmt(due)}</p>`:`<p class="text-[10px] text-emerald-600 font-bold">Paid ✅</p>`}</div><button onclick="openEwayModal('${b.id}')" class="px-2.5 py-1.5 rounded-lg font-bold ${needEway?'bg-amber-400 text-slate-950 animate-pulse':'bg-slate-100 text-slate-700'}">🚚 E-Way</button><button onclick="openBillView('${b.id}')" class="bg-blue-600 text-white px-2.5 py-1.5 rounded-lg font-bold">🧾 Bill</button></div>
+        </div>`;
+      }).join('') : `<p class="text-center text-slate-500 py-8 text-xs">Abhi koi Sell Bill nahi bana hai.</p>`;
+    }
+
+    /* ================= E-WAY BILL & OFFICIAL NIC JSON ================= */
+    function openEwayModal(billId) {
+      activeEwayBillId = billId; const b = sales.find(x => x.id === billId); if (!b) return;
+      const buyer = parties.find(p => p.id === b.partyId) || {};
+      document.getElementById('ewBillMeta').textContent = `${b.billNo} (${b.date}) | ${b.partyName} | ₹${fmt(b.grandTotal)}`;
+      const errs = [];
+      if (!profile || !profile.gstin) errs.push('Apna GSTIN company settings mein bharein.');
+      if (!profile || !/^\d{6}$/.test(String(profile.pin || ''))) errs.push('Apna 6-digit PIN Code settings mein bharein.');
+      if (!/^\d{6}$/.test(String(buyer.pin || ''))) errs.push('Customer ka 6-digit PIN Code Party details mein bharein.');
+      const vBox = document.getElementById('ewValidationBox'); vBox.classList.toggle('hidden', !errs.length); vBox.innerHTML = errs.map(e => `• ${e}`).join('<br/>');
+      const ew = b.eway || {};
+      document.getElementById('ewMode').value = ew.mode || '1'; document.getElementById('ewDist').value = ew.dist || 50;
+      document.getElementById('ewVehicle').value = ew.vehicle || b.vehicle || ''; document.getElementById('ewTransName').value = ew.transName || b.transport || '';
+      document.getElementById('ewTransId').value = ew.transId || ''; document.getElementById('ewNo').value = ew.no || '';
+      document.getElementById('ewayModal').classList.remove('hidden');
+    }
+    function saveEwayDetails() {
+      const b = sales.find(x => x.id === activeEwayBillId); if (!b) return;
+      b.eway = { mode: document.getElementById('ewMode').value, dist: Number(document.getElementById('ewDist').value) || 50, vehicle: document.getElementById('ewVehicle').value.trim().toUpperCase(), transName: document.getElementById('ewTransName').value.trim(), transId: document.getElementById('ewTransId').value.trim().toUpperCase(), no: document.getElementById('ewNo').value.trim() };
+      cloudUpsert('invoices', toSellRow(b));
+      document.getElementById('ewayModal').classList.add('hidden'); saveLocal(); alert('✅ E-Way Details Saved!');
+    }
+    function downloadEwayJson() {
+      const b = sales.find(x => x.id === activeEwayBillId); if (!b) return;
+      const buyer = parties.find(p => p.id === b.partyId) || {};
+      const payload = { version: '1.0.0420', billLists: [{ userGstin: (profile && profile.gstin) || 'URP', supplyType: 'O', subSupplyType: 1, docType: 'INV', docNo: b.billNo, docDate: b.date, fromGstin: (profile && profile.gstin) || 'URP', fromTrdName: (profile && profile.name) || '', fromAddr1: (profile && profile.address) || '', fromPlace: 'CITY', fromPincode: Number((profile && profile.pin) || 385001), fromStateCode: Number((profile && profile.state) || 24), actFromStateCode: Number((profile && profile.state) || 24), toGstin: buyer.gstin || 'URP', toTrdName: b.partyName, toAddr1: buyer.address || '', toPlace: 'CITY', toPincode: Number(buyer.pin || (profile && profile.pin) || 385001), toStateCode: Number(b.partyState || 24), actToStateCode: Number(b.partyState || 24), totalValue: Number(b.subtotal || 0), cgstValue: Number(b.cgst || 0), sgstValue: Number(b.sgst || 0), igstValue: Number(b.igst || 0), totInvValue: Number(b.grandTotal || 0), transMode: Number(document.getElementById('ewMode').value || 1), transDistance: Number(document.getElementById('ewDist').value || 50), transporterName: document.getElementById('ewTransName').value.trim(), transporterId: document.getElementById('ewTransId').value.trim().toUpperCase(), vehicleNo: document.getElementById('ewVehicle').value.trim().toUpperCase(), itemList: b.items.map((it, i) => ({ itemNo: i + 1, productName: it.name, hsnCode: Number(it.hsn || 8708), quantity: it.qty, qtyUnit: 'NOS', taxableAmount: +(it.taxable || it.qty * it.rate).toFixed(2), cgstRate: b.isSameState ? (it.gstPct / 2) : 0, sgstRate: b.isSameState ? (it.gstPct / 2) : 0, igstRate: b.isSameState ? 0 : it.gstPct })) }] };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = `EWayBill_${b.billNo}.json`; a.click();
+    }
+
+    /* ================= PRO GST BILL CANVAS RENDERER ================= */
+    function openBillView(billId) {
+      const b = sales.find(x => x.id === billId); if (!b) return;
+      activeViewBillId = billId;
+      const fmtCfg = BILL_FORMATS.find(f => f.id === ((profile && profile.format) || 'CLASSIC_BLUE')) || BILL_FORMATS[0];
+      const buyer = parties.find(p => p.id === b.partyId) || {};
+      const slabs = {};
+      b.items.forEach(it => { const k = String(it.gstPct || 0); if (!slabs[k]) slabs[k] = { taxable: 0, tax: 0 }; slabs[k].taxable += Number(it.taxable ?? it.qty * it.rate); slabs[k].tax += Number(it.tax || 0); });
+      const slabKeys = Object.keys(slabs);
+
+      const W = 820, H = 560 + b.items.length * 42 + slabKeys.length * 20;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = fmtCfg.color; ctx.lineWidth = 2; ctx.strokeRect(12, 12, W - 24, H - 24);
+
+      ctx.fillStyle = fmtCfg.color; ctx.fillRect(12, 12, W - 24, 102);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 26px system-ui'; ctx.fillText((profile && profile.name) || 'VISMAY AI', 28, 46);
+      ctx.font = '12px system-ui'; ctx.fillStyle = '#e2e8f0';
+      if (profile && profile.tagline) ctx.fillText(profile.tagline, 28, 66);
+      ctx.fillText(`${(profile && profile.address) || ''} ${profile && profile.pin ? '- ' + profile.pin : ''} | Mo: ${(profile && profile.phone) || '-'}`, 28, 86);
+      ctx.fillText(`GSTIN: ${(profile && profile.gstin) || 'N/A'}   PAN: ${panFromGstin(profile && profile.gstin) || '-'}`, 28, 104);
+
+      const invTitle = b.taxMode === 'COMPOSITION' ? 'BILL OF SUPPLY' : b.taxMode === 'REGULAR' ? 'TAX INVOICE' : 'ESTIMATE';
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'right';
+      ctx.fillText(invTitle, W - 28, 42); ctx.font = '13px system-ui'; ctx.fillText(`No: ${b.billNo}`, W - 28, 66); ctx.fillText(`Date: ${b.date}`, W - 28, 86);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px system-ui'; ctx.fillText(`M/s. ${b.partyName}`, 28, 138);
+      ctx.font = '12px system-ui'; ctx.fillStyle = '#475569';
+      ctx.fillText(`Address: ${buyer.address || '-'} ${buyer.pin ? '- ' + buyer.pin : ''}`, 28, 156);
+      ctx.fillText(`GSTIN: ${buyer.gstin || 'Unregistered'} | PAN: ${panFromGstin(buyer.gstin) || '-'} | Place of Supply: ${b.partyState || '-'}`, 28, 174);
+      ctx.fillText(`Transport: ${(b.eway && b.eway.transName) || b.transport || '-'} | Vehicle: ${(b.eway && b.eway.vehicle) || b.vehicle || '-'} | E-Way: ${(b.eway && b.eway.no) || '-'}`, 28, 192);
+
+      let y = 222;
+      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(20, y - 20, W - 40, 28);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui';
+      ctx.fillText('Sr', 26, y - 2); ctx.fillText('Product Name / Part No', 50, y - 2); ctx.fillText('HSN', 325, y - 2); ctx.fillText('Qty', 395, y - 2); ctx.fillText('Rate', 450, y - 2); ctx.fillText('Dis%', 525, y - 2);
+      if (b.taxMode === 'REGULAR') { ctx.fillText('Taxable', 580, y - 2); ctx.fillText('GST%', 660, y - 2); }
+      ctx.fillText('Amount', 725, y - 2);
+      y += 22;
+
+      b.items.forEach((it, idx) => {
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui'; ctx.fillText(String(idx + 1), 28, y); ctx.fillText(String(it.name).slice(0, 30), 50, y);
+        ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.fillText(it.partNo || '-', 50, y + 14);
+        ctx.fillStyle = '#0f172a'; ctx.font = '12px system-ui';
+        ctx.fillText(it.hsn || '-', 325, y + 4); ctx.fillText(String(it.qty), 395, y + 4); ctx.fillText(Number(it.rate).toFixed(2), 450, y + 4); ctx.fillText(String(it.disPct || 0) + '%', 525, y + 4);
+        if (b.taxMode === 'REGULAR') { ctx.fillText(Number(it.taxable || 0).toFixed(2), 580, y + 4); ctx.fillText((it.gstPct || 0) + '%', 660, y + 4); }
+        ctx.font = 'bold 12px system-ui'; ctx.fillText(Number(it.lineTotal ?? it.qty * it.rate).toFixed(2), 725, y + 4);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(20, y + 22); ctx.lineTo(W - 20, y + 22); ctx.stroke();
+        y += 42;
+      });
+
+      y += 12;
+      let ly = y;
+      if (b.taxMode === 'REGULAR') {
+        ctx.fillStyle = fmtCfg.color; ctx.font = 'bold 11px system-ui'; ctx.fillText('Ratewise GST Summary:', 28, ly); ly += 16;
+        ctx.fillStyle = '#334155'; ctx.font = '11px system-ui';
+        slabKeys.forEach(sk => {
+          const s = slabs[sk];
+          ctx.fillText(b.isSameState ? `Slab ${sk}% | Taxable: ₹${s.taxable.toFixed(2)} | CGST: ₹${(s.tax/2).toFixed(2)} | SGST: ₹${(s.tax/2).toFixed(2)}` : `Slab ${sk}% | Taxable: ₹${s.taxable.toFixed(2)} | IGST: ₹${s.tax.toFixed(2)}`, 28, ly);
+          ly += 16;
+        });
+      } else if (b.taxMode === 'COMPOSITION') {
+        ctx.fillStyle = '#334155'; ctx.font = 'bold 11px system-ui'; ctx.fillText('Declaration: "Composition taxable person, not eligible to collect tax on supplies"', 28, ly); ly += 18;
+      }
+      if (profile && profile.upi && window.qrcode) {
+        try {
+          const qr = window.qrcode(0, 'M'); qr.addData(`upi://pay?pa=${encodeURIComponent(profile.upi)}&pn=${encodeURIComponent(profile.name)}&am=${b.grandTotal}&cu=INR`); qr.make();
+          const cnt = qr.getModuleCount(), cell = 96 / cnt;
+          for (let r = 0; r < cnt; r++) for (let c = 0; c < cnt; c++) { ctx.fillStyle = qr.isDark(r, c) ? '#0f172a' : '#fff'; ctx.fillRect(28 + c * cell, ly + r * cell, Math.ceil(cell), Math.ceil(cell)); }
+          ctx.fillStyle = '#475569'; ctx.font = 'bold 10px system-ui'; ctx.fillText('Scan & Pay (UPI)', 34, ly + 108);
+        } catch (e) {}
+      }
+      ctx.fillStyle = '#334155'; ctx.font = '11px system-ui';
+      ctx.fillText(`Bank: ${(profile && profile.bank) || '-'} | IFSC: ${(profile && profile.ifsc) || '-'}`, 140, ly + 22);
+      ctx.fillText(`In Words: ${numToWords(b.grandTotal)}`, 140, ly + 42);
+
+      let ry = y;
+      ctx.fillStyle = '#0f172a'; ctx.font = '12px system-ui';
+      ctx.fillText(`Taxable Amt: ₹${fmt2(b.subtotal)}`, 540, ry); ry += 18;
+      if (b.taxMode === 'REGULAR') {
+        if (b.isSameState) { ctx.fillText(`CGST: ₹${fmt2(b.cgst)}`, 540, ry); ry += 16; ctx.fillText(`SGST: ₹${fmt2(b.sgst)}`, 540, ry); ry += 16; }
+        else { ctx.fillText(`IGST: ₹${fmt2(b.igst)}`, 540, ry); ry += 16; }
+      }
+      ctx.fillText(`Round Off: ${(b.roundOff||0)>=0?'+':''}${Number(b.roundOff||0).toFixed(2)}`, 540, ry); ry += 24;
+      ctx.fillStyle = fmtCfg.color; ctx.font = 'bold 20px system-ui'; ctx.fillText(`Grand Total: ₹${fmt(b.grandTotal)}`, 540, ry); ry += 22;
+      ctx.fillStyle = '#059669'; ctx.font = 'bold 12px system-ui'; ctx.fillText(`Paid: ₹${fmt(b.paid || 0)} | Baki: ₹${fmt(Math.max(0, b.grandTotal - (b.paid || 0)))}`, 540, ry);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right'; ctx.fillText(`For, ${(profile && profile.name) || 'VISMAY AI'}`, W - 28, H - 28);
+
+      activeViewImgUrl = cv.toDataURL('image/png');
+      document.getElementById('bvSub').textContent = `${b.billNo} | ${b.partyName}`;
+      document.getElementById('bvImg').src = activeViewImgUrl;
+      document.getElementById('billViewModal').classList.remove('hidden');
+    }
+    function downloadBillImg() { const a = document.createElement('a'); a.href = activeViewImgUrl; a.download = `${activeViewBillId}.png`; a.click(); }
+    async function shareBillImg() {
+      try { const blob = await (await fetch(activeViewImgUrl)).blob(); const f = new File([blob], 'Bill.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Vismay AI Invoice' }); else downloadBillImg(); }
+      catch (e) { downloadBillImg(); }
+    }
+    function printActiveBill() { const p = document.getElementById('printableArea'); p.innerHTML = `<img src="${activeViewImgUrl}" style="width:100%;max-width:760px;margin:0 auto;display:block;" />`; p.classList.remove('hidden'); window.print(); p.classList.add('hidden'); }
+    function shareBillTextWa() { const b = sales.find(x => x.id === activeViewBillId); if (!b) return; window.open(`https://wa.me/?text=${encodeURIComponent(`*${(profile&&profile.name)||'VISMAY AI'}*\nBill: ${b.billNo} (${b.date})\nParty: ${b.partyName}\nTotal: *₹${fmt(b.grandTotal)}*`)}`, '_blank'); }
+
+    /* ================= KHARCHA + PHOTO RECEIPT SCAN ================= */
+    function saveExpense() {
+      const amt = Number(document.getElementById('khAmt').value) || 0; if (amt <= 0) return alert('Amount daalein!');
+      const dateIso = document.getElementById('khDate').value || todayIso();
+      const exp = { id: 'EXP_' + Date.now(), dateIso, date: isoToDmy(dateIso), cat: document.getElementById('khCat').value, amount: amt, mode: document.getElementById('khMode').value, note: document.getElementById('khNote').value.trim() };
+      expenses.unshift(exp); cloudUpsert('expenses', toExpRow(exp));
+      document.getElementById('khAmt').value = ''; document.getElementById('khNote').value = ''; saveLocal();
+    }
+    async function handleExpensePhotoScan(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const st = document.getElementById('khAiStatus'); st.classList.remove('hidden'); st.textContent = '⏳ AI Kharcha Parchi padh raha hai...';
+      try {
+        const img = await resizeImgB64(f);
+        const d = await callAI([{ text: 'Extract Indian expense receipt JSON ONLY. category MUST be one of ["Dukaan Kiraya","Staff Salary","Light / Bijli Bill","Bhada / Transport","Petrol / Diesel","Chai / Nashta","Packaging / Repair","Other Kharcha"]. {"dateIso":"YYYY-MM-DD","category":"Other Kharcha","amount":0,"mode":"Cash","note":""}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
+        if (d.dateIso) document.getElementById('khDate').value = d.dateIso;
+        if (d.category) document.getElementById('khCat').value = d.category;
+        if (d.amount) document.getElementById('khAmt').value = Number(d.amount) || '';
+        if (d.mode) document.getElementById('khMode').value = d.mode;
+        if (d.note) document.getElementById('khNote').value = d.note;
+        st.textContent = '✅ Parchi Auto-Fill! Check karke Save Karein.';
+      } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
+    }
+    function onKhPeriodChange() { document.getElementById('khCustomDates').classList.toggle('hidden', document.getElementById('khPeriodFilter').value !== 'CUSTOM'); renderKharchaTab(); }
+    function getFilteredExpenses() {
+      const today = todayIso(), month = today.slice(0, 7), mode = document.getElementById('khPeriodFilter').value, from = document.getElementById('khFrom').value, to = document.getElementById('khTo').value, q = (document.getElementById('khSearch').value || '').toLowerCase();
+      return expenses.filter(e => (mode!=='TODAY'||e.dateIso===today) && (mode!=='MONTH'||(e.dateIso||'').startsWith(month)) && (mode!=='CUSTOM'||((!from||e.dateIso>=from)&&(!to||e.dateIso<=to))) && `${e.cat} ${e.note} ${e.mode}`.toLowerCase().includes(q));
+    }
+    function renderKharchaTab() {
+      const today = todayIso(), month = today.slice(0, 7), list = getFilteredExpenses();
+      document.getElementById('khToday').textContent = '₹' + fmt(expenses.filter(e => e.dateIso === today).reduce((s, e) => s + e.amount, 0));
+      document.getElementById('khMonth').textContent = '₹' + fmt(expenses.filter(e => (e.dateIso || '').startsWith(month)).reduce((s, e) => s + e.amount, 0));
+      document.getElementById('khTotal').textContent = '₹' + fmt(list.reduce((s, e) => s + e.amount, 0));
+      document.getElementById('khNetProfit').textContent = '₹' + fmt(calcNetProfit());
+      document.getElementById('kharchaList').innerHTML = list.length ? list.map(e => `<div class="bg-white rounded-xl p-3 border shadow-sm flex justify-between items-center text-xs"><div><p class="font-extrabold">${esc(e.cat)} <span class="bg-slate-100 px-1.5 py-0.5 rounded text-[10px]">${esc(e.mode)}</span></p><p class="text-slate-500">${e.date}${e.note?' | '+esc(e.note):''}</p></div><div class="flex items-center gap-2"><b class="text-sm text-red-700">₹${fmt(e.amount)}</b><button onclick="deleteExpense('${e.id}')" class="text-red-500 font-bold">✕</button></div></div>`).join('') : `<p class="text-center text-slate-500 py-6 text-xs">Koi kharcha nahi hai.</p>`;
+    }
+    function deleteExpense(id) { if (confirm('Kharcha delete karein?')) { expenses = expenses.filter(x => x.id !== id); cloudDelete('expenses', id); saveLocal(); } }
+    function exportExpenseCsv() { const rows = [['Date','Category','Mode','Amount','Note'], ...getFilteredExpenses().map(e => [e.date, e.cat, e.mode, e.amount, e.note])]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = `VismayAI_Kharcha_${todayIso()}.csv`; a.click(); }
+
+    /* ================= 10-BILL / MULTI-PAGE SMART BATCH SCANNER ================= */
+    function openPurScanModal() { document.getElementById('psPreview').classList.add('hidden'); document.getElementById('purScanModal').classList.remove('hidden'); }
+    function setPurScanMode(m) {
+      const b = purBatches[activePurBatchIdx]; if (b) b.isReturn = (m === 'RET');
+      document.getElementById('psModePur').className = m === 'PUR' ? 'py-2 rounded-xl font-bold bg-amber-500 text-slate-950' : 'py-2 rounded-xl font-bold bg-white border';
+      document.getElementById('psModeRet').className = m === 'RET' ? 'py-2 rounded-xl font-bold bg-indigo-600 text-white' : 'py-2 rounded-xl font-bold bg-white border';
+      checkPurDup();
+    }
+    function checkPurDup() {
+      const b = purBatches[activePurBatchIdx]; if (!b) return;
+      const dup = (b.supplierName && b.invoiceNo) ? purchases.find(x => norm(x.partyName) === norm(b.supplierName) && norm(x.invoiceNo) === norm(b.invoiceNo) && !!x.isReturn === !!b.isReturn) : null;
+      const w = document.getElementById('psDupWarn'); w.classList.toggle('hidden', !dup);
+      if (dup) w.textContent = `⚠️ Savdhan! ${dup.partyName} ka Bill ${dup.invoiceNo} (${dup.date}) pehle se save hai!`;
+    }
+
+    function normalizeScannedBatch(raw) {
+      const cd = Number(raw.cdPct || 0);
+      const cleanItems = (raw.items || []).filter(it => !/packing|freight|round\s*off|p\s*&\s*f/i.test(it.name || '')).map(it => {
+        const gst = Number(it.gstPct ?? 18), rawNet = Number(it.netCost || 0), net = +(rawNet * (1 - cd / 100)).toFixed(2);
+        const ex = items.find(x => (it.partNo && norm(x.partNo) === norm(it.partNo)) || norm(x.name) === norm(it.name));
+        const basis = calcItemCostBasis(net, gst);
+        return { name: String(it.name || '').toUpperCase(), partNo: String(it.partNo || '').toUpperCase(), hsn: String(it.hsn || '8708'), qty: Number(it.qty || 1), rawNet, netCost: net, gstPct: gst, sellPrice: Math.round(basis * (1 + ((ex ? ex.profitPct : 15) / 100))), ex };
+      });
+      return {
+        isReturn: !!raw.isCreditNote, supplierName: String(raw.supplierName || '').toUpperCase(),
+        supplierGstin: String(raw.supplierGstin || '').toUpperCase(), supplierPhone: raw.supplierPhone || '',
+        invoiceNo: String(raw.invoiceNo || '').toUpperCase(), dateIso: raw.dateIso || todayIso(),
+        pf: Number(raw.pf || 0), cdPct: cd, roundOff: Number(raw.roundOff || 0),
+        grandTotal: Math.abs(Number(raw.grandTotal) || 0),
+        paid: (raw.closingBal === 0 && raw.grandTotal > 0) ? Math.abs(Number(raw.grandTotal)) : 0,
+        pagesCount: raw.pagesCount || 1, items: cleanItems
+      };
+    }
+
+    async function handlePurScanUpload(ev) {
+      const files = Array.from(ev.target.files || []); if (!files.length) return;
+      const ld = document.getElementById('psLoading'); ld.classList.remove('hidden');
+      try {
+        const myName = (profile && profile.name) || 'MY SHOP', myGst = (profile && profile.gstin) || '';
+        const CHUNK = 3, rawBills = [];
+        for (let start = 0; start < files.length; start += CHUNK) {
+          const slice = files.slice(start, start + CHUNK);
+          ld.textContent = `⏳ AI Page ${start + 1}–${Math.min(start + CHUNK, files.length)} / ${files.length} padh raha hai (Alag bills pehchankar)...`;
+          const prevHint = rawBills.length ? `Previous pages ended on Supplier "${rawBills[rawBills.length - 1].supplierName}", Invoice "${rawBills[rawBills.length - 1].invoiceNo}". If first image continues that same bill, set "isContinuation": true.` : '';
+          const parts = [{ text: `You are scanning ${slice.length} Indian Purchase Invoice / Credit Note pages.
+IMPORTANT: Multiple DIFFERENT bills (Bill A=2 pages, Bill B=3 pages, Bill C=1 page, Bill D=4 pages) may be present!
+Group consecutive pages with the SAME Supplier + Invoice No (or Page 2 of 2 / Continued) into ONE bill object; create SEPARATE bill objects for DIFFERENT suppliers/invoices!
+${prevHint}
+My buyer shop is "${myName}" (GSTIN: ${myGst}) - NEVER put my shop as supplierName! Ignore neighboring bill edges peeking on margins.
+Ignore Packing/Freight/RoundOff as line items; put P&F in "pf", Cash Discount % in "cdPct", Round Off in "roundOff", Closing Balance in "closingBal".
+Clean Qty (320.000 -> 320). netCost = exact per-pc TaxableAmount/Qty (after trade discount & scheme, BEFORE GST, 2 decimals).
+Return JSON ONLY: {"bills":[{"isContinuation":false,"isCreditNote":false,"supplierName":"","supplierGstin":"","supplierPhone":"","invoiceNo":"","dateIso":"YYYY-MM-DD","pf":0,"cdPct":0,"roundOff":0,"grandTotal":0,"closingBal":null,"pagesCount":1,"items":[{"name":"","partNo":"","hsn":"","qty":1,"netCost":0,"gstPct":18}]}]}` }];
+          for (const f of slice) { const img = await resizeImgB64(f); parts.push({ inlineData: { mimeType: img.mimeType, data: img.data } }); }
+          const res = await callAI(parts);
+          const list = Array.isArray(res.bills) ? res.bills : (res.supplierName || res.items ? [res] : []);
+          list.forEach(b => {
+            const prev = rawBills[rawBills.length - 1];
+            const sameInv = prev && norm(b.invoiceNo) && norm(prev.invoiceNo) === norm(b.invoiceNo) && (!b.supplierName || norm(b.supplierName) === norm(prev.supplierName));
+            const cont = prev && (b.isContinuation || (!b.invoiceNo && !b.supplierName) || sameInv);
+            if (cont) {
+              prev.items = [...(prev.items || []), ...(b.items || [])];
+              prev.pagesCount = (prev.pagesCount || 1) + (b.pagesCount || 1);
+              if (Number(b.grandTotal) > 0) prev.grandTotal = b.grandTotal;
+              if (Number(b.pf) > 0) prev.pf = b.pf;
+              if (Number(b.roundOff) !== 0) prev.roundOff = b.roundOff;
+              if (b.closingBal !== null && b.closingBal !== undefined) prev.closingBal = b.closingBal;
+            } else { rawBills.push(b); }
+          });
+        }
+        if (!rawBills.length) throw new Error('Koi bill item nahi mila.');
+        purBatches = rawBills.map(normalizeScannedBatch);
+        activePurBatchIdx = 0; renderPurBatchUI();
+      } catch (e) { alert('❌ ' + e.message); }
+      finally { ld.classList.add('hidden'); ev.target.value = ''; }
+    }
+
+    function loadDemoPurScan() {
+      purBatches = [
+        normalizeScannedBatch({ isCreditNote: false, supplierName: 'APEX AUTO DISTRIBUTORS', supplierGstin: '24ADJFS0308P1ZV', supplierPhone: '9825011223', invoiceNo: 'GT/5645', dateIso: todayIso(), pf: 35, cdPct: 2, roundOff: -0.17, grandTotal: 16900, closingBal: 0, pagesCount: 2, items: [{ name: 'GOETZE MPL KIT SWIFT', partNo: '3459MPL', hsn: '84099191', qty: 2, netCost: 5161.02, gstPct: 18 }, { name: 'NOK VALVE SEAL', partNo: '0049478907', hsn: '40169390', qty: 320, netCost: 12.46, gstPct: 18 }] }),
+        normalizeScannedBatch({ isCreditNote: false, supplierName: 'METRO SPARES AGENCY', supplierGstin: '24AAACB1234D1Z1', supplierPhone: '9879012345', invoiceNo: 'MS/881', dateIso: todayIso(), pf: 0, cdPct: 0, roundOff: 0, grandTotal: 4602, closingBal: null, pagesCount: 1, items: [{ name: 'BRAKE PAD SET FRONT', partNo: 'BP9021', hsn: '8708', qty: 6, netCost: 650, gstPct: 18 }] })
+      ];
+      activePurBatchIdx = 0; renderPurBatchUI();
+    }
+
+    function renderPurBatchUI() {
+      if (!purBatches.length) { document.getElementById('psPreview').classList.add('hidden'); return; }
+      document.getElementById('psPreview').classList.remove('hidden');
+      const bar = document.getElementById('psBatchBar');
+      bar.classList.toggle('hidden', purBatches.length <= 1);
+      document.getElementById('psBatchTabs').innerHTML = purBatches.map((b, idx) => {
+        const act = (idx === activePurBatchIdx);
+        return `<button onclick="activePurBatchIdx=${idx};renderPurBatchUI();" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border ${act?'bg-indigo-600 text-white border-indigo-700':'bg-white text-slate-800'}">Bill ${idx+1}: ${esc((b.supplierName||'SUPPLIER').slice(0,14))} (${b.pagesCount}p &bull; ${b.items.length} items)</button>`;
+      }).join('');
+      document.getElementById('btnSaveAllBatches').textContent = purBatches.length > 1 ? `🚀 Sabhi ${purBatches.length} Bills Save & Sync Karein` : '🚀 Save & Cloud Sync Karein';
+
+      const b = purBatches[activePurBatchIdx];
+      setPurScanMode(b.isReturn ? 'RET' : 'PUR');
+      document.getElementById('psSupName').value = b.supplierName;
+      document.getElementById('psSupGstin').value = b.supplierGstin;
+      document.getElementById('psSupPhone').value = b.supplierPhone;
+      document.getElementById('psInvNo').value = b.invoiceNo;
+      document.getElementById('psDate').value = b.dateIso;
+      document.getElementById('psTotal').value = b.grandTotal;
+      document.getElementById('psPf').value = b.pf;
+      document.getElementById('psCd').value = b.cdPct;
+      document.getElementById('psRound').value = b.roundOff;
+      document.getElementById('psPaid').value = b.paid;
+      renderPurPreviewTable(); checkPurDup(); updatePurTotalCheck();
+    }
+
+    function syncActiveBatchHeader() {
+      const b = purBatches[activePurBatchIdx]; if (!b) return;
+      b.supplierName = document.getElementById('psSupName').value.trim().toUpperCase();
+      b.supplierGstin = document.getElementById('psSupGstin').value.trim().toUpperCase();
+      b.supplierPhone = document.getElementById('psSupPhone').value.trim();
+      b.invoiceNo = document.getElementById('psInvNo').value.trim().toUpperCase();
+      b.dateIso = document.getElementById('psDate').value || todayIso();
+      b.grandTotal = Number(document.getElementById('psTotal').value) || 0;
+      b.paid = Number(document.getElementById('psPaid').value) || 0;
+      b.pf = Number(document.getElementById('psPf').value) || 0;
+      b.cdPct = Number(document.getElementById('psCd').value) || 0;
+      b.roundOff = Number(document.getElementById('psRound').value) || 0;
+      checkPurDup();
+    }
+    function recalcPurCd() {
+      const b = purBatches[activePurBatchIdx]; if (!b) return;
+      const cd = Number(document.getElementById('psCd').value) || 0;
+      b.cdPct = cd;
+      b.items.forEach(it => { it.netCost = +(it.rawNet * (1 - cd / 100)).toFixed(2); it.sellPrice = Math.round(calcItemCostBasis(it.netCost, it.gstPct) * 1.15); });
+      renderPurPreviewTable(); updatePurTotalCheck();
+    }
+    function updatePurTotalCheck() {
+      const b = purBatches[activePurBatchIdx]; if (!b) return;
+      let subTax = 0, gstAmt = 0;
+      b.items.forEach(it => { const line = it.qty * it.netCost; subTax += line; gstAmt += line * ((it.gstPct || 0) / 100); });
+      const pf = Number(document.getElementById('psPf').value) || 0, rnd = Number(document.getElementById('psRound').value) || 0;
+      const pfGst = pf * (b.items.length ? (b.items[0].gstPct || 18) / 100 : 0.18);
+      const estTotal = subTax + gstAmt + pf + pfGst + rnd;
+      const billTot = Number(document.getElementById('psTotal').value) || 0;
+      const diff = Math.abs(estTotal - billTot);
+      const box = document.getElementById('psTotalCheck'); box.classList.remove('hidden');
+      if (diff <= 15 || !billTot) { box.className = 'p-2 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'; box.textContent = `✅ Hisab Match: Items + Tax ≈ ₹${fmt(estTotal)} (Bill: ₹${fmt(billTot)})`; }
+      else { box.className = 'p-2 rounded-xl border bg-amber-50 border-amber-400 text-amber-950 font-bold'; box.textContent = `⚠️ Total Farq: Bill ₹${fmt(billTot)} hai par Items+Tax ₹${fmt(estTotal)} ban raha hai — check karein!`; }
+    }
+    function renderPurPreviewTable() {
+      const b = purBatches[activePurBatchIdx]; if (!b) return;
+      document.getElementById('psTableBody').innerHTML = b.items.map((it, i) => {
+        let badge = '<span class="text-[10px] text-emerald-700 font-bold">🆕 Naya</span>';
+        if (it.ex) {
+          const diff = +(it.netCost - Number(it.ex.netCost || 0)).toFixed(2);
+          const rTag = diff < -0.5 ? `<span class="text-emerald-700">📉 ₹${Math.abs(diff)} Sasta!</span>` : diff > 0.5 ? `<span class="text-red-600">📈 +₹${diff} Mehanga!</span>` : '';
+          badge = `<span class="text-[10px] text-blue-700 font-bold">🔄 ${it.ex.qty}+${it.qty}=${it.ex.qty+it.qty} ${rTag}</span>`;
+        }
+        return `<tr>
+          <td class="p-1"><input value="${esc(it.name)}" onchange="purBatches[activePurBatchIdx].items[${i}].name=this.value.toUpperCase()" class="w-full border rounded p-1 font-bold uppercase" /><div>${badge}</div></td>
+          <td class="p-1"><input value="${esc(it.partNo)}" onchange="purBatches[activePurBatchIdx].items[${i}].partNo=this.value.toUpperCase()" class="w-20 border rounded p-1 font-mono" /></td>
+          <td class="p-1"><input type="number" step="any" value="${it.qty}" onchange="purBatches[activePurBatchIdx].items[${i}].qty=Number(this.value)||0;updatePurTotalCheck();" class="w-14 border rounded p-1 text-center font-bold" /></td>
+          <td class="p-1"><input type="number" step="0.01" value="${it.netCost}" onchange="purBatches[activePurBatchIdx].items[${i}].netCost=Number(this.value)||0;updatePurTotalCheck();" class="w-16 border rounded p-1" /></td>
+          <td class="p-1"><input type="number" value="${it.gstPct}" onchange="purBatches[activePurBatchIdx].items[${i}].gstPct=Number(this.value)||0;updatePurTotalCheck();" class="w-12 border rounded p-1 text-center" /></td>
+          <td class="p-1"><input type="number" value="${it.sellPrice}" onchange="purBatches[activePurBatchIdx].items[${i}].sellPrice=Number(this.value)||0" class="w-16 border rounded p-1 font-bold text-emerald-700" /></td>
+          <td class="p-1"><button onclick="purBatches[activePurBatchIdx].items.splice(${i},1);renderPurPreviewTable();updatePurTotalCheck();" class="text-red-500 font-bold">✕</button></td>
+        </tr>`;
+      }).join('');
+    }
+    function commitOneBatch(b, keepOldSell) {
+      const supName = b.supplierName || 'GENERAL SUPPLIER', gstin = b.supplierGstin || '';
+      let sup = parties.find(p => p.type === 'SUPPLIER' && norm(p.name) === norm(supName));
+      const newParties = [], touchedItems = [];
+      if (!sup) { sup = { id: 'SUP_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'SUPPLIER', name: supName, phone: b.supplierPhone || '', gstin, state: gstin.slice(0, 2) || '24', pin: '', address: '' }; parties.push(sup); newParties.push(sup); }
+      b.items.forEach(it => {
+        if (!it.name) return;
+        const ex = items.find(x => (it.partNo && norm(x.partNo) === norm(it.partNo)) || norm(x.name) === norm(it.name));
+        if (ex) {
+          if (b.isReturn) { ex.qty = Math.max(0, Number(ex.qty || 0) - it.qty); }
+          else {
+            const oldQ = Math.max(0, Number(ex.qty || 0));
+            const avgCost = (oldQ + it.qty) > 0 ? ((oldQ * Number(ex.netCost || 0)) + (it.qty * it.netCost)) / (oldQ + it.qty) : it.netCost;
+            ex.qty = oldQ + it.qty; ex.netCost = +avgCost.toFixed(2); ex.gstPct = it.gstPct;
+            if (!(keepOldSell && Number(ex.sellPrice || 0) > it.sellPrice)) ex.sellPrice = it.sellPrice;
+            if (!Array.isArray(ex.supplierHistory)) ex.supplierHistory = [];
+            ex.supplierHistory.push({ supplier: supName, billNo: b.invoiceNo, date: isoToDmy(b.dateIso), qty: it.qty, netCost: it.netCost });
+          }
+          touchedItems.push(ex);
+        } else if (!b.isReturn) {
+          const ni = { id: 'IT_' + Date.now() + Math.random().toString(36).slice(2, 5), name: it.name, partNo: it.partNo, hsn: it.hsn, gstPct: it.gstPct, rack: '', qty: it.qty, netCost: it.netCost, profitPct: 15, sellPrice: it.sellPrice, supplierHistory: [{ supplier: supName, billNo: b.invoiceNo, date: isoToDmy(b.dateIso), qty: it.qty, netCost: it.netCost }] };
+          items.unshift(ni); touchedItems.push(ni);
+        }
+      });
+      const pur = { id: 'PUR_' + Date.now() + Math.random().toString(36).slice(2, 5), partyId: sup.id, partyName: supName, invoiceNo: b.invoiceNo, dateIso: b.dateIso, date: isoToDmy(b.dateIso), total: b.isReturn ? -Math.abs(b.grandTotal) : Math.abs(b.grandTotal), paid: b.isReturn ? 0 : Number(b.paid || 0), isReturn: b.isReturn, items: b.items };
+      purchases.unshift(pur);
+      cloudUpsert('parties', newParties.map(toPartyRow));
+      cloudUpsert('items', touchedItems.map(toItemRow));
+      cloudUpsert('invoices', toPurRow(pur));
+    }
+    function saveActivePurBatch() {
+      syncActiveBatchHeader();
+      const b = purBatches[activePurBatchIdx]; if (!b) return;
+      commitOneBatch(b, document.getElementById('psKeepOldSell').checked);
+      purBatches.splice(activePurBatchIdx, 1);
+      if (!purBatches.length) document.getElementById('purScanModal').classList.add('hidden');
+      else { activePurBatchIdx = 0; renderPurBatchUI(); }
+      saveLocal();
+    }
+    function saveAllPurBatches() {
+      syncActiveBatchHeader();
+      const keepOld = document.getElementById('psKeepOldSell').checked;
+      const cnt = purBatches.length;
+      purBatches.forEach(b => commitOneBatch(b, keepOld));
+      purBatches = [];
+      document.getElementById('purScanModal').classList.add('hidden');
+      saveLocal();
+      alert(`✅ ${cnt} Bill(s) Stock, Party Khata & Cloud mein save ho gaye!`);
+    }
+
+    function openBoxScanModal() { document.getElementById('bsResults').innerHTML = ''; document.getElementById('bsStatus').classList.add('hidden'); document.getElementById('boxScanModal').classList.remove('hidden'); }
+    async function handleBoxPhotoScan(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const st = document.getElementById('bsStatus'); st.classList.remove('hidden'); st.textContent = '⏳ AI Box padh raha hai...';
+      try {
+        const img = await resizeImgB64(f);
+        const d = await callAI([{ text: 'Read spare part box JSON ONLY: {"partNo":"","name":""}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
+        st.textContent = `Detected: ${d.partNo || d.name}`;
+        const hits = items.filter(i => (d.partNo && norm(i.partNo).includes(norm(d.partNo))) || norm(i.name).includes(norm(d.name || 'xxx')));
+        document.getElementById('bsResults').innerHTML = hits.length ? hits.map(h => `<div class="border rounded-xl p-2.5 flex justify-between items-center bg-emerald-50"><div><b>${esc(h.name)}</b><p class="text-[10px]">${esc(h.partNo)} | Stock: ${h.qty}</p></div><b class="text-emerald-700 text-sm">₹${fmt(h.sellPrice)}</b></div>`).join('') : `<p class="text-center text-slate-500">Stock mein nahi mila.</p>`;
+      } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
+    }
+
+    /* ================= VOICE AI & HSN FINDER ================= */
+    function startVoiceAssistant(mode) {
+      voiceContextMode = mode || 'AUTO';
+      document.getElementById('voiceTextInput').value = '';
+      document.getElementById('voiceStatus').classList.add('hidden');
+      document.getElementById('voiceModal').classList.remove('hidden');
+    }
+    function closeVoiceModal() { document.getElementById('voiceModal').classList.add('hidden'); }
+    function listenVoiceMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const st = document.getElementById('voiceStatus'); st.classList.remove('hidden');
+      if (!SR) { st.textContent = '⚠️ Is browser mein mic auto-listen nahi hai — upar box mein type karein ya phone keyboard ka mic use karein!'; return; }
+      const rec = new SR(); rec.lang = 'hi-IN'; rec.interimResults = false;
+      st.textContent = '🎙️ Sun raha hoon... Boliye!';
+      rec.onresult = e => { document.getElementById('voiceTextInput').value = e.results[0][0].transcript; st.textContent = '✅ Sun liya! Ab "AI Se Banayein" dabayein.'; };
+      rec.onerror = e => { st.textContent = '❌ Mic error: ' + e.error + ' — keyboard mic se likh sakte hain.'; };
+      rec.start();
+    }
+    async function processVoiceCommand() {
+      const txt = document.getElementById('voiceTextInput').value.trim(); if (!txt) return alert('Kuch bolein ya likhein!');
+      const st = document.getElementById('voiceStatus'); st.classList.remove('hidden'); st.textContent = '⏳ AI samajh raha hai...';
+      try {
+        const cat = items.slice(0, 60).map(i => `${i.id}:${i.name}(${i.partNo})`).join(', ');
+        const pt = parties.slice(0, 30).map(p => `${p.id}:${p.name}`).join(', ');
+        const d = await callAI([{ text: `Parse this Hinglish shopkeeper voice command: "${txt}".
+Available items [id:name]: [${cat}]
+Available customers [id:name]: [${pt}]
+Return JSON ONLY: {"intent":"SELL or EXPENSE","partyId":"","items":[{"id":"","qty":1}],"expense":{"category":"Other Kharcha","amount":0,"mode":"Cash","note":""}}` }]);
+        if (d.intent === 'EXPENSE' || voiceContextMode === 'EXPENSE') {
+          const ex = d.expense || {};
+          if (!Number(ex.amount)) throw new Error('Kharcha amount samajh nahi aaya.');
+          closeVoiceModal(); switchTab('KHARCHA');
+          document.getElementById('khCat').value = ex.category || 'Other Kharcha';
+          document.getElementById('khAmt').value = Number(ex.amount);
+          document.getElementById('khMode').value = ex.mode || 'Cash';
+          document.getElementById('khNote').value = ex.note || txt;
+        } else {
+          if (voiceContextMode !== 'SELL_CART') openSellModal(false);
+          if (d.partyId && parties.some(p => p.id === d.partyId)) { document.getElementById('sbParty').value = d.partyId; onSellPartyChange(); }
+          (d.items || []).forEach(x => addCartItem(x.id, Number(x.qty) || 1));
+          closeVoiceModal();
+        }
+      } catch (e) { st.textContent = '❌ ' + e.message; }
+    }
+
+    function openHsnModal() { document.getElementById('hsnModal').classList.remove('hidden'); }
+    async function findHsnWithAi() {
+      const q = document.getElementById('hsnQuery').value.trim(); if (!q) return;
+      const res = document.getElementById('hsnResult'); res.textContent = '⏳ AI HSN Code aur GST% khoj raha hai...';
+      try {
+        const d = await callAI([{ text: `Give Indian GST HSN code and GST rate % for "${q}" JSON ONLY: {"hsn":"","gstPct":18,"description":""}` }]);
+        res.innerHTML = `<p class="font-extrabold text-sm text-blue-800">HSN: ${esc(d.hsn)} &bull; GST: ${esc(d.gstPct)}%</p><p class="text-slate-600 mt-1">${esc(d.description)}</p>`;
+      } catch (e) { res.textContent = '❌ ' + e.message; }
+    }
+
+    /* ================= HISAB, PARTIES & DATE-WISE FULL HISTORY (DAYBOOK) ================= */
+    function setHisabView(v) {
+      hisabView = v;
+      document.getElementById('hvHistory').className = v === 'HISTORY' ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white' : 'flex-1 py-2 rounded-xl text-xs font-bold bg-white border';
+      document.getElementById('hvParties').className = v === 'PARTIES' ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white' : 'flex-1 py-2 rounded-xl text-xs font-bold bg-white border';
+      document.getElementById('hvPurchases').className = v === 'PURCHASES' ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white' : 'flex-1 py-2 rounded-xl text-xs font-bold bg-white border';
+      document.getElementById('hsDateBar').classList.toggle('hidden', v === 'PARTIES');
+      renderHisabTab();
+    }
+    function onHsPeriodChange() { document.getElementById('hsCustomDates').classList.toggle('hidden', document.getElementById('hsPeriodFilter').value !== 'CUSTOM'); renderHisabTab(); }
+    function matchDateFilter(iso) {
+      const m = document.getElementById('hsPeriodFilter').value, t = todayIso(), y = yesterdayIso(), f = document.getElementById('hsFrom').value, to = document.getElementById('hsTo').value;
+      if (m === 'TODAY') return iso === t;
+      if (m === 'YESTERDAY') return iso === y;
+      if (m === 'MONTH') return String(iso || '').startsWith(t.slice(0, 7));
+      if (m === 'CUSTOM') return (!f || iso >= f) && (!to || iso <= to);
+      return true;
+    }
+    function calcPartyBal(p) {
+      const bills = p.type === 'SUPPLIER' ? purchases.filter(b => b.partyId === p.id) : sales.filter(b => b.partyId === p.id);
+      const bTot = bills.reduce((s, b) => s + Number(b.total ?? b.grandTotal ?? 0), 0);
+      const bPaid = bills.reduce((s, b) => s + Number(b.paid || 0), 0) + payments.filter(py => py.partyId === p.id).reduce((s, py) => s + Number(py.amount || 0), 0);
+      return { bTot, bPaid, bal: bTot - bPaid, bills };
+    }
+    function renderHisabTab() {
+      const mode = (profile && profile.taxMode) || 'REGULAR';
+      const totSale = sales.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+      const outGst = sales.reduce((s, b) => s + Number(b.cgst || 0) + Number(b.sgst || 0) + Number(b.igst || 0), 0);
+      const inItc = purchases.reduce((s, b) => s + (b.items || []).reduce((k, it) => k + (Number(it.qty || 0) * Number(it.netCost || 0) * (Number(it.gstPct || 0) / 100)) * (b.isReturn ? -1 : 1), 0), 0);
+      document.getElementById('gstSummaryBox').innerHTML = mode === 'COMPOSITION'
+        ? `<p class="font-extrabold text-blue-900">📊 Composition GST (CMP-08)</p><p>Turnover: <b>₹${fmt(totSale)}</b> | 1% Tax: <b class="text-blue-700">₹${fmt(totSale * ((taxRules.compPct || 1) / 100))}</b></p>`
+        : mode === 'REGULAR' ? `<p class="font-extrabold text-blue-900">📊 Regular GST (GSTR-1 &amp; 3B)</p><p>Output GST: <b>₹${fmt(outGst)}</b> | Purchase ITC: <b class="text-emerald-700">₹${fmt(inItc)}</b> | Payable: <b class="text-red-700">₹${fmt(Math.max(0, outGst - inItc))}</b></p>`
+        : `<p class="font-extrabold">📊 Non-GST Mode</p><p>Total Sale: <b>₹${fmt(totSale)}</b></p>`;
+
+      let pay = 0, rec = 0; parties.forEach(p => { const b = calcPartyBal(p).bal; if (p.type === 'SUPPLIER' && b > 0) pay += b; if (p.type === 'CUSTOMER' && b > 0) rec += b; });
+      document.getElementById('hsPayable').textContent = '₹' + fmt(pay); document.getElementById('hsReceivable').textContent = '₹' + fmt(rec);
+
+      const q = (document.getElementById('hisabSearch').value || '').toLowerCase();
+      if (hisabView === 'HISTORY') {
+        const events = [
+          ...sales.filter(b => matchDateFilter(b.dateIso)).map(b => ({ dateIso: b.dateIso, date: b.date, kind: 'SELL', title: `💰 Sell: ${b.partyName}`, sub: `${b.billNo}${b.eway?.no?' | EWB:'+b.eway.no:''}`, amt: b.grandTotal, id: b.id })),
+          ...purchases.filter(b => matchDateFilter(b.dateIso)).map(b => ({ dateIso: b.dateIso, date: b.date, kind: b.isReturn ? 'RET' : 'PUR', title: `${b.isReturn?'↩️ Return':'📥 Purchase'}: ${b.partyName}`, sub: `Bill: ${b.invoiceNo||'-'}`, amt: b.total })),
+          ...expenses.filter(e => matchDateFilter(e.dateIso)).map(e => ({ dateIso: e.dateIso, date: e.date, kind: 'EXP', title: `💸 Kharcha: ${e.cat}`, sub: `${e.mode}${e.note?' | '+e.note:''}`, amt: e.amount })),
+          ...payments.filter(py => matchDateFilter(py.dateIso)).map(py => { const pt = parties.find(x => x.id === py.partyId); return { dateIso: py.dateIso, date: py.date, kind: 'PAY', title: `💵 Payment: ${pt?pt.name:'Party'}`, sub: py.mode || 'Cash', amt: py.amount }; })
+        ].filter(ev => `${ev.title} ${ev.sub} ${ev.date}`.toLowerCase().includes(q)).sort((a, b) => String(b.dateIso).localeCompare(String(a.dateIso)));
+
+        const daySell = events.filter(x => x.kind === 'SELL').reduce((s, x) => s + Number(x.amt || 0), 0);
+        const dayPur = events.filter(x => x.kind === 'PUR').reduce((s, x) => s + Number(x.amt || 0), 0);
+        const dayExp = events.filter(x => x.kind === 'EXP').reduce((s, x) => s + Number(x.amt || 0), 0);
+        document.getElementById('hsDayTotals').textContent = `Bikri: ₹${fmt(daySell)} | Kharid: ₹${fmt(dayPur)} | Kharcha: ₹${fmt(dayExp)}`;
+
+        document.getElementById('hisabList').innerHTML = events.length ? events.map(ev => {
+          const col = ev.kind === 'SELL' ? 'text-emerald-700' : ev.kind === 'EXP' ? 'text-red-700' : 'text-slate-900';
+          return `<div ${ev.id?`onclick="openBillView('${ev.id}')"`:''} class="bg-white rounded-xl p-3 border shadow-sm flex justify-between items-center text-xs ${ev.id?'cursor-pointer hover:bg-slate-50':''}"><div><p class="font-extrabold">${esc(ev.title)}</p><p class="text-slate-500">${esc(ev.date)} &bull; ${esc(ev.sub)}</p></div><b class="text-sm ${col}">₹${fmt(ev.amt)}</b></div>`;
+        }).join('') : `<p class="text-center text-slate-500 py-8 text-xs">Is date par koi entry nahi hai.</p>`;
+      } else if (hisabView === 'PARTIES') {
+        document.getElementById('hisabList').innerHTML = parties.filter(p => `${p.name} ${p.phone} ${p.gstin}`.toLowerCase().includes(q)).map(p => {
+          const s = calcPartyBal(p);
+          return `<div class="bg-white rounded-xl p-3 border shadow-sm flex justify-between items-center text-xs"><div onclick="openPartyLedger('${p.id}')" class="cursor-pointer flex-1"><p class="font-extrabold text-sm">${esc(p.name)}</p><p class="text-slate-500">${p.type} ${p.gstin?'| '+esc(p.gstin):''}</p></div><div class="flex items-center gap-2"><div class="text-right"><b class="text-sm ${s.bal>0?(p.type==='SUPPLIER'?'text-red-600':'text-emerald-700'):'text-slate-500'}">₹${fmt(Math.abs(s.bal))}</b><p class="text-[10px]">${s.bal>0?(p.type==='SUPPLIER'?'Dena':'Lena'):'Clear ✅'}</p></div>${p.id!=='WALKIN'?`<button onclick="openPartyModal('${p.type}',false,'${p.id}')" class="bg-slate-100 px-2 py-1 rounded font-bold">✏️</button>`:''}</div></div>`;
+        }).join('');
+      } else {
+        document.getElementById('hisabList').innerHTML = purchases.filter(b => matchDateFilter(b.dateIso) && `${b.partyName} ${b.invoiceNo} ${b.date}`.toLowerCase().includes(q)).map(b => `<div class="bg-white rounded-xl p-3 border shadow-sm flex justify-between items-center text-xs ${b.isReturn?'border-indigo-300 bg-indigo-50/30':''}"><div><p class="font-extrabold">${esc(b.partyName)} ${b.isReturn?'(↩️ Return)':''}</p><p class="text-slate-500">Bill: ${esc(b.invoiceNo||'-')} | ${b.date}</p></div><b class="text-sm">₹${fmt(b.total)}</b></div>`).join('') || `<p class="text-center text-slate-500 py-6 text-xs">Is date par koi purchase nahi.</p>`;
+      }
+    }
+
+    function openPartyModal(defType = 'CUSTOMER', fromSell = false, editId = '') {
+      returnToSellAfterParty = fromSell; document.getElementById('pmId').value = editId;
+      if (editId) {
+        const p = parties.find(x => x.id === editId); if (!p) return;
+        document.getElementById('pmType').value = p.type; document.getElementById('pmName').value = p.name;
+        document.getElementById('pmPhone').value = p.phone || ''; document.getElementById('pmGstin').value = p.gstin || '';
+        fillStateSelect('pmState', p.state || '24'); document.getElementById('pmPin').value = p.pin || '';
+        document.getElementById('pmAddress').value = p.address || '';
+      } else {
+        document.getElementById('pmType').value = defType;
+        ['pmName','pmPhone','pmGstin','pmPin','pmAddress'].forEach(k => document.getElementById(k).value = '');
+        fillStateSelect('pmState', (profile && profile.state) || '24');
+      }
+      document.getElementById('pmScanStatus').classList.add('hidden');
+      document.getElementById('partyModal').classList.remove('hidden');
+    }
+    function onPmGstinInput() { const g = document.getElementById('pmGstin').value.trim().toUpperCase(); if (g.length >= 2 && GST_STATES.some(s => s[0] === g.slice(0, 2))) document.getElementById('pmState').value = g.slice(0, 2); }
+    async function handlePartyModalScan(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const st = document.getElementById('pmScanStatus'); st.classList.remove('hidden'); st.textContent = '⏳ Card/Bill scan ho raha hai...';
+      try {
+        const img = await resizeImgB64(f);
+        const d = await callAI([{ text: 'Extract party JSON ONLY: {"name":"","phone":"","gstin":"","pin":"","address":""}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
+        if (d.name) document.getElementById('pmName').value = String(d.name).toUpperCase();
+        if (d.phone) document.getElementById('pmPhone').value = d.phone;
+        if (d.gstin) { document.getElementById('pmGstin').value = String(d.gstin).toUpperCase(); onPmGstinInput(); }
+        if (d.pin) document.getElementById('pmPin').value = d.pin; if (d.address) document.getElementById('pmAddress').value = d.address;
+        st.textContent = '✅ Auto-Fill Ho Gaya!';
+      } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
+    }
+    function savePartyModal() {
+      const eid = document.getElementById('pmId').value, name = document.getElementById('pmName').value.trim().toUpperCase();
+      if (!name) return alert('Party Name likhein!');
+      const p = { id: eid || ('PTY_' + Date.now()), type: document.getElementById('pmType').value, name, phone: document.getElementById('pmPhone').value.trim(), gstin: document.getElementById('pmGstin').value.trim().toUpperCase(), state: document.getElementById('pmState').value, pin: document.getElementById('pmPin').value.trim(), address: document.getElementById('pmAddress').value.trim() };
+      if (eid) { const idx = parties.findIndex(x => x.id === eid); if (idx > -1) parties[idx] = p; else parties.push(p); }
+      else parties.push(p);
+      cloudUpsert('parties', toPartyRow(p));
+      document.getElementById('partyModal').classList.add('hidden'); saveLocal();
+      if (returnToSellAfterParty) {
+        const cus = parties.filter(x => x.type === 'CUSTOMER');
+        document.getElementById('sbParty').innerHTML = cus.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+        document.getElementById('sbParty').value = p.id; document.getElementById('sbState').value = p.state; returnToSellAfterParty = false;
+      }
+    }
+    function openPartyLedger(pid) {
+      const p = parties.find(x => x.id === pid); if (!p) return; const s = calcPartyBal(p);
+      document.getElementById('plTitle').textContent = p.name;
+      document.getElementById('plSummary').innerHTML = `<div class="flex justify-between font-bold"><span>Kul: ₹${fmt(s.bTot)} | Jama: ₹${fmt(s.bPaid)}</span><span class="text-red-600">Baki: ₹${fmt(s.bal)}</span></div><div class="flex gap-2 mt-2"><button onclick="addQuickPay('${p.id}')" class="flex-1 bg-blue-600 text-white font-bold py-1.5 rounded-lg">💸 Payment Entry</button><button onclick="window.open('https://wa.me/?text='+encodeURIComponent('*${esc((profile&&profile.name)||'Vismay AI')}*%0AParty: ${esc(p.name)}%0ABaki: ₹${fmt(s.bal)}'),'_blank')" class="flex-1 bg-emerald-600 text-white font-bold py-1.5 rounded-lg">📲 WhatsApp</button></div>`;
+      document.getElementById('plRows').innerHTML = s.bills.map(b => `<div class="border rounded-lg p-2 flex justify-between"><span>${esc(b.billNo||b.invoiceNo)} (${b.date})</span><b>₹${fmt(b.total??b.grandTotal)}</b></div>`).join('') || '<p class="text-center text-slate-400">Koi bill nahi.</p>';
+      document.getElementById('partyLedgerModal').classList.remove('hidden');
+    }
+    function addQuickPay(pid) {
+      const amt = Number(prompt('Kitna Payment Mila / Diya (₹)?')); if (!amt || amt <= 0) return;
+      const py = { id: 'PAY_' + Date.now(), partyId: pid, amount: amt, dateIso: todayIso(), date: isoToDmy(todayIso()), mode: 'Cash', note: '' };
+      payments.unshift(py); cloudUpsert('payments', toPayRow(py)); saveLocal(); openPartyLedger(pid);
+    }
+
+    /* ================= EXPORT, HELP, PWA & SETTINGS ================= */
+    function exportGstCsv() {
+      const mode = (profile && profile.taxMode) || 'REGULAR';
+      const rows = mode === 'COMPOSITION' ? [['Date','Bill No','Customer','Turnover','1% Tax'], ...sales.map(b => [b.date, b.billNo, b.partyName, b.grandTotal, (b.grandTotal * ((taxRules.compPct||1)/100)).toFixed(2)])] : [['Date','Bill No','Customer','State','Taxable','CGST','SGST','IGST','E-Way No','Total'], ...sales.map(b => [b.date, b.billNo, b.partyName, b.partyState, b.subtotal, b.cgst.toFixed(2), b.sgst.toFixed(2), b.igst.toFixed(2), b.eway?.no || '', b.grandTotal])];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = `VismayAI_GST_${todayIso()}.csv`; a.click();
+    }
+    function openLowStockModal() { const low = items.filter(i => Number(i.qty || 0) <= 2); document.getElementById('lowStockBody').innerHTML = low.map(i => `<div class="border rounded-lg p-2 flex justify-between"><span>${esc(i.name)} (${esc(i.partNo||'-')})</span><b class="text-red-600">${i.qty} Pcs</b></div>`).join(''); document.getElementById('lowStockModal').classList.remove('hidden'); }
+    function copyLowStockWa() { navigator.clipboard?.writeText('*ORDER LIST*\n' + items.filter(i => i.qty <= 2).map((i, n) => `${n+1}. ${i.name} (${i.qty})`).join('\n')).then(() => alert('✅ Copy ho gayi!')); }
+    function openHelpModal() { document.getElementById('helpModal').classList.remove('hidden'); }
+    function runSelfRepair() {
+      ensureDefaults();
+      items = items.map(i => ({ ...i, qty: Math.max(0, Number(i.qty) || 0), gstPct: Number(i.gstPct ?? 18) }));
+      if (sbClient) syncPublicTaxRules();
+      saveLocal();
+      const bm = localStorage.getItem('bv_best_ai_model_v1') || DEFAULT_AI_MODELS[0];
+      document.getElementById('healthReport').innerHTML = `✅ Internet: ${navigator.onLine?'Online':'Offline'}<br/>✅ Active AI Engine: ${esc(bm)}<br/>✅ Stock Items: ${items.length} Checked<br/>✅ Shop ID: ${currentShopId?currentShopId.slice(0,8)+'...':'Local Mode'}`;
+    }
+    function openSettingsModal() { document.getElementById('setApiKey').value = localStorage.getItem(BV_KEYS.api) || ''; document.getElementById('setSbUrl').value = localStorage.getItem(BV_KEYS.sbUrl) || ''; document.getElementById('setSbKey').value = localStorage.getItem(BV_KEYS.sbKey) || ''; document.getElementById('setEwayLimit').value = taxRules.ewayLimit || 50000; document.getElementById('setCompPct').value = taxRules.compPct || 1.0; document.getElementById('settingsModal').classList.remove('hidden'); }
+    function saveSetApiKey() { localStorage.setItem(BV_KEYS.api, document.getElementById('setApiKey').value.trim()); localStorage.removeItem('bv_best_ai_model_v1'); alert('✅ AI Key Saved!'); }
+    function saveSupabaseCfg() { localStorage.setItem(BV_KEYS.sbUrl, document.getElementById('setSbUrl').value.trim()); localStorage.setItem(BV_KEYS.sbKey, document.getElementById('setSbKey').value.trim()); initSupabase(); syncPublicTaxRules(); alert('✅ Supabase Connected! Ab Google/Email se login ya Sync karein.'); }
+    function syncNow() { pullCloudData().then(() => alert('🔄 Live Cloud Sync Complete!')); }
+    function saveTaxRules() { taxRules.ewayLimit = Number(document.getElementById('setEwayLimit').value) || 50000; taxRules.compPct = Number(document.getElementById('setCompPct').value) || 1.0; saveLocal(); alert('✅ Tax Rules Updated!'); }
+    function downloadFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile, items, parties, sales, purchases, expenses, payments, taxRules }, null, 2)], { type: 'application/json' })); a.download = `VismayAI_Backup_${todayIso()}.json`; a.click(); }
+    function restoreFullBackup(ev) { const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.profile) profile = d.profile; if (Array.isArray(d.items)) items = d.items; if (Array.isArray(d.parties)) parties = d.parties; if (Array.isArray(d.sales)) sales = d.sales; if (Array.isArray(d.purchases)) purchases = d.purchases; if (Array.isArray(d.expenses)) expenses = d.expenses; if (Array.isArray(d.payments)) payments = d.payments; saveLocal(); applyProfileHeader(); alert('✅ Restore Ho Gaya!'); } catch (e) { alert('❌ Invalid File'); } }; r.readAsText(f); }
+    function dlPwaManifest() { const m = { name: 'Vismay AI', short_name: 'Vismay AI', start_url: './index.html', scope: './', display: 'standalone', background_color: '#f1f5f9', theme_color: '#0f172a', icons: [{ src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' })); a.download = 'manifest.json'; a.click(); }
+    function dlPwaSw() { const sw = `const C='vismay-pwa-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html'])));self.skipWaiting();});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sw], { type: 'text/javascript' })); a.download = 'sw.js'; a.click(); }
+    function dlPwaIcon(sz) { const c = document.createElement('canvas'); c.width = sz; c.height = sz; const ctx = c.getContext('2d'); ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, sz, sz); ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(sz*0.18, sz*0.2, sz*0.64, sz*0.38, sz*0.1); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.round(sz*0.24)}px system-ui`; ctx.fillText('VA', sz/2, sz*0.39); ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(sz*0.1)}px system-ui`; ctx.fillText('VISMAY AI', sz/2, sz*0.74); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `icon-${sz}.png`; a.click(); }, 'image/png'); }
+
+    function renderAll() {
+      renderStock();
+      if (activeTab === 'SELL') renderSellTab();
+      if (activeTab === 'KHARCHA') renderKharchaTab();
+      if (activeTab === 'HISAB') renderHisabTab();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); openSellModal(); } if (e.key === 'F4') { e.preventDefault(); switchTab('KHARCHA'); } });
+    window.addEventListener('online', () => document.getElementById('offlineBar').classList.add('hidden'));
+    window.addEventListener('offline', () => document.getElementById('offlineBar').classList.remove('hidden'));
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+    document.getElementById('khDate').value = todayIso();
+    document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine);
+    applyRoleUI();
+    checkAuthState();
+  </script>
+</body>
+</html>
