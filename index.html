@@ -56,13 +56,13 @@
     </div>
   </div>
 
-  <!-- 2. 2-TAP ONBOARDING & 4 LIVE FORMATS -->
+  <!-- 2. 2-TAP ONBOARDING + 4 PRO FORMATS + AI PHOTO FORMAT CLONER -->
   <div id="onboardingOverlay" class="hidden fixed inset-0 z-50 bg-slate-50 overflow-y-auto p-3 sm:p-6">
     <div class="bg-white rounded-3xl max-w-4xl mx-auto p-4 sm:p-6 space-y-5 shadow-xl border">
       <div class="flex justify-between items-center border-b pb-3">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">🏢 2-Tap Dukaan Setup &amp; Bill Design</h2>
-          <p class="text-xs text-slate-500">Tax Mode chunein aur apna purana bill scan karein — sab khud bhar jayega!</p>
+          <h2 class="text-lg font-extrabold text-slate-900">🏢 Dukaan Setup &amp; Pro Bill Format</h2>
+          <p class="text-xs text-slate-500">Tax Mode chunein, apna purana bill scan karein, aur pasandida bill format lagayein!</p>
         </div>
         <button onclick="closeOnboardingIfReady()" class="text-slate-400 text-2xl leading-none">&times;</button>
       </div>
@@ -96,18 +96,32 @@
         <div><label class="font-bold text-slate-700">Apna State *</label><select id="obState" onchange="renderFormatChooser()" class="w-full border rounded-xl p-2 mt-0.5 font-bold bg-white"></select></div>
         <div><label class="font-bold text-slate-700">PIN Code (E-Way ke liye)</label><input id="obPin" type="number" oninput="renderFormatChooser()" placeholder="385001" class="w-full border rounded-xl p-2 mt-0.5 font-bold" /></div>
         <div class="sm:col-span-2"><label class="font-bold text-slate-700">Shop Address</label><input id="obAddress" type="text" oninput="renderFormatChooser()" placeholder="Shop No, Market, City..." class="w-full border rounded-xl p-2 mt-0.5" /></div>
-        <div><label class="font-bold text-slate-700">Tagline / Terms</label><input id="obTagline" type="text" oninput="renderFormatChooser()" placeholder="All Genuine Products" class="w-full border rounded-xl p-2 mt-0.5" /></div>
-        <div><label class="font-bold text-slate-700">Bank Name &amp; A/C No.</label><input id="obBank" type="text" oninput="renderFormatChooser()" placeholder="SBI - 0000123456" class="w-full border rounded-xl p-2 mt-0.5" /></div>
+        <div><label class="font-bold text-slate-700">Tagline / Wholesaler Info</label><input id="obTagline" type="text" oninput="renderFormatChooser()" placeholder="All Genuine Spare Parts" class="w-full border rounded-xl p-2 mt-0.5" /></div>
+        <div><label class="font-bold text-slate-700">Bank Name &amp; A/C No.</label><input id="obBank" type="text" oninput="renderFormatChooser()" placeholder="ICICI - 084805001143" class="w-full border rounded-xl p-2 mt-0.5" /></div>
         <div class="sm:col-span-2 grid grid-cols-2 gap-2">
-          <div><label class="font-bold text-slate-700">IFSC Code</label><input id="obIfsc" type="text" oninput="renderFormatChooser()" placeholder="SBIN0001234" class="w-full border rounded-xl p-2 mt-0.5 uppercase font-mono" /></div>
-          <div><label class="font-bold text-slate-700">UPI ID (Bill QR Code)</label><input id="obUpi" type="text" oninput="renderFormatChooser()" placeholder="myshop@okaxis" class="w-full border rounded-xl p-2 mt-0.5" /></div>
+          <div><label class="font-bold text-slate-700">IFSC Code</label><input id="obIfsc" type="text" oninput="renderFormatChooser()" placeholder="ICIC0000848" class="w-full border rounded-xl p-2 mt-0.5 uppercase font-mono" /></div>
+          <div><label class="font-bold text-slate-700">UPI ID (Bill par QR ke liye) 📲</label><input id="obUpi" type="text" oninput="renderFormatChooser()" placeholder="shop@okicici" class="w-full border-2 border-indigo-300 rounded-xl p-2 mt-0.5 bg-indigo-50/40 font-bold" /></div>
         </div>
       </div>
+
+      <!-- AI PHOTO-TO-FORMAT CLONER -->
+      <div class="bg-indigo-50 border-2 border-dashed border-indigo-400 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div>
+          <p class="font-extrabold text-xs sm:text-sm text-indigo-950">✨ Please Upload Photo &amp; Change Format (AI Se Design Banayein!)</p>
+          <p class="text-[11px] text-indigo-800">Kisi bhi pasandida bill ki photo dalein — AI waisa hi color, header, grid &amp; QR layout set kar dega!</p>
+          <p id="aiFmtStatus" class="hidden text-[11px] font-bold text-emerald-700 mt-1"></p>
+        </div>
+        <label class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs cursor-pointer shrink-0 shadow">
+          <input type="file" accept="image/*" class="hidden" onchange="handleAiFormatClone(event)" />
+          📸 Photo Upload Karein
+        </label>
+      </div>
+
       <div class="space-y-2">
-        <div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-slate-900">🎨 Apna Bill Format Chunein (Live Preview):</h3><span class="text-[11px] text-slate-500">1 tap mein select karein</span></div>
+        <div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-slate-900">🎨 Apna Asli Boxed Bill Format Chunein:</h3><span class="text-[11px] text-slate-500">1 tap mein select karein</span></div>
         <div id="formatCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
-      <button onclick="saveCompanyProfile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg">✅ Meri Dukaan Shuru Karein (14-Day Free Trial)</button>
+      <button onclick="saveCompanyProfile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg">✅ Company &amp; Bill Format Save Karein</button>
     </div>
   </div>
 
@@ -147,7 +161,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="startVoiceAssistant('AUTO')" class="bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold shadow">🎤 Bolkar</button>
-            <button onclick="openOnboarding()" class="hidden sm:inline-block bg-slate-800 md:bg-slate-100 text-white md:text-slate-800 px-2.5 py-1.5 rounded-lg text-[11px] font-bold">🎨 Format</button>
+            <button onclick="openOnboarding()" class="bg-slate-800 md:bg-slate-100 text-white md:text-slate-800 px-2 py-1.5 rounded-lg text-[11px] font-bold">🎨</button>
             <button onclick="openHelpModal()" class="md:hidden bg-blue-600 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold">❓</button>
             <button onclick="openSettingsModal()" class="md:hidden bg-slate-800 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold">⚙️</button>
             <button onclick="openRoleModal()" id="hdrRoleBtn" class="bg-amber-500 text-slate-950 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold">👑 Owner</button>
@@ -357,7 +371,7 @@
     </div>
   </div>
 
-  <!-- E-WAY, BILL VIEW (WITH DELETE BUTTON), PURCHASE SCAN, ETC. -->
+  <!-- E-WAY, BILL VIEW, PURCHASE SCAN, ETC. -->
   <div id="ewayModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
       <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🚚 E-Way Bill &amp; NIC JSON</h2><button onclick="document.getElementById('ewayModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
@@ -378,7 +392,7 @@
 
   <div id="billViewModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-sm">🧾 Invoice / Bill Preview</h2><p id="bvSub" class="text-[11px] text-amber-300"></p></div><div class="flex items-center gap-2"><button onclick="askDeleteSellBill(activeViewBillId)" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ Delete</button><button onclick="document.getElementById('billViewModal').classList.add('hidden')" class="text-slate-300 text-2xl leading-none">&times;</button></div></div>
+      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-sm">🧾 Invoice / Bill Preview</h2><p id="bvSub" class="text-[11px] text-amber-300"></p></div><div class="flex items-center gap-1.5"><button onclick="document.getElementById('billViewModal').classList.add('hidden');openOnboarding();" class="bg-indigo-600 text-white px-2 py-1 rounded-lg text-[11px] font-bold">🎨 Format</button><button onclick="askDeleteSellBill(activeViewBillId)" class="bg-red-600 text-white px-2 py-1 rounded-lg text-[11px] font-bold">🗑️ Delete</button><button onclick="document.getElementById('billViewModal').classList.add('hidden')" class="text-slate-300 text-2xl leading-none ml-1">&times;</button></div></div>
       <div class="p-3 bg-slate-200 flex-1 overflow-y-auto flex justify-center"><img id="bvImg" src="" alt="Bill" class="w-full max-w-md rounded-lg shadow bg-white object-contain" /></div>
       <div class="p-3 bg-white border-t grid grid-cols-4 gap-2 text-xs font-bold"><button onclick="shareBillImg()" class="bg-emerald-600 text-white py-2.5 rounded-xl">📤 Share</button><button onclick="downloadBillImg()" class="bg-blue-600 text-white py-2.5 rounded-xl">⬇️ Save</button><button onclick="printActiveBill()" class="bg-slate-900 text-white py-2.5 rounded-xl">🖨️ Print</button><button onclick="shareBillTextWa()" class="bg-emerald-100 text-emerald-900 py-2.5 rounded-xl">📲 Text</button></div>
     </div>
@@ -485,7 +499,7 @@
   <div id="helpModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">❓ Vismay Sahayak &amp; Self-Repair</h2><button onclick="document.getElementById('helpModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border"><p class="font-bold text-sm">⚡ Aasaan Guide:</p><p>1. <b>Multi-Bill Scan:</b> 10 bill photo ek saath dalein — AI khud alag bills banayega.</p><p>2. <b>Stock Audit:</b> Box scan ya search se check karte jayein; baad mein baaki unchecked delete karein.</p><p>3. <b>5-Din Offline Safe:</b> Bina net ka saara kaam save rehta hai aur net aate hi cloud mein sync hota hai.</p></div>
+      <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border"><p class="font-bold text-sm">⚡ Aasaan Guide:</p><p>1. <b>Multi-Bill Scan:</b> 10 bill photo ek saath dalein — AI khud alag bills banayega.</p><p>2. <b>AI Bill Format:</b> 🎨 Format mein apni pasand ke bill ki photo dalein — AI waisa hi design bana dega.</p><p>3. <b>5-Din Offline Safe:</b> Bina net ka saara kaam save rehta hai aur net aate hi cloud mein sync hota hai.</p></div>
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2"><p class="font-bold text-emerald-950">🛠️ 1-Click Health Check &amp; Auto-Repair:</p><div id="healthReport" class="text-[11px] text-slate-700">Check karne ke liye neeche dabayein.</div><button onclick="runSelfRepair()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">🔧 Check &amp; Repair App</button></div>
     </div>
   </div>
@@ -501,7 +515,7 @@
   <div id="settingsModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
       <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">⚙️ Vismay Settings &amp; Cloud</h2><button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <button onclick="document.getElementById('settingsModal').classList.add('hidden');openOnboarding();" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">🏢 Company Details &amp; 4 Bill Formats Badlein</button>
+      <button onclick="document.getElementById('settingsModal').classList.add('hidden');openOnboarding();" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">🏢 Company Details &amp; Bill Format Badlein</button>
       <div class="bg-slate-50 border rounded-xl p-2.5 space-y-1.5"><p class="font-bold">🤖 Gemini AI Key / Server Proxy URL:</p><input id="setApiKey" type="text" placeholder="AIzaSy... ya Edge Function URL" class="w-full border rounded-lg p-2 bg-white" /><button onclick="saveSetApiKey()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg">Save AI Key</button></div>
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-emerald-950">☁️ Supabase Live Sync (Mobile ↔ Laptop):</p><input id="setSbUrl" type="text" placeholder="https://xxx.supabase.co" class="w-full border rounded-lg p-1.5 bg-white" /><input id="setSbKey" type="text" placeholder="Publishable / Anon Key" class="w-full border rounded-lg p-1.5 bg-white" /><div class="grid grid-cols-2 gap-1.5"><button onclick="saveSupabaseCfg()" class="bg-emerald-600 text-white font-bold py-2 rounded-lg">✅ Connect</button><button onclick="syncNow()" class="bg-white border border-emerald-500 text-emerald-800 font-bold py-2 rounded-lg">🔄 Sync Now</button></div></div>
       <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-blue-950">🏛️ Dynamic Tax Rules:</p><div class="grid grid-cols-2 gap-2"><div><label>E-Way Limit (₹)</label><input id="setEwayLimit" type="number" class="w-full border rounded p-1 bg-white font-bold" /></div><div><label>Comp. Tax %</label><input id="setCompPct" type="number" step="0.1" class="w-full border rounded p-1 bg-white font-bold" /></div></div><button onclick="saveTaxRules()" class="w-full bg-blue-600 text-white font-bold py-1.5 rounded-lg">Save Tax Rules</button></div>
@@ -544,12 +558,12 @@
   ];
   
   const BILL_FORMATS = [
-  { id: 'CLASSIC_BLUE', name: '1. Classic Trade Pro', desc: 'Clean blue GST trade invoice', color: '#1e40af' },
-  { id: 'MODERN_CORP', name: '2. Corporate Boxed', desc: 'Ratewise GST + UPI QR + HSN', color: '#0f172a' },
-  { id: 'BOLD_PRO', name: '3. Bold Saffron Pro', desc: 'Dark header + E-Way + Bank box', color: '#b45309' },
-  { id: 'COMPACT_SLIP', name: '4. Compact / Composition', desc: 'Fast counter & 1% Bill of Supply', color: '#059669' }
+  { id: 'CLASSIC_BLUE', name: '1. Classic Trade Grid', desc: 'Centered header + Full bordered grid + QR', color: '#0f172a', headerStyle: 'CENTERED_CLASSIC', logo: false },
+  { id: 'MODERN_CORP', name: '2. Royal Blue Pro + QR', desc: 'Boxed GST summary + Bank + QR For Payment', color: '#1e3a8a', headerStyle: 'CENTERED_CLASSIC', logo: false },
+  { id: 'BOLD_PRO', name: '3. Bold Maroon Pro', desc: 'Maroon banner header + Ratewise table + QR', color: '#991b1b', headerStyle: 'SOLID_BANNER', logo: false },
+  { id: 'COMPACT_SLIP', name: '4. Corporate Logo Pro', desc: 'Circle Logo + Wholesaler tag + Full Grid + QR', color: '#15803d', headerStyle: 'LEFT_LOGO_SPLIT', logo: true }
   ];
-  
+
   let profile = JSON.parse(localStorage.getItem(BV_KEYS.profile) || 'null');
   let currentShopId = localStorage.getItem(BV_KEYS.shopId) || '';
   let items = JSON.parse(localStorage.getItem(BV_KEYS.items) || '[]');
@@ -569,6 +583,7 @@
   let sellCart = [], purBatches = [], activePurBatchIdx = 0;
   let activeEwayBillId = null, activeViewBillId = null, activeViewImgUrl = '';
   let selectedFormatId = (profile && profile.format) || 'CLASSIC_BLUE';
+  let customTheme = (profile && profile.customTheme) || null;
   let returnToSellAfterParty = false, pendingDeleteId = null, pendingDeleteMode = 'SINGLE', lastDeletedItems = [], voiceContextMode = 'AUTO';
   let auditFilter = 'PENDING', lastAuditScan = null;
   
@@ -736,10 +751,8 @@
   function enqueueSync(op, table, data) {
   if (!sbClient || !currentShopId) return;
   const arr = Array.isArray(data) ? data : [data]; if (!arr.length) return;
-  syncQueue.push({ op, table, data: arr });
-  localStorage.setItem(BV_KEYS.queue, JSON.stringify(syncQueue));
-  updateSyncBadge();
-  flushSyncQueue();
+  syncQueue.push({ op, table, data: arr }); localStorage.setItem(BV_KEYS.queue, JSON.stringify(syncQueue));
+  updateSyncBadge(); flushSyncQueue();
   }
   async function flushSyncQueue() {
   if (isFlushing || !sbClient || !currentShopId || !navigator.onLine || !syncQueue.length) { updateSyncBadge(); return; }
@@ -747,12 +760,9 @@
   try {
   while (syncQueue.length) {
   const job = syncQueue[0];
-  const res = job.op === 'upsert'
-  ? await sbClient.from(job.table).upsert(job.data)
-  : await sbClient.from(job.table).delete().eq('shop_id', currentShopId).in('id', job.data);
+  const res = job.op === 'upsert' ? await sbClient.from(job.table).upsert(job.data) : await sbClient.from(job.table).delete().eq('shop_id', currentShopId).in('id', job.data);
   if (res && res.error) break;
-  syncQueue.shift();
-  localStorage.setItem(BV_KEYS.queue, JSON.stringify(syncQueue));
+  syncQueue.shift(); localStorage.setItem(BV_KEYS.queue, JSON.stringify(syncQueue));
   }
   } catch (e) {} finally { isFlushing = false; updateSyncBadge(); }
   }
@@ -761,8 +771,7 @@
   
   async function pullCloudData() {
   if (!sbClient || !navigator.onLine) return;
-  await flushSyncQueue();
-  await syncPublicTaxRules();
+  await flushSyncQueue(); await syncPublicTaxRules();
   const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} }));
   const uid = uData?.user?.id; if (!uid) return;
   const { data: mem } = await sbClient.from('shop_members').select('shop_id, role').eq('user_id', uid).eq('status', 'ACTIVE').limit(1).maybeSingle().catch(() => ({ data: null }));
@@ -771,7 +780,7 @@
   if (mem.role === 'STAFF') { currentRole = 'STAFF'; localStorage.setItem(BV_KEYS.role, 'STAFF'); applyRoleUI(); }
   const { data: sh } = await sbClient.from('shops').select('*').eq('id', currentShopId).maybeSingle().catch(() => ({ data: null }));
   if (sh) {
-  profile = { name: sh.name, tagline: sh.tagline, taxMode: sh.tax_mode, gstin: sh.gstin, state: sh.state_code, phone: sh.phone, address: sh.address, pin: sh.pin, bank: sh.bank, ifsc: sh.ifsc, upi: sh.upi, format: sh.bill_format };
+  profile = { name: sh.name, tagline: sh.tagline, taxMode: sh.tax_mode, gstin: sh.gstin, state: sh.state_code, phone: sh.phone, address: sh.address, pin: sh.pin, bank: sh.bank, ifsc: sh.ifsc, upi: sh.upi, format: sh.bill_format, customTheme: customTheme };
   billCounter = Math.max(billCounter, Number(sh.bill_counter || 101));
   }
   const [rIt, rPt, rIn, rEx, rPy] = await Promise.all([
@@ -864,6 +873,7 @@
   }
   }
   
+  /* ================= ONBOARDING + AI PHOTO FORMAT CLONER ================= */
   function selectObTaxMode(mode) {
   document.getElementById('obTaxMode').value = mode;
   ['REGULAR', 'COMPOSITION', 'NONGST'].forEach(m => { document.getElementById('obTaxBtn' + m).className = (m === mode) ? 'p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 text-left' : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left'; });
@@ -877,7 +887,7 @@
   document.getElementById('obAddress').value = profile.address || ''; document.getElementById('obPin').value = profile.pin || '';
   document.getElementById('obTagline').value = profile.tagline || ''; document.getElementById('obBank').value = profile.bank || '';
   document.getElementById('obIfsc').value = profile.ifsc || ''; document.getElementById('obUpi').value = profile.upi || '';
-  selectedFormatId = profile.format || 'CLASSIC_BLUE';
+  selectedFormatId = profile.format || 'CLASSIC_BLUE'; customTheme = profile.customTheme || null;
   } else { selectObTaxMode('REGULAR'); }
   renderFormatChooser(); document.getElementById('onboardingOverlay').classList.remove('hidden');
   }
@@ -896,7 +906,7 @@
   const st = document.getElementById('obScanStatus'); st.classList.remove('hidden'); st.textContent = '⏳ AI Company Details padh raha hai...';
   try {
   const img = await resizeImgB64(f);
-  const data = await callAI([{ text: 'Extract business profile JSON ONLY: {"name":"","tagline":"","gstin":"","phone":"","address":"","pin":"","bank":"","ifsc":"","upi":"","taxMode":"REGULAR or COMPOSITION or NONGST"}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
+  const data = await callAI([{ text: 'Extract business profile from this Indian invoice/GST certificate/visiting card (also read UPI ID if visible in text/QR). JSON ONLY: {"name":"","tagline":"","gstin":"","phone":"","address":"","pin":"","bank":"","ifsc":"","upi":"","taxMode":"REGULAR or COMPOSITION or NONGST"}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
   if (data.name) document.getElementById('obName').value = String(data.name).toUpperCase();
   if (data.tagline) document.getElementById('obTagline').value = data.tagline;
   if (data.gstin) { document.getElementById('obGstin').value = String(data.gstin).toUpperCase(); onObGstinInput(); }
@@ -904,26 +914,46 @@
   if (data.pin) document.getElementById('obPin').value = data.pin; if (data.bank) document.getElementById('obBank').value = data.bank;
   if (data.ifsc) document.getElementById('obIfsc').value = String(data.ifsc).toUpperCase(); if (data.upi) document.getElementById('obUpi').value = data.upi;
   if (data.taxMode) selectObTaxMode(data.taxMode);
-  renderFormatChooser(); st.textContent = '✅ Details auto-fill ho gayi! Format chunkar Save karein.';
+  renderFormatChooser(); st.textContent = '✅ Details auto-fill ho gayi! UPI ID check karke Format Save karein.';
+  } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
+  }
+  async function handleAiFormatClone(ev) {
+  const f = ev.target.files?.[0]; if (!f) return;
+  const st = document.getElementById('aiFmtStatus'); st.classList.remove('hidden'); st.textContent = '⏳ AI is bill ke format, color aur box design ko samajh raha hai...';
+  try {
+  const img = await resizeImgB64(f);
+  const d = await callAI([{ text: 'Analyze the visual invoice template layout of this photo (ignore actual items). Pick headerStyle from ["CENTERED_CLASSIC","LEFT_LOGO_SPLIT","SOLID_BANNER"], primary dark hex color (not white) e.g. "#991b1b" or "#0f172a", whether there is a round logo on left (showLogo:true/false), top left label like "Debit Memo", top right label like "Original", and short terms text if visible. JSON ONLY: {"name":"My Photo Format","headerStyle":"CENTERED_CLASSIC","color":"#0f172a","logo":false,"topLeft":"Debit Memo","topRight":"Original","terms":""}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
+  customTheme = { id: 'AI_CUSTOM', name: '✨ AI Photo Format (' + (d.headerStyle || 'Custom').slice(0,12) + ')', desc: 'Aapki photo se bana custom boxed design + QR', color: d.color || '#0f172a', headerStyle: d.headerStyle || 'CENTERED_CLASSIC', logo: !!d.logo, topLeft: d.topLeft || 'Debit Memo', topRight: d.topRight || 'Original', terms: d.terms || '' };
+  selectedFormatId = 'AI_CUSTOM';
+  renderFormatChooser();
+  st.textContent = '✅ Photo se Naya Custom Format Taiyar Ho Gaya! Neeche Save dabayein.';
   } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
   }
   function renderFormatChooser() {
   const name = (document.getElementById('obName').value || 'AAPKI DUKAAN NAME').toUpperCase();
   const gstin = (document.getElementById('obGstin').value || '24ABCDE1234F1Z5').toUpperCase();
-  const mode = document.getElementById('obTaxMode').value;
+  const mode = document.getElementById('obTaxMode').value, upi = document.getElementById('obUpi').value.trim();
   const title = mode === 'COMPOSITION' ? 'BILL OF SUPPLY' : mode === 'REGULAR' ? 'TAX INVOICE' : 'ESTIMATE BILL';
-  const taxRow = mode === 'REGULAR' ? `<div class="flex justify-between text-[9px] text-slate-600"><span>Ratewise: CGST 9% + SGST 9%</span><span>₹180</span></div>` : mode === 'COMPOSITION' ? `<div class="text-[8px] text-slate-500">Composition Dealer (1% GST)</div>` : '';
-  document.getElementById('formatCardsGrid').innerHTML = BILL_FORMATS.map(f => {
+  const allFormats = customTheme ? [customTheme, ...BILL_FORMATS] : BILL_FORMATS;
+  document.getElementById('formatCardsGrid').innerHTML = allFormats.map(f => {
   const sel = (selectedFormatId === f.id);
+  const hdr = f.headerStyle === 'SOLID_BANNER'
+  ? `<div class="px-2 py-1 text-white font-extrabold flex justify-between" style="background:${f.color}"><span class="truncate">${esc(name)}</span><span class="text-[8px]">${title}</span></div>`
+  : `<div class="px-2 py-1 border-b font-extrabold flex justify-between items-center" style="border-color:${f.color};color:${f.color}"><span class="truncate">${f.logo?'🟢 ':''}${esc(name)}</span><span class="text-[8px] border px-1 rounded">${title}</span></div>`;
   return `<div onclick="selectedFormatId='${f.id}';renderFormatChooser();" class="cursor-pointer rounded-2xl p-3 border-2 transition ${sel?'border-emerald-600 bg-emerald-50/40 ring-2 ring-emerald-300':'border-slate-200 bg-white'}">
-  <div class="flex justify-between items-center mb-2"><div><p class="font-extrabold text-xs">${f.name}</p><p class="text-[10px] text-slate-500">${f.desc}</p></div><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${sel?'bg-emerald-600 text-white':'bg-slate-100 text-slate-600'}">${sel?'Selected ✅':'Select'}</span></div>
-  <div class="bg-white rounded-xl border p-2.5 space-y-1 text-[10px]" style="border-color:${f.color}"><div class="flex justify-between items-center px-2 py-1 rounded text-white font-extrabold" style="background:${f.color}"><span class="truncate">${esc(name)}</span><span class="text-[9px] shrink-0">${title}</span></div><div class="flex justify-between text-[9px] text-slate-500"><span>GSTIN: ${esc(gstin)}</span><span>PAN: ${esc(panFromGstin(gstin)||'-')}</span></div><div class="border-y py-1 text-[9px] flex justify-between"><span>1. Sample Item (HSN 8708) × 1</span><b>₹1,000</b></div>${taxRow}<div class="flex justify-between font-extrabold text-[11px]" style="color:${f.color}"><span>Grand Total</span><span>${mode==='REGULAR'?'₹1,180':'₹1,000'}</span></div></div>
+  <div class="flex justify-between items-center mb-2"><div><p class="font-extrabold text-xs">${esc(f.name)}</p><p class="text-[10px] text-slate-500">${esc(f.desc)}</p></div><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${sel?'bg-emerald-600 text-white':'bg-slate-100 text-slate-600'}">${sel?'Selected ✅':'Select'}</span></div>
+  <div class="bg-white border-2 text-[9px] space-y-1 p-1.5" style="border-color:${f.color}">
+  ${hdr}
+  <div class="grid grid-cols-4 border text-[8px] text-center font-bold bg-slate-50"><span class="border-r p-0.5">Item</span><span class="border-r p-0.5">Qty</span><span class="border-r p-0.5">GST%</span><span class="p-0.5">Net</span></div>
+  <div class="grid grid-cols-4 border-x border-b text-[8px] text-center"><span class="border-r p-0.5 truncate">Sample Part</span><span class="border-r p-0.5">1</span><span class="border-r p-0.5">18%</span><span class="p-0.5">1,180</span></div>
+  <div class="flex justify-between items-center pt-0.5 px-1 text-[8px]"><span>Ratewise GST + ${upi?'📲 QR Ready':'QR'}</span><b style="color:${f.color}">Total: ₹${mode==='REGULAR'?'1,180':'1,000'}</b></div>
+  </div>
   </div>`;
   }).join('');
   }
   async function saveCompanyProfile() {
   const name = document.getElementById('obName').value.trim().toUpperCase(); if (!name) return alert('Company / Dukaan Name likhna zaroori hai!');
-  profile = { name, taxMode: document.getElementById('obTaxMode').value, gstin: document.getElementById('obGstin').value.trim().toUpperCase(), state: document.getElementById('obState').value || '24', phone: document.getElementById('obPhone').value.trim(), address: document.getElementById('obAddress').value.trim(), pin: document.getElementById('obPin').value.trim(), tagline: document.getElementById('obTagline').value.trim(), bank: document.getElementById('obBank').value.trim(), ifsc: document.getElementById('obIfsc').value.trim().toUpperCase(), upi: document.getElementById('obUpi').value.trim(), format: selectedFormatId };
+  profile = { name, taxMode: document.getElementById('obTaxMode').value, gstin: document.getElementById('obGstin').value.trim().toUpperCase(), state: document.getElementById('obState').value || '24', phone: document.getElementById('obPhone').value.trim(), address: document.getElementById('obAddress').value.trim(), pin: document.getElementById('obPin').value.trim(), tagline: document.getElementById('obTagline').value.trim(), bank: document.getElementById('obBank').value.trim(), ifsc: document.getElementById('obIfsc').value.trim().toUpperCase(), upi: document.getElementById('obUpi').value.trim(), format: selectedFormatId, customTheme };
   if (sbClient && navigator.onLine) {
   const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} }));
   const uid = uData?.user?.id;
@@ -1049,7 +1079,7 @@
   document.getElementById('dcTitle').textContent = 'Purchase Bill Delete Karein?';
   document.getElementById('dcPartName').textContent = `${b.invoiceNo || '-'} — ${b.partyName}`;
   document.getElementById('dcPartMeta').textContent = `Date: ${b.date} | Total: ₹${fmt(b.total)} | ${(b.items||[]).length} items`;
-  document.getElementById('dcWarn').textContent = 'Bill delete hoga aur is bill ki Qty stock se wapas kam/adjust ho jayegi!';
+  document.getElementById('dcWarn').textContent = 'Bill delete hoga aur is bill ki Qty stock se wapas adjust ho jayegi!';
   document.getElementById('deleteConfirmModal').classList.remove('hidden');
   }
   function closeDeleteConfirm() { pendingDeleteId = null; document.getElementById('deleteConfirmModal').classList.add('hidden'); }
@@ -1063,17 +1093,13 @@
   if (it) {
   it.qty = Math.max(0, Number(it.qty || 0) + Number(c.qty || 0));
   const h = it.supplierHistory;
-  if (Array.isArray(h) && h.length && h[h.length - 1].remQty !== undefined) {
-  h[h.length - 1].remQty = Math.min(Number(h[h.length - 1].qty || 0), Number(h[h.length - 1].remQty || 0) + Number(c.qty || 0));
-  }
+  if (Array.isArray(h) && h.length && h[h.length - 1].remQty !== undefined) h[h.length - 1].remQty = Math.min(Number(h[h.length - 1].qty || 0), Number(h[h.length - 1].remQty || 0) + Number(c.qty || 0));
   touched.push(it);
   }
   });
-  cloudDelete('invoices', b.id);
-  if (touched.length) cloudUpsert('items', touched.map(toItemRow));
+  cloudDelete('invoices', b.id); if (touched.length) cloudUpsert('items', touched.map(toItemRow));
   }
-  document.getElementById('billViewModal').classList.add('hidden');
-  closeDeleteConfirm(); saveLocal(); return;
+  document.getElementById('billViewModal').classList.add('hidden'); closeDeleteConfirm(); saveLocal(); return;
   }
   if (pendingDeleteMode === 'PUR_BILL') {
   const idx = purchases.findIndex(x => x.id === pendingDeleteId);
@@ -1083,8 +1109,7 @@
   const it = items.find(x => (c.partNo && norm(x.partNo) === norm(c.partNo)) || norm(x.name) === norm(c.name));
   if (it) { it.qty = Math.max(0, Number(it.qty || 0) + (b.isReturn ? Number(c.qty || 0) : -Number(c.qty || 0))); touched.push(it); }
   });
-  cloudDelete('invoices', b.id);
-  if (touched.length) cloudUpsert('items', touched.map(toItemRow));
+  cloudDelete('invoices', b.id); if (touched.length) cloudUpsert('items', touched.map(toItemRow));
   }
   closeDeleteConfirm(); saveLocal(); return;
   }
@@ -1350,62 +1375,210 @@
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = `EWayBill_${b.billNo}.json`; a.click();
   }
   
+  /* ================= PRO REAL-WORLD BOXED GST BILL RENDERER (MIRACLE / BARAI / SHEETAL / QR) ================= */
   function openBillView(billId) {
   const b = sales.find(x => x.id === billId); if (!b) return; activeViewBillId = billId;
-  const fmtCfg = BILL_FORMATS.find(f => f.id === ((profile && profile.format) || 'CLASSIC_BLUE')) || BILL_FORMATS[0], buyer = parties.find(p => p.id === b.partyId) || {}, slabs = {};
-  b.items.forEach(it => { const k = String(it.gstPct || 0); if (!slabs[k]) slabs[k] = { taxable: 0, tax: 0 }; slabs[k].taxable += Number(it.taxable ?? it.qty * it.rate); slabs[k].tax += Number(it.tax || 0); });
-  const slabKeys = Object.keys(slabs), W = 820, H = 560 + b.items.length * 42 + slabKeys.length * 20;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = fmtCfg.color; ctx.lineWidth = 2; ctx.strokeRect(12, 12, W - 24, H - 24);
-  ctx.fillStyle = fmtCfg.color; ctx.fillRect(12, 12, W - 24, 102); ctx.fillStyle = '#fff'; ctx.font = 'bold 26px system-ui'; ctx.fillText((profile && profile.name) || 'VISMAY AI', 28, 46);
-  ctx.font = '12px system-ui'; ctx.fillStyle = '#e2e8f0'; if (profile && profile.tagline) ctx.fillText(profile.tagline, 28, 66);
-  ctx.fillText(`${(profile && profile.address) || ''} ${profile && profile.pin ? '- ' + profile.pin : ''} | Mo: ${(profile && profile.phone) || '-'}`, 28, 86);
-  ctx.fillText(`GSTIN: ${(profile && profile.gstin) || 'N/A'}   PAN: ${panFromGstin(profile && profile.gstin) || '-'}`, 28, 104);
-  const invTitle = b.taxMode === 'COMPOSITION' ? 'BILL OF SUPPLY' : b.taxMode === 'REGULAR' ? 'TAX INVOICE' : 'ESTIMATE';
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'right'; ctx.fillText(invTitle, W - 28, 42); ctx.font = '13px system-ui'; ctx.fillText(`No: ${b.billNo}`, W - 28, 66); ctx.fillText(`Date: ${b.date}`, W - 28, 86); ctx.textAlign = 'left';
-  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px system-ui'; ctx.fillText(`M/s. ${b.partyName}`, 28, 138);
-  ctx.font = '12px system-ui'; ctx.fillStyle = '#475569'; ctx.fillText(`Address: ${buyer.address || '-'} ${buyer.pin ? '- ' + buyer.pin : ''}`, 28, 156);
-  ctx.fillText(`GSTIN: ${buyer.gstin || 'Unregistered'} | PAN: ${panFromGstin(buyer.gstin) || '-'} | Place of Supply: ${b.partyState || '-'}`, 28, 174);
-  ctx.fillText(`Transport: ${(b.eway && b.eway.transName) || b.transport || '-'} | Vehicle: ${(b.eway && b.eway.vehicle) || b.vehicle || '-'} | E-Way: ${(b.eway && b.eway.no) || '-'}`, 28, 192);
-  let y = 222; ctx.fillStyle = '#f1f5f9'; ctx.fillRect(20, y - 20, W - 40, 28); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui';
-  ctx.fillText('Sr', 26, y - 2); ctx.fillText('Product Name / Part No', 50, y - 2); ctx.fillText('HSN', 325, y - 2); ctx.fillText('Qty', 395, y - 2); ctx.fillText('Rate', 450, y - 2); ctx.fillText('Dis%', 525, y - 2);
-  if (b.taxMode === 'REGULAR') { ctx.fillText('Taxable', 580, y - 2); ctx.fillText('GST%', 660, y - 2); }
-  ctx.fillText('Amount', 725, y - 2); y += 22;
-  b.items.forEach((it, idx) => {
-  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui'; ctx.fillText(String(idx + 1), 28, y); ctx.fillText(String(it.name).slice(0, 30), 50, y);
-  ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.fillText(it.partNo || '-', 50, y + 14);
-  ctx.fillStyle = '#0f172a'; ctx.font = '12px system-ui'; ctx.fillText(it.hsn || '-', 325, y + 4); ctx.fillText(String(it.qty), 395, y + 4); ctx.fillText(Number(it.rate).toFixed(2), 450, y + 4); ctx.fillText(String(it.disPct || 0) + '%', 525, y + 4);
-  if (b.taxMode === 'REGULAR') { ctx.fillText(Number(it.taxable || 0).toFixed(2), 580, y + 4); ctx.fillText((it.gstPct || 0) + '%', 660, y + 4); }
-  ctx.font = 'bold 12px system-ui'; ctx.fillText(Number(it.lineTotal ?? it.qty * it.rate).toFixed(2), 725, y + 4);
-  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(20, y + 22); ctx.lineTo(W - 20, y + 22); ctx.stroke(); y += 42;
+  const allF = (profile && profile.customTheme) ? [profile.customTheme, ...BILL_FORMATS] : BILL_FORMATS;
+  const fmtCfg = allF.find(f => f.id === ((profile && profile.format) || 'CLASSIC_BLUE')) || BILL_FORMATS[0];
+  const buyer = parties.find(p => p.id === b.partyId) || {}, slabs = {};
+  let totQty = 0;
+  b.items.forEach(it => {
+  totQty += Number(it.qty || 0);
+  const k = String(it.gstPct || 0);
+  if (!slabs[k]) slabs[k] = { taxable: 0, tax: 0 };
+  slabs[k].taxable += Number(it.taxable ?? it.qty * it.rate);
+  slabs[k].tax += Number(it.tax || 0);
   });
-  y += 12; let ly = y;
+  const slabKeys = Object.keys(slabs), col = fmtCfg.color || '#0f172a';
+  const bodyH = Math.max(250, b.items.length * 40 + 18);
+  const W = 840, hdrH = 112, metaH = 92, tblHdrH = 28, totRowH = 24, botH = 215;
+  const H = 28 + hdrH + metaH + tblHdrH + bodyH + totRowH + botH;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  const box = (x, y, w, h, fill) => { if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h); };
+  const line = (x1, y1, x2, y2, c = '#475569') => { ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(14, 14, W - 28, H - 28);
+  
+  const invTitle = b.taxMode === 'COMPOSITION' ? 'BILL OF SUPPLY' : b.taxMode === 'REGULAR' ? 'TAX INVOICE' : 'ESTIMATE';
+  const shopName = (profile && profile.name) || 'VISMAY AI';
+  const addrLine = `${(profile && profile.address) || ''}${profile && profile.pin ? ' - ' + profile.pin : ''}`;
+  const contactLine = `Mo: ${(profile && profile.phone) || '-'} | GSTIN: ${(profile && profile.gstin) || 'N/A'} | PAN: ${panFromGstin(profile && profile.gstin) || '-'}`;
+  
+  // HEADER
+  if (fmtCfg.headerStyle === 'SOLID_BANNER') {
+  box(14, 14, W - 28, hdrH - 22, col);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 26px system-ui'; ctx.fillText(shopName, W / 2, 50);
+  ctx.font = '12px system-ui'; ctx.fillStyle = '#f1f5f9'; ctx.fillText(addrLine.slice(0, 95), W / 2, 70); ctx.fillText(contactLine, W / 2, 88);
+  } else if (fmtCfg.headerStyle === 'LEFT_LOGO_SPLIT') {
+  box(14, 14, W - 28, hdrH - 22, '#f8fafc');
+  const ini = shopName.split(/\s+/).map(w => w[0]).join('').slice(0, 2) || 'VA';
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(54, 58, 28, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 20px system-ui'; ctx.fillText(ini, 54, 65);
+  ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.font = 'bold 24px system-ui'; ctx.fillText(shopName.slice(0, 32), 94, 48);
+  ctx.fillStyle = '#334155'; ctx.font = '11px system-ui'; ctx.fillText(addrLine.slice(0, 72), 94, 68); ctx.fillText(contactLine, 94, 86);
+  if (profile && profile.tagline) { box(635, 22, 182, 72, '#fff'); ctx.fillStyle = col; ctx.font = 'bold 10px system-ui'; ctx.fillText('WHOLESALERS / DEALER:', 642, 38); ctx.fillStyle = '#334155'; ctx.font = '10px system-ui'; ctx.fillText(profile.tagline.slice(0, 28), 642, 56); ctx.fillText(profile.tagline.slice(28, 56), 642, 72); }
+  } else {
+  box(14, 14, W - 28, hdrH - 22, '#fff');
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.font = 'bold 25px system-ui'; ctx.fillText(shopName, W / 2, 46);
+  ctx.fillStyle = '#334155'; ctx.font = '11px system-ui'; ctx.fillText(addrLine.slice(0, 95), W / 2, 66); ctx.fillText(contactLine, W / 2, 84);
+  }
+  
+  // TAX INVOICE STRIP
+  let y = 14 + hdrH - 22;
+  box(14, y, W - 28, 22, '#f1f5f9');
+  ctx.fillStyle = '#475569'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; ctx.fillText(fmtCfg.topLeft || 'Debit Memo', 22, y + 15);
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; ctx.fillText(invTitle, W / 2, y + 15);
+  ctx.fillStyle = '#475569'; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui'; ctx.fillText(fmtCfg.topRight || 'Original for Recipient', W - 22, y + 15);
+  ctx.textAlign = 'left';
+  
+  // BUYER + META 2-COLUMN BOX
+  y += 22;
+  box(14, y, 496, metaH); box(510, y, 316, metaH);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px system-ui'; ctx.fillText(`M/s. ${b.partyName}`, 22, y + 20);
+  ctx.fillStyle = '#334155'; ctx.font = '11px system-ui';
+  ctx.fillText(`Address: ${(buyer.address || '-').slice(0, 65)}${buyer.pin ? ' - ' + buyer.pin : ''}`, 22, y + 38);
+  ctx.fillText(`Mo: ${buyer.phone || '-'} | Place of Supply: ${b.partyState || '-'}`, 22, y + 56);
+  ctx.font = 'bold 11px system-ui'; ctx.fillText(`GSTIN: ${buyer.gstin || 'Unregistered'}   |   PAN: ${panFromGstin(buyer.gstin) || '-'}`, 22, y + 76);
+  
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui'; ctx.fillText(`Invoice No. : ${b.billNo}`, 520, y + 20);
+  ctx.fillText(`Date           : ${b.date}`, 520, y + 38);
+  ctx.font = '11px system-ui'; ctx.fillText(`Transport   : ${(b.eway && b.eway.transName) || b.transport || '-'}`, 520, y + 56);
+  ctx.fillText(`Vehicle / EWB: ${(b.eway && b.eway.vehicle) || b.vehicle || '-'} | ${(b.eway && b.eway.no) || '-'}`, 520, y + 76);
+  
+  // ITEM TABLE (FULL VERTICAL GRID)
+  y += metaH;
+  const cols = b.taxMode === 'REGULAR'
+  ? [14, 44, 314, 376, 420, 484, 526, 598, 646, 722, 826]
+  : [14, 48, 430, 500, 560, 650, 720, 826];
+  const hdrs = b.taxMode === 'REGULAR'
+  ? ['Sr', 'Product Name / Part No', 'HSN', 'Qty', 'Rate', 'Dis%', 'Taxable', 'GST%', 'GST Amt', 'Net Amt']
+  : ['Sr', 'Product Name / Part No', 'HSN', 'Qty', 'Rate', 'Dis%', 'Amount'];
+  
+  box(14, y, W - 28, tblHdrH, '#e2e8f0');
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui';
+  hdrs.forEach((h, i) => ctx.fillText(h, cols[i] + 5, y + 18));
+  // Vertical lines from table header down through body + total row
+  const tblBottom = y + tblHdrH + bodyH + totRowH;
+  cols.forEach(cx => line(cx, y, cx, tblBottom));
+  
+  let iy = y + tblHdrH + 16;
+  b.items.forEach((it, idx) => {
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui';
+  ctx.fillText(String(idx + 1), cols[0] + 6, iy);
+  ctx.fillText(String(it.name).slice(0, 32), cols[1] + 5, iy);
+  ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.fillText(it.partNo || '-', cols[1] + 5, iy + 13);
+  ctx.fillStyle = '#0f172a'; ctx.font = '11px system-ui';
+  ctx.fillText(it.hsn || '-', cols[2] + 5, iy + 4);
+  ctx.fillText(String(it.qty), cols[3] + 6, iy + 4);
+  ctx.fillText(Number(it.rate).toFixed(2), cols[4] + 5, iy + 4);
+  ctx.fillText(String(it.disPct || 0) + '%', cols[5] + 5, iy + 4);
   if (b.taxMode === 'REGULAR') {
-  ctx.fillStyle = fmtCfg.color; ctx.font = 'bold 11px system-ui'; ctx.fillText('Ratewise GST Summary:', 28, ly); ly += 16; ctx.fillStyle = '#334155'; ctx.font = '11px system-ui';
-  slabKeys.forEach(sk => { const s = slabs[sk]; ctx.fillText(b.isSameState ? `Slab ${sk}% | Taxable: ₹${s.taxable.toFixed(2)} | CGST: ₹${(s.tax/2).toFixed(2)} | SGST: ₹${(s.tax/2).toFixed(2)}` : `Slab ${sk}% | Taxable: ₹${s.taxable.toFixed(2)} | IGST: ₹${s.tax.toFixed(2)}`, 28, ly); ly += 16; });
-  } else if (b.taxMode === 'COMPOSITION') { ctx.fillStyle = '#334155'; ctx.font = 'bold 11px system-ui'; ctx.fillText('Declaration: "Composition taxable person, not eligible to collect tax on supplies"', 28, ly); ly += 18; }
+  ctx.fillText(Number(it.taxable || 0).toFixed(2), cols[6] + 5, iy + 4);
+  ctx.fillText((it.gstPct || 0) + '%', cols[7] + 5, iy + 4);
+  ctx.fillText(Number(it.tax || 0).toFixed(2), cols[8] + 5, iy + 4);
+  ctx.font = 'bold 11px system-ui'; ctx.fillText(Number(it.lineTotal ?? 0).toFixed(2), cols[9] + 5, iy + 4);
+  } else {
+  ctx.font = 'bold 11px system-ui'; ctx.fillText(Number(it.lineTotal ?? it.qty * it.rate).toFixed(2), cols[6] + 5, iy + 4);
+  }
+  line(14, iy + 22, W - 14, iy + 22, '#cbd5e1');
+  iy += 40;
+  });
+  
+  // TOTAL ROW
+  const totY = y + tblHdrH + bodyH;
+  box(14, totY, W - 28, totRowH, '#f8fafc');
+  cols.forEach(cx => line(cx, totY, cx, totY + totRowH));
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui';
+  ctx.fillText('Total', cols[1] + 5, totY + 16);
+  ctx.fillText(String(totQty), cols[3] + 6, totY + 16);
+  if (b.taxMode === 'REGULAR') {
+  ctx.fillText(fmt2(b.subtotal), cols[6] + 5, totY + 16);
+  ctx.fillText(fmt2(b.cgst + b.sgst + b.igst), cols[8] + 5, totY + 16);
+  ctx.fillText(fmt2(b.grandTotal), cols[9] + 5, totY + 16);
+  } else { ctx.fillText(fmt2(b.grandTotal), cols[6] + 5, totY + 16); }
+  
+  // BOTTOM 3-COLUMN GRID (LEFT: GST SUMMARY + WORDS + BANK | MID: QR | RIGHT: GRAND TOTAL + SIGN)
+  const by = tblBottom;
+  box(14, by, 476, botH - 14);
+  box(490, by, 134, botH - 14, '#f8fafc');
+  box(624, by, 202, botH - 14);
+  
+  let ly = by + 16;
+  if (b.taxMode === 'REGULAR') {
+  ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.fillText('Ratewise GST Summary:', 22, ly); ly += 8;
+  box(22, ly, 460, 18, '#f1f5f9'); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui';
+  ctx.fillText('Slab', 28, ly + 13); ctx.fillText('Taxable', 95, ly + 13); ctx.fillText(b.isSameState ? 'CGST' : 'IGST', 200, ly + 13);
+  if (b.isSameState) ctx.fillText('SGST', 300, ly + 13); ctx.fillText('Total Tax', 395, ly + 13);
+  ly += 18;
+  slabKeys.slice(0, 3).forEach(sk => {
+  const s = slabs[sk]; box(22, ly, 460, 18);
+  ctx.fillStyle = '#334155'; ctx.font = '10px system-ui';
+  ctx.fillText(sk + '%', 28, ly + 13); ctx.fillText(s.taxable.toFixed(2), 95, ly + 13);
+  if (b.isSameState) { ctx.fillText((s.tax/2).toFixed(2), 200, ly + 13); ctx.fillText((s.tax/2).toFixed(2), 300, ly + 13); }
+  else { ctx.fillText(s.tax.toFixed(2), 200, ly + 13); }
+  ctx.fillText(s.tax.toFixed(2), 395, ly + 13); ly += 18;
+  });
+  } else if (b.taxMode === 'COMPOSITION') {
+  ctx.fillStyle = '#334155'; ctx.font = 'bold 10px system-ui'; ctx.fillText('Declaration: "Composition taxable person, not eligible to collect tax on supplies"', 22, ly + 4); ly += 24;
+  }
+  
+  ly += 14;
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui'; ctx.fillText(`Bill Amount: ${numToWords(b.grandTotal)}`, 22, ly);
+  ly += 18; ctx.fillStyle = '#334155'; ctx.font = '10px system-ui';
+  ctx.fillText(`Bank: ${(profile && profile.bank) || '-'}  |  IFSC: ${(profile && profile.ifsc) || '-'}`, 22, ly);
+  ly += 16; ctx.font = '9px system-ui'; ctx.fillStyle = '#475569';
+  ctx.fillText(`Terms: ${fmtCfg.terms || '1. Goods once sold will not be taken back. 2. Subject to local jurisdiction.'}`, 22, ly);
+  
+  // MIDDLE: QR FOR PAYMENT
+  ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('QR For Payment', 557, by + 20);
   if (profile && profile.upi && window.qrcode) {
   try {
   const qr = window.qrcode(0, 'M'); qr.addData(`upi://pay?pa=${encodeURIComponent(profile.upi)}&pn=${encodeURIComponent(profile.name)}&am=${b.grandTotal}&cu=INR`); qr.make();
-  const cnt = qr.getModuleCount(), cell = 96 / cnt;
-  for (let r = 0; r < cnt; r++) for (let c = 0; c < cnt; c++) { ctx.fillStyle = qr.isDark(r, c) ? '#0f172a' : '#fff'; ctx.fillRect(28 + c * cell, ly + r * cell, Math.ceil(cell), Math.ceil(cell)); }
-  ctx.fillStyle = '#475569'; ctx.font = 'bold 10px system-ui'; ctx.fillText('Scan & Pay (UPI)', 34, ly + 108);
+  const cnt = qr.getModuleCount(), cell = 104 / cnt, qx = 505, qy = by + 28;
+  for (let r = 0; r < cnt; r++) for (let c = 0; c < cnt; c++) { ctx.fillStyle = qr.isDark(r, c) ? '#0f172a' : '#fff'; ctx.fillRect(qx + c * cell, qy + r * cell, Math.ceil(cell), Math.ceil(cell)); }
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px system-ui'; ctx.fillText(profile.upi.slice(0, 22), 557, by + 148);
+  ctx.fillStyle = '#475569'; ctx.font = '9px system-ui'; ctx.fillText('Scan & Pay (UPI)', 557, by + 162);
   } catch (e) {}
+  } else {
+  box(510, by + 35, 94, 94, '#fff'); ctx.fillStyle = '#64748b'; ctx.font = '10px system-ui';
+  ctx.fillText('UPI ID Format', 557, by + 76); ctx.fillText('mein dalein', 557, by + 92);
   }
-  ctx.fillStyle = '#334155'; ctx.font = '11px system-ui'; ctx.fillText(`Bank: ${(profile && profile.bank) || '-'} | IFSC: ${(profile && profile.ifsc) || '-'}`, 140, ly + 22); ctx.fillText(`In Words: ${numToWords(b.grandTotal)}`, 140, ly + 42);
-  let ry = y; ctx.fillStyle = '#0f172a'; ctx.font = '12px system-ui'; ctx.fillText(`Taxable Amt: ₹${fmt2(b.subtotal)}`, 540, ry); ry += 18;
-  if (b.taxMode === 'REGULAR') { if (b.isSameState) { ctx.fillText(`CGST: ₹${fmt2(b.cgst)}`, 540, ry); ry += 16; ctx.fillText(`SGST: ₹${fmt2(b.sgst)}`, 540, ry); ry += 16; } else { ctx.fillText(`IGST: ₹${fmt2(b.igst)}`, 540, ry); ry += 16; } }
-  ctx.fillText(`Round Off: ${(b.roundOff||0)>=0?'+':''}${Number(b.roundOff||0).toFixed(2)}`, 540, ry); ry += 24;
-  ctx.fillStyle = fmtCfg.color; ctx.font = 'bold 20px system-ui'; ctx.fillText(`Grand Total: ₹${fmt(b.grandTotal)}`, 540, ry); ry += 22;
-  ctx.fillStyle = '#059669'; ctx.font = 'bold 12px system-ui'; ctx.fillText(`Paid: ₹${fmt(b.paid || 0)} | Baki: ₹${fmt(Math.max(0, b.grandTotal - (b.paid || 0)))}`, 540, ry);
-  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right'; ctx.fillText(`For, ${(profile && profile.name) || 'VISMAY AI'}`, W - 28, H - 28);
-  activeViewImgUrl = cv.toDataURL('image/png'); document.getElementById('bvSub').textContent = `${b.billNo} | ${b.partyName}`; document.getElementById('bvImg').src = activeViewImgUrl; document.getElementById('billViewModal').classList.remove('hidden');
+  
+  // RIGHT: TOTALS + SIGNATORY
+  ctx.textAlign = 'left'; let ry = by + 20;
+  ctx.fillStyle = '#334155'; ctx.font = '11px system-ui';
+  ctx.fillText('Taxable Amt', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.subtotal), 816, ry); ctx.textAlign = 'left'; ry += 18;
+  if (b.taxMode === 'REGULAR') {
+  if (b.isSameState) {
+  ctx.fillText('CGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.cgst), 816, ry); ctx.textAlign = 'left'; ry += 16;
+  ctx.fillText('SGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.sgst), 816, ry); ctx.textAlign = 'left'; ry += 16;
+  } else { ctx.fillText('IGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.igst), 816, ry); ctx.textAlign = 'left'; ry += 16; }
   }
+  ctx.fillText('Round Off', 634, ry); ctx.textAlign = 'right'; ctx.fillText((b.roundOff>=0?'+':'')+Number(b.roundOff||0).toFixed(2), 816, ry); ctx.textAlign = 'left'; ry += 12;
+  
+  box(624, ry, 202, 34, col);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.fillText('Grand Total', 632, ry + 22);
+  ctx.textAlign = 'right'; ctx.font = 'bold 17px system-ui'; ctx.fillText('₹' + fmt(b.grandTotal), 816, ry + 22); ctx.textAlign = 'left';
+  ry += 48;
+  ctx.fillStyle = '#059669'; ctx.font = 'bold 10px system-ui'; ctx.fillText(`Paid: ₹${fmt(b.paid || 0)} | Baki: ₹${fmt(Math.max(0, b.grandTotal - (b.paid || 0)))}`, 634, ry);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'right';
+  ctx.fillText(`For, ${shopName.slice(0, 24)}`, 816, by + botH - 36);
+  ctx.fillStyle = '#64748b'; ctx.font = '10px system-ui'; ctx.fillText('(Authorised Signatory)', 816, by + botH - 20);
+  
+  activeViewImgUrl = cv.toDataURL('image/png');
+  document.getElementById('bvSub').textContent = `${b.billNo} | ${b.partyName}`;
+  document.getElementById('bvImg').src = activeViewImgUrl;
+  document.getElementById('billViewModal').classList.remove('hidden');
+  }
+  
   function downloadBillImg() { const a = document.createElement('a'); a.href = activeViewImgUrl; a.download = `${activeViewBillId}.png`; a.click(); }
   async function shareBillImg() { try { const blob = await (await fetch(activeViewImgUrl)).blob(); const f = new File([blob], 'Bill.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Vismay AI Invoice' }); else downloadBillImg(); } catch (e) { downloadBillImg(); } }
-  function printActiveBill() { const p = document.getElementById('printableArea'); p.innerHTML = `<img src="${activeViewImgUrl}" style="width:100%;max-width:760px;margin:0 auto;display:block;" />`; p.classList.remove('hidden'); window.print(); p.classList.add('hidden'); }
+  function printActiveBill() { const p = document.getElementById('printableArea'); p.innerHTML = `<img src="${activeViewImgUrl}" style="width:100%;max-width:780px;margin:0 auto;display:block;" />`; p.classList.remove('hidden'); window.print(); p.classList.add('hidden'); }
   function shareBillTextWa() { const b = sales.find(x => x.id === activeViewBillId); if (!b) return; window.open(`https://wa.me/?text=${encodeURIComponent(`*${(profile&&profile.name)||'VISMAY AI'}*\nBill: ${b.billNo} (${b.date})\nParty: ${b.partyName}\nTotal: *₹${fmt(b.grandTotal)}*`)}`, '_blank'); }
   
+  /* ================= KHARCHA ================= */
   function saveExpense() {
   const amt = Number(document.getElementById('khAmt').value) || 0; if (amt <= 0) return alert('Amount daalein!');
   const dateIso = document.getElementById('khDate').value || todayIso();
@@ -1438,6 +1611,7 @@
   function deleteExpense(id) { if (confirm('Kharcha delete karein?')) { expenses = expenses.filter(x => x.id !== id); cloudDelete('expenses', id); saveLocal(); } }
   function exportExpenseCsv() { const rows = [['Date','Category','Mode','Amount','Note'], ...getFilteredExpenses().map(e => [e.date, e.cat, e.mode, e.amount, e.note])]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = `VismayAI_Kharcha_${todayIso()}.csv`; a.click(); }
   
+  /* ================= 10-BILL BATCH + SAME-BILL MERGE + RATE PROTECT ================= */
   function openPurScanModal(defMode) { document.getElementById('psPreview').classList.add('hidden'); purBatches = []; activePurBatchIdx = 0; if (defMode === 'RET') setPurScanMode('RET'); document.getElementById('purScanModal').classList.remove('hidden'); }
   function setPurScanMode(m) {
   const b = purBatches[activePurBatchIdx]; if (b) b.isReturn = (m === 'RET');
@@ -1770,6 +1944,16 @@
   </script>
   </body>
   </html>
+  fault(); switchTab('KHARCHA'); } });
+  window.addEventListener('online', () => { document.getElementById('offlineBar').classList.add('hidden'); updateSyncBadge(); flushSyncQueue().then(() => pullCloudData()); });
+  window.addEventListener('offline', () => { document.getElementById('offlineBar').classList.remove('hidden'); updateSyncBadge(); });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
   
-  
+  document.getElementById('khDate').value = todayIso();
+  document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine);
+  applyRoleUI();
+  checkAuthState();
+  </script>
+  </body>
+  </html>
   
