@@ -134,7 +134,7 @@
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-6">
-      <div id="offlineBar" class="hidden bg-amber-400 text-slate-950 text-[11px] font-extrabold text-center py-1 px-2">📡 Offline Mode — Billing &amp; Stock Search Chalu Hai</div>
+      <div id="offlineBar" class="hidden bg-amber-400 text-slate-950 text-[11px] font-extrabold text-center py-1 px-2">📡 Offline Mode — Kaam Save Ho Raha Hai</div>
       <div id="govtNoticeBar" class="hidden bg-blue-600 text-white text-xs font-bold px-3 py-2 flex items-center justify-between gap-2">
         <span id="govtNoticeText"></span>
         <button onclick="dismissGovtNotice()" class="bg-white/20 px-2.5 py-0.5 rounded text-[11px] shrink-0">Samajh Gaya ✓</button>
@@ -357,7 +357,7 @@
     </div>
   </div>
 
-  <!-- E-WAY, BILL VIEW, PURCHASE SCAN, BOX SCAN, VOICE, HSN, ITEM, HISTORY, PARTY, LEDGER, LOW STOCK, HELP, ROLE, SETTINGS, DELETE -->
+  <!-- E-WAY, BILL VIEW (WITH DELETE BUTTON), PURCHASE SCAN, ETC. -->
   <div id="ewayModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
       <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🚚 E-Way Bill &amp; NIC JSON</h2><button onclick="document.getElementById('ewayModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
@@ -378,7 +378,7 @@
 
   <div id="billViewModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-sm">🧾 Invoice / Bill Preview</h2><p id="bvSub" class="text-[11px] text-amber-300"></p></div><button onclick="document.getElementById('billViewModal').classList.add('hidden')" class="text-slate-300 text-2xl leading-none">&times;</button></div>
+      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-sm">🧾 Invoice / Bill Preview</h2><p id="bvSub" class="text-[11px] text-amber-300"></p></div><div class="flex items-center gap-2"><button onclick="askDeleteSellBill(activeViewBillId)" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ Delete</button><button onclick="document.getElementById('billViewModal').classList.add('hidden')" class="text-slate-300 text-2xl leading-none">&times;</button></div></div>
       <div class="p-3 bg-slate-200 flex-1 overflow-y-auto flex justify-center"><img id="bvImg" src="" alt="Bill" class="w-full max-w-md rounded-lg shadow bg-white object-contain" /></div>
       <div class="p-3 bg-white border-t grid grid-cols-4 gap-2 text-xs font-bold"><button onclick="shareBillImg()" class="bg-emerald-600 text-white py-2.5 rounded-xl">📤 Share</button><button onclick="downloadBillImg()" class="bg-blue-600 text-white py-2.5 rounded-xl">⬇️ Save</button><button onclick="printActiveBill()" class="bg-slate-900 text-white py-2.5 rounded-xl">🖨️ Print</button><button onclick="shareBillTextWa()" class="bg-emerald-100 text-emerald-900 py-2.5 rounded-xl">📲 Text</button></div>
     </div>
@@ -485,7 +485,7 @@
   <div id="helpModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">❓ Vismay Sahayak &amp; Self-Repair</h2><button onclick="document.getElementById('helpModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border"><p class="font-bold text-sm">⚡ Aasaan Guide:</p><p>1. <b>Multi-Bill Scan:</b> 10 bill photo ek saath dalein — AI khud alag bills banayega.</p><p>2. <b>Stock Audit:</b> Box scan ya search se check karte jayein; baad mein baaki unchecked delete karein.</p><p>3. <b>Alag Suppliers / Rates:</b> Sasta aane par munafa badhta hai; mehenga aane par sell rate khud update hota hai.</p></div>
+      <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border"><p class="font-bold text-sm">⚡ Aasaan Guide:</p><p>1. <b>Multi-Bill Scan:</b> 10 bill photo ek saath dalein — AI khud alag bills banayega.</p><p>2. <b>Stock Audit:</b> Box scan ya search se check karte jayein; baad mein baaki unchecked delete karein.</p><p>3. <b>5-Din Offline Safe:</b> Bina net ka saara kaam save rehta hai aur net aate hi cloud mein sync hota hai.</p></div>
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2"><p class="font-bold text-emerald-950">🛠️ 1-Click Health Check &amp; Auto-Repair:</p><div id="healthReport" class="text-[11px] text-slate-700">Check karne ke liye neeche dabayein.</div><button onclick="runSelfRepair()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">🔧 Check &amp; Repair App</button></div>
     </div>
   </div>
@@ -526,7 +526,7 @@
   sales: 'bv_sales_v1', pur: 'bv_purchases_v1', exp: 'bv_expenses_v1',
   pay: 'bv_payments_v1', rules: 'bv_tax_rules_v1', cnt: 'bv_bill_cnt_v1',
   api: 'bv_gemini_key_v1', sbUrl: 'bv_sb_url_v1', sbKey: 'bv_sb_key_v1',
-  demo: 'bv_demo_mode_v1', role: 'bv_role_v1', pBasis: 'bv_profit_basis_v1'
+  demo: 'bv_demo_mode_v1', role: 'bv_role_v1', pBasis: 'bv_profit_basis_v1', queue: 'bv_sync_queue_v1'
   };
   
   const DEFAULT_AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
@@ -563,8 +563,9 @@
   let isDemoMode = localStorage.getItem(BV_KEYS.demo) === '1';
   let currentRole = localStorage.getItem(BV_KEYS.role) || 'OWNER';
   let profitBasis = localStorage.getItem(BV_KEYS.pBasis) || 'WITH_GST';
+  let syncQueue = JSON.parse(localStorage.getItem(BV_KEYS.queue) || '[]');
   
-  let sbClient = null, sbRealtime = null, activeTab = 'STOCK', hisabView = 'HISTORY';
+  let sbClient = null, sbRealtime = null, isFlushing = false, activeTab = 'STOCK', hisabView = 'HISTORY';
   let sellCart = [], purBatches = [], activePurBatchIdx = 0;
   let activeEwayBillId = null, activeViewBillId = null, activeViewImgUrl = '';
   let selectedFormatId = (profile && profile.format) || 'CLASSIC_BLUE';
@@ -639,7 +640,7 @@
   }
   function dismissGovtNotice() { localStorage.setItem('bv_notice_seen_v1', String(taxRules.noticeVersion || 1)); renderGovtNotice(); }
   async function syncPublicTaxRules() {
-  if (!sbClient) { renderGovtNotice(); return; }
+  if (!sbClient || !navigator.onLine) { renderGovtNotice(); return; }
   const { data: tr } = await sbClient.from('tax_rules').select('*').eq('id', 1).maybeSingle().catch(() => ({ data: null }));
   if (tr) {
   taxRules.ewayLimit = Number(tr.eway_limit || 50000); taxRules.compPct = Number(tr.comp_pct || 1.0);
@@ -650,22 +651,32 @@
   renderGovtNotice();
   }
   
+  function updateSyncBadge() {
+  const el = document.getElementById('hdrSyncBadge'); if (!el) return;
+  if (!sbClient) { el.textContent = !navigator.onLine ? '📡 Offline • Saved' : (isDemoMode ? 'Trial / Local' : 'Local Only'); return; }
+  if (!navigator.onLine) el.textContent = syncQueue.length ? `📡 Offline (${syncQueue.length} Pending)` : '📡 Offline • Saved';
+  else if (syncQueue.length) el.textContent = `⏳ Syncing (${syncQueue.length})`;
+  else el.textContent = '☁️ Live Sync';
+  }
+  
   function initSupabase() {
   const url = localStorage.getItem(BV_KEYS.sbUrl), key = localStorage.getItem(BV_KEYS.sbKey);
-  if (!url || !key || !window.supabase) { sbClient = null; document.getElementById('hdrSyncBadge').textContent = isDemoMode ? 'Trial / Local' : 'Local Only'; return false; }
-  try { sbClient = window.supabase.createClient(url, key); document.getElementById('hdrSyncBadge').textContent = '☁️ Live Sync'; return true; }
-  catch (e) { sbClient = null; return false; }
+  if (!url || !key || !window.supabase) { sbClient = null; updateSyncBadge(); return false; }
+  try { sbClient = window.supabase.createClient(url, key); updateSyncBadge(); return true; }
+  catch (e) { sbClient = null; updateSyncBadge(); return false; }
   }
   
   async function checkAuthState() {
   if (initSupabase()) {
   syncPublicTaxRules();
-  const { data } = await sbClient.auth.getSession();
+  if (navigator.onLine) {
+  const { data } = await sbClient.auth.getSession().catch(() => ({ data: {} }));
   if (data && data.session) {
   document.getElementById('authOverlay').classList.add('hidden');
   await pullCloudData();
   if (!profile) openOnboarding(); else { applyProfileHeader(); renderAll(); }
   return;
+  }
   }
   } else { renderGovtNotice(); }
   if (profile) { document.getElementById('authOverlay').classList.add('hidden'); ensureDefaults(); applyProfileHeader(); renderAll(); }
@@ -702,8 +713,8 @@
   async function signOutApp() {
   if (sbRealtime && sbClient) await sbClient.removeChannel(sbRealtime).catch(() => {});
   if (sbClient) await sbClient.auth.signOut().catch(() => {});
-  [BV_KEYS.profile, BV_KEYS.shopId, BV_KEYS.items, BV_KEYS.parties, BV_KEYS.sales, BV_KEYS.pur, BV_KEYS.exp, BV_KEYS.pay, BV_KEYS.cnt, BV_KEYS.demo, 'bv_seeded_v1'].forEach(k => localStorage.removeItem(k));
-  profile = null; currentShopId = ''; items = []; parties = []; sales = []; purchases = []; expenses = []; payments = []; isDemoMode = false;
+  [BV_KEYS.profile, BV_KEYS.shopId, BV_KEYS.items, BV_KEYS.parties, BV_KEYS.sales, BV_KEYS.pur, BV_KEYS.exp, BV_KEYS.pay, BV_KEYS.cnt, BV_KEYS.demo, BV_KEYS.queue, 'bv_seeded_v1'].forEach(k => localStorage.removeItem(k));
+  profile = null; currentShopId = ''; items = []; parties = []; sales = []; purchases = []; expenses = []; payments = []; syncQueue = []; isDemoMode = false;
   document.getElementById('settingsModal').classList.add('hidden');
   document.getElementById('authOverlay').classList.remove('hidden');
   }
@@ -722,19 +733,35 @@
   const toPayRow = p => ({ shop_id: currentShopId, id: p.id, party_id: p.partyId, amount: Number(p.amount || 0), date_iso: p.dateIso || todayIso(), mode: p.mode || 'Cash', note: p.note || '', updated_at: new Date().toISOString() });
   const fromPayRow = r => ({ id: r.id, partyId: r.party_id, amount: Number(r.amount || 0), dateIso: r.date_iso, date: isoToDmy(r.date_iso), mode: r.mode || 'Cash', note: r.note || '' });
   
-  async function cloudUpsert(table, rows) {
+  function enqueueSync(op, table, data) {
   if (!sbClient || !currentShopId) return;
-  const arr = Array.isArray(rows) ? rows : [rows]; if (!arr.length) return;
-  await sbClient.from(table).upsert(arr).catch(() => {});
+  const arr = Array.isArray(data) ? data : [data]; if (!arr.length) return;
+  syncQueue.push({ op, table, data: arr });
+  localStorage.setItem(BV_KEYS.queue, JSON.stringify(syncQueue));
+  updateSyncBadge();
+  flushSyncQueue();
   }
-  async function cloudDelete(table, ids) {
-  if (!sbClient || !currentShopId) return;
-  const arr = Array.isArray(ids) ? ids : [ids]; if (!arr.length) return;
-  await sbClient.from(table).delete().eq('shop_id', currentShopId).in('id', arr).catch(() => {});
+  async function flushSyncQueue() {
+  if (isFlushing || !sbClient || !currentShopId || !navigator.onLine || !syncQueue.length) { updateSyncBadge(); return; }
+  isFlushing = true; updateSyncBadge();
+  try {
+  while (syncQueue.length) {
+  const job = syncQueue[0];
+  const res = job.op === 'upsert'
+  ? await sbClient.from(job.table).upsert(job.data)
+  : await sbClient.from(job.table).delete().eq('shop_id', currentShopId).in('id', job.data);
+  if (res && res.error) break;
+  syncQueue.shift();
+  localStorage.setItem(BV_KEYS.queue, JSON.stringify(syncQueue));
   }
+  } catch (e) {} finally { isFlushing = false; updateSyncBadge(); }
+  }
+  function cloudUpsert(table, rows) { enqueueSync('upsert', table, rows); }
+  function cloudDelete(table, ids) { enqueueSync('delete', table, ids); }
   
   async function pullCloudData() {
-  if (!sbClient) return;
+  if (!sbClient || !navigator.onLine) return;
+  await flushSyncQueue();
   await syncPublicTaxRules();
   const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} }));
   const uid = uData?.user?.id; if (!uid) return;
@@ -745,7 +772,7 @@
   const { data: sh } = await sbClient.from('shops').select('*').eq('id', currentShopId).maybeSingle().catch(() => ({ data: null }));
   if (sh) {
   profile = { name: sh.name, tagline: sh.tagline, taxMode: sh.tax_mode, gstin: sh.gstin, state: sh.state_code, phone: sh.phone, address: sh.address, pin: sh.pin, bank: sh.bank, ifsc: sh.ifsc, upi: sh.upi, format: sh.bill_format };
-  billCounter = Number(sh.bill_counter || 101);
+  billCounter = Math.max(billCounter, Number(sh.bill_counter || 101));
   }
   const [rIt, rPt, rIn, rEx, rPy] = await Promise.all([
   sbClient.from('items').select('*').eq('shop_id', currentShopId),
@@ -897,14 +924,14 @@
   async function saveCompanyProfile() {
   const name = document.getElementById('obName').value.trim().toUpperCase(); if (!name) return alert('Company / Dukaan Name likhna zaroori hai!');
   profile = { name, taxMode: document.getElementById('obTaxMode').value, gstin: document.getElementById('obGstin').value.trim().toUpperCase(), state: document.getElementById('obState').value || '24', phone: document.getElementById('obPhone').value.trim(), address: document.getElementById('obAddress').value.trim(), pin: document.getElementById('obPin').value.trim(), tagline: document.getElementById('obTagline').value.trim(), bank: document.getElementById('obBank').value.trim(), ifsc: document.getElementById('obIfsc').value.trim().toUpperCase(), upi: document.getElementById('obUpi').value.trim(), format: selectedFormatId };
-  if (sbClient) {
+  if (sbClient && navigator.onLine) {
   const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} }));
   const uid = uData?.user?.id;
   if (uid) {
   const shopPayload = { owner_id: uid, name: profile.name, tagline: profile.tagline, tax_mode: profile.taxMode, gstin: profile.gstin, state_code: profile.state, phone: profile.phone, address: profile.address, pin: profile.pin, bank: profile.bank, ifsc: profile.ifsc, upi: profile.upi, bill_format: profile.format, bill_counter: billCounter, updated_at: new Date().toISOString() };
   if (!currentShopId) { const { data: newSh } = await sbClient.from('shops').insert(shopPayload).select('id').single().catch(() => ({ data: null })); if (newSh?.id) { currentShopId = newSh.id; subscribeRealtime(); } }
   else { await sbClient.from('shops').update(shopPayload).eq('id', currentShopId).catch(() => {}); }
-  ensureDefaults(); await cloudUpsert('parties', parties.map(toPartyRow)); await cloudUpsert('items', items.map(toItemRow));
+  ensureDefaults(); cloudUpsert('parties', parties.map(toPartyRow)); cloudUpsert('items', items.map(toItemRow));
   }
   }
   document.getElementById('onboardingOverlay').classList.add('hidden'); ensureDefaults(); applyProfileHeader(); saveLocal();
@@ -1005,8 +1032,62 @@
   document.getElementById('dcWarn').textContent = 'Yeh stock list se hat jayega (Undo kar sakte hain)!';
   document.getElementById('deleteConfirmModal').classList.remove('hidden');
   }
+  function askDeleteSellBill(id) {
+  if (!isOwner()) return alert('Sirf Owner hi Sell Bill delete kar sakta hai!');
+  const b = sales.find(x => x.id === id); if (!b) return;
+  pendingDeleteMode = 'SELL_BILL'; pendingDeleteId = id;
+  document.getElementById('dcTitle').textContent = 'Sell Bill Delete Karein?';
+  document.getElementById('dcPartName').textContent = `${b.billNo} — ${b.partyName}`;
+  document.getElementById('dcPartMeta').textContent = `Date: ${b.date} | Total: ₹${fmt(b.grandTotal)} | ${(b.items||[]).length} items`;
+  document.getElementById('dcWarn').textContent = 'Bill delete hoga aur iske items ki Qty stock mein wapas jud jayegi!';
+  document.getElementById('deleteConfirmModal').classList.remove('hidden');
+  }
+  function askDeletePurBill(id) {
+  if (!isOwner()) return alert('Sirf Owner hi Purchase Bill delete kar sakta hai!');
+  const b = purchases.find(x => x.id === id); if (!b) return;
+  pendingDeleteMode = 'PUR_BILL'; pendingDeleteId = id;
+  document.getElementById('dcTitle').textContent = 'Purchase Bill Delete Karein?';
+  document.getElementById('dcPartName').textContent = `${b.invoiceNo || '-'} — ${b.partyName}`;
+  document.getElementById('dcPartMeta').textContent = `Date: ${b.date} | Total: ₹${fmt(b.total)} | ${(b.items||[]).length} items`;
+  document.getElementById('dcWarn').textContent = 'Bill delete hoga aur is bill ki Qty stock se wapas kam/adjust ho jayegi!';
+  document.getElementById('deleteConfirmModal').classList.remove('hidden');
+  }
   function closeDeleteConfirm() { pendingDeleteId = null; document.getElementById('deleteConfirmModal').classList.add('hidden'); }
   function executeConfirmedDelete() {
+  if (pendingDeleteMode === 'SELL_BILL') {
+  const idx = sales.findIndex(x => x.id === pendingDeleteId);
+  if (idx > -1) {
+  const b = sales.splice(idx, 1)[0], touched = [];
+  (b.items || []).forEach(c => {
+  const it = items.find(x => x.id === c.itemId);
+  if (it) {
+  it.qty = Math.max(0, Number(it.qty || 0) + Number(c.qty || 0));
+  const h = it.supplierHistory;
+  if (Array.isArray(h) && h.length && h[h.length - 1].remQty !== undefined) {
+  h[h.length - 1].remQty = Math.min(Number(h[h.length - 1].qty || 0), Number(h[h.length - 1].remQty || 0) + Number(c.qty || 0));
+  }
+  touched.push(it);
+  }
+  });
+  cloudDelete('invoices', b.id);
+  if (touched.length) cloudUpsert('items', touched.map(toItemRow));
+  }
+  document.getElementById('billViewModal').classList.add('hidden');
+  closeDeleteConfirm(); saveLocal(); return;
+  }
+  if (pendingDeleteMode === 'PUR_BILL') {
+  const idx = purchases.findIndex(x => x.id === pendingDeleteId);
+  if (idx > -1) {
+  const b = purchases.splice(idx, 1)[0], touched = [];
+  (b.items || []).forEach(c => {
+  const it = items.find(x => (c.partNo && norm(x.partNo) === norm(c.partNo)) || norm(x.name) === norm(c.name));
+  if (it) { it.qty = Math.max(0, Number(it.qty || 0) + (b.isReturn ? Number(c.qty || 0) : -Number(c.qty || 0))); touched.push(it); }
+  });
+  cloudDelete('invoices', b.id);
+  if (touched.length) cloudUpsert('items', touched.map(toItemRow));
+  }
+  closeDeleteConfirm(); saveLocal(); return;
+  }
   if (pendingDeleteMode === 'AUDIT_UNCHECKED') {
   const toDel = items.filter(i => !i.audited);
   if (toDel.length) { lastDeletedItems = toDel; const delIds = toDel.map(x => x.id); items = items.filter(i => i.audited); cloudDelete('items', delIds); document.getElementById('stockUndoText').textContent = `Audit Cleanup: ${toDel.length} unchecked items deleted`; document.getElementById('stockUndoBox').classList.remove('hidden'); }
@@ -1061,7 +1142,6 @@
   document.getElementById('itemModal').classList.add('hidden'); saveLocal(); if (isAuditOpen) renderAuditList();
   }
   
-  /* ================= STOCK AUDIT ================= */
   function openAuditModal() { if (!isOwner()) return; document.getElementById('auditSearchInput').value = ''; lastAuditScan = null; document.getElementById('auditScanStatus').classList.add('hidden'); setAuditFilter('PENDING'); document.getElementById('auditModal').classList.remove('hidden'); }
   function closeAuditModal() { document.getElementById('auditModal').classList.add('hidden'); }
   function setAuditFilter(m) {
@@ -1110,7 +1190,6 @@
   document.getElementById('deleteConfirmModal').classList.remove('hidden');
   }
   
-  /* ================= PURCHASE TAB ================= */
   function renderPurchaseTab() {
   const today = todayIso(), month = today.slice(0, 7), fMode = document.getElementById('purPeriodFilter').value, q = (document.getElementById('purSearch').value || '').toLowerCase();
   document.getElementById('puToday').textContent = '₹' + fmt(purchases.filter(b => b.dateIso === today && !b.isReturn).reduce((s, b) => s + Number(b.total || 0), 0));
@@ -1120,10 +1199,9 @@
   let pay = 0; parties.filter(p => p.type === 'SUPPLIER').forEach(p => { const b = calcPartyBal(p).bal; if (b > 0) pay += b; });
   document.getElementById('puPayable').textContent = '₹' + fmt(pay);
   const list = purchases.filter(b => (fMode !== 'TODAY' || b.dateIso === today) && (fMode !== 'MONTH' || (b.dateIso || '').startsWith(month)) && `${b.partyName} ${b.invoiceNo} ${b.date}`.toLowerCase().includes(q));
-  document.getElementById('purchaseList').innerHTML = list.length ? list.map(b => `<div class="bg-white rounded-xl p-3 border shadow-sm flex justify-between items-center text-xs ${b.isReturn?'border-indigo-300 bg-indigo-50/30':''}"><div><p class="font-extrabold text-sm">${esc(b.partyName)} ${b.isReturn?'<span class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded">↩️ Return</span>':''}</p><p class="text-slate-500">Bill: <b>${esc(b.invoiceNo||'-')}</b> | ${esc(b.date)} | ${(b.items||[]).length} items</p></div><div class="text-right"><b class="text-sm ${b.isReturn?'text-indigo-700':'text-amber-700'}">₹${fmt(b.total)}</b><p class="text-[10px] text-slate-500">Paid: ₹${fmt(b.paid||0)}</p></div></div>`).join('') : `<p class="text-center text-slate-500 py-8 text-xs">Abhi koi Purchase Bill nahi hai.</p>`;
+  document.getElementById('purchaseList').innerHTML = list.length ? list.map(b => `<div class="bg-white rounded-xl p-3 border shadow-sm flex justify-between items-center text-xs ${b.isReturn?'border-indigo-300 bg-indigo-50/30':''}"><div><p class="font-extrabold text-sm">${esc(b.partyName)} ${b.isReturn?'<span class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded">↩️ Return</span>':''}</p><p class="text-slate-500">Bill: <b>${esc(b.invoiceNo||'-')}</b> | ${esc(b.date)} | ${(b.items||[]).length} items</p></div><div class="flex items-center gap-2"><div class="text-right"><b class="text-sm ${b.isReturn?'text-indigo-700':'text-amber-700'}">₹${fmt(b.total)}</b><p class="text-[10px] text-slate-500">Paid: ₹${fmt(b.paid||0)}</p></div>${isOwner()?`<button onclick="askDeletePurBill('${b.id}')" class="bg-red-50 text-red-600 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button>`:''}</div></div>`).join('') : `<p class="text-center text-slate-500 py-8 text-xs">Abhi koi Purchase Bill nahi hai.</p>`;
   }
   
-  /* ================= SELL + E-WAY + CANVAS BILL ================= */
   function openSellModal(keepCart) {
   if (!keepCart) sellCart = [];
   const cus = parties.filter(p => p.type === 'CUSTOMER');
@@ -1228,7 +1306,7 @@
   const bill = { id: 'SB_' + Date.now(), billNo: 'VM-' + (billCounter++), dateIso: document.getElementById('sbDate').value || todayIso(), date: isoToDmy(document.getElementById('sbDate').value || todayIso()), partyId: party.id, partyName: party.name, partyState: document.getElementById('sbState').value, taxMode: t.mode, rateMode: t.rateMode, isSameState: t.isSameState, transport: document.getElementById('sbTransport').value.trim(), vehicle: document.getElementById('sbVehicle').value.trim().toUpperCase(), subtotal: t.sub, cgst: t.cgst, sgst: t.sgst, igst: t.igst, roundOff: t.roundOff, grandTotal: t.grand, paid: Number(document.getElementById('sbPaid').value) || 0, profit: t.prof, items: t.lineCalcs, eway: null };
   sales.unshift(bill); cloudUpsert('invoices', toSellRow(bill));
   if (touchedItems.length) cloudUpsert('items', touchedItems.map(toItemRow));
-  if (sbClient && currentShopId) sbClient.from('shops').update({ bill_counter: billCounter }).eq('id', currentShopId).catch(() => {});
+  if (sbClient && currentShopId && navigator.onLine) sbClient.from('shops').update({ bill_counter: billCounter }).eq('id', currentShopId).catch(() => {});
   closeSellModal(); saveLocal(); openBillView(bill.id);
   }
   function renderSellTab() {
@@ -1242,7 +1320,7 @@
   document.getElementById('slProfit').textContent = '₹' + fmt(list.reduce((s, b) => s + Number(b.profit || 0), 0));
   document.getElementById('sellList').innerHTML = list.length ? list.map(b => {
   const due = Math.max(0, b.grandTotal - (b.paid || 0)), needEway = b.grandTotal >= (taxRules.ewayLimit || 50000);
-  return `<div class="bg-white rounded-xl p-3 border shadow-sm flex flex-wrap justify-between items-center gap-2 text-xs"><div><p class="font-extrabold text-sm">${esc(b.partyName)} <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">${b.taxMode||'REGULAR'}</span></p><p class="text-slate-500"><b>${esc(b.billNo)}</b> | ${b.date} | ${b.items.length} items ${b.eway&&b.eway.no?`| <b class="text-indigo-700">EWB:${esc(b.eway.no)}</b>`:''}</p></div><div class="flex items-center gap-1.5"><div class="text-right mr-1"><p class="font-extrabold text-sm text-emerald-700">₹${fmt(b.grandTotal)}</p>${due>0?`<p class="text-[10px] text-red-600 font-bold">Baki: ₹${fmt(due)}</p>`:`<p class="text-[10px] text-emerald-600 font-bold">Paid ✅</p>`}</div><button onclick="openEwayModal('${b.id}')" class="px-2.5 py-1.5 rounded-lg font-bold ${needEway?'bg-amber-400 text-slate-950 animate-pulse':'bg-slate-100 text-slate-700'}">🚚 E-Way</button><button onclick="openBillView('${b.id}')" class="bg-blue-600 text-white px-2.5 py-1.5 rounded-lg font-bold">🧾 Bill</button></div></div>`;
+  return `<div class="bg-white rounded-xl p-3 border shadow-sm flex flex-wrap justify-between items-center gap-2 text-xs"><div><p class="font-extrabold text-sm">${esc(b.partyName)} <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">${b.taxMode||'REGULAR'}</span></p><p class="text-slate-500"><b>${esc(b.billNo)}</b> | ${b.date} | ${b.items.length} items ${b.eway&&b.eway.no?`| <b class="text-indigo-700">EWB:${esc(b.eway.no)}</b>`:''}</p></div><div class="flex items-center gap-1.5"><div class="text-right mr-1"><p class="font-extrabold text-sm text-emerald-700">₹${fmt(b.grandTotal)}</p>${due>0?`<p class="text-[10px] text-red-600 font-bold">Baki: ₹${fmt(due)}</p>`:`<p class="text-[10px] text-emerald-600 font-bold">Paid ✅</p>`}</div><button onclick="openEwayModal('${b.id}')" class="px-2 py-1.5 rounded-lg font-bold ${needEway?'bg-amber-400 text-slate-950 animate-pulse':'bg-slate-100 text-slate-700'}">🚚</button><button onclick="openBillView('${b.id}')" class="bg-blue-600 text-white px-2.5 py-1.5 rounded-lg font-bold">🧾 Bill</button>${isOwner()?`<button onclick="askDeleteSellBill('${b.id}')" class="bg-red-50 text-red-600 px-2 py-1.5 rounded-lg font-bold">🗑️</button>`:''}</div></div>`;
   }).join('') : `<p class="text-center text-slate-500 py-8 text-xs">Abhi koi Sell Bill nahi bana hai.</p>`;
   }
   
@@ -1328,7 +1406,6 @@
   function printActiveBill() { const p = document.getElementById('printableArea'); p.innerHTML = `<img src="${activeViewImgUrl}" style="width:100%;max-width:760px;margin:0 auto;display:block;" />`; p.classList.remove('hidden'); window.print(); p.classList.add('hidden'); }
   function shareBillTextWa() { const b = sales.find(x => x.id === activeViewBillId); if (!b) return; window.open(`https://wa.me/?text=${encodeURIComponent(`*${(profile&&profile.name)||'VISMAY AI'}*\nBill: ${b.billNo} (${b.date})\nParty: ${b.partyName}\nTotal: *₹${fmt(b.grandTotal)}*`)}`, '_blank'); }
   
-  /* ================= KHARCHA ================= */
   function saveExpense() {
   const amt = Number(document.getElementById('khAmt').value) || 0; if (amt <= 0) return alert('Amount daalein!');
   const dateIso = document.getElementById('khDate').value || todayIso();
@@ -1361,7 +1438,6 @@
   function deleteExpense(id) { if (confirm('Kharcha delete karein?')) { expenses = expenses.filter(x => x.id !== id); cloudDelete('expenses', id); saveLocal(); } }
   function exportExpenseCsv() { const rows = [['Date','Category','Mode','Amount','Note'], ...getFilteredExpenses().map(e => [e.date, e.cat, e.mode, e.amount, e.note])]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = `VismayAI_Kharcha_${todayIso()}.csv`; a.click(); }
   
-  /* ================= 10-BILL BATCH + SAME-BILL MERGE + RATE PROTECT ================= */
   function openPurScanModal(defMode) { document.getElementById('psPreview').classList.add('hidden'); purBatches = []; activePurBatchIdx = 0; if (defMode === 'RET') setPurScanMode('RET'); document.getElementById('purScanModal').classList.remove('hidden'); }
   function setPurScanMode(m) {
   const b = purBatches[activePurBatchIdx]; if (b) b.isReturn = (m === 'RET');
@@ -1526,7 +1602,7 @@
   syncActiveBatchHeader(); const keepOld = document.getElementById('psKeepOldSell').checked, cnt = purBatches.length;
   purBatches.forEach(b => commitOneBatch(b, keepOld)); purBatches = [];
   document.getElementById('purScanModal').classList.add('hidden'); saveLocal();
-  alert(`✅ ${cnt} Bill(s) Stock, Party Khata & Cloud mein save ho gaye!`);
+  alert(`✅ ${cnt} Bill(s) Stock, Party Khata & Sync mein save ho gaye!`);
   }
   
   function openBoxScanModal() { document.getElementById('bsResults').innerHTML = ''; document.getElementById('bsStatus').classList.add('hidden'); document.getElementById('boxScanModal').classList.remove('hidden'); }
@@ -1541,7 +1617,6 @@
   } catch (e) { st.textContent = '❌ ' + e.message; } finally { ev.target.value = ''; }
   }
   
-  /* ================= VOICE AI, HSN & HISAB/HISTORY ================= */
   function startVoiceAssistant(mode) { voiceContextMode = mode || 'AUTO'; document.getElementById('voiceTextInput').value = ''; document.getElementById('voiceStatus').classList.add('hidden'); document.getElementById('voiceModal').classList.remove('hidden'); }
   function closeVoiceModal() { document.getElementById('voiceModal').classList.add('hidden'); }
   function listenVoiceMic() {
@@ -1663,7 +1738,7 @@
   function openLowStockModal() { const low = items.filter(i => Number(i.qty || 0) <= 2); document.getElementById('lowStockBody').innerHTML = low.map(i => `<div class="border rounded-lg p-2 flex justify-between"><span>${esc(i.name)} (${esc(i.partNo||'-')})</span><b class="text-red-600">${i.qty} Pcs</b></div>`).join(''); document.getElementById('lowStockModal').classList.remove('hidden'); }
   function copyLowStockWa() { navigator.clipboard?.writeText('*ORDER LIST*\n' + items.filter(i => i.qty <= 2).map((i, n) => `${n+1}. ${i.name} (${i.qty})`).join('\n')).then(() => alert('✅ Copy ho gayi!')); }
   function openHelpModal() { document.getElementById('helpModal').classList.remove('hidden'); }
-  function runSelfRepair() { ensureDefaults(); items = items.map(i => ({ ...i, qty: Math.max(0, Number(i.qty) || 0), gstPct: Number(i.gstPct ?? 18) })); if (sbClient) syncPublicTaxRules(); saveLocal(); const bm = localStorage.getItem('bv_best_ai_model_v1') || DEFAULT_AI_MODELS[0]; document.getElementById('healthReport').innerHTML = `✅ Internet: ${navigator.onLine?'Online':'Offline'}<br/>✅ Active AI Engine: ${esc(bm)}<br/>✅ Stock Items: ${items.length} Checked<br/>✅ Shop ID: ${currentShopId?currentShopId.slice(0,8)+'...':'Local Mode'}`; }
+  function runSelfRepair() { ensureDefaults(); items = items.map(i => ({ ...i, qty: Math.max(0, Number(i.qty) || 0), gstPct: Number(i.gstPct ?? 18) })); if (sbClient) { flushSyncQueue(); syncPublicTaxRules(); } saveLocal(); const bm = localStorage.getItem('bv_best_ai_model_v1') || DEFAULT_AI_MODELS[0]; document.getElementById('healthReport').innerHTML = `✅ Internet: ${navigator.onLine?'Online':'Offline'}<br/>✅ Active AI Engine: ${esc(bm)}<br/>✅ Pending Sync: ${syncQueue.length}<br/>✅ Stock Items: ${items.length} Checked`; }
   function openSettingsModal() { document.getElementById('setApiKey').value = localStorage.getItem(BV_KEYS.api) || ''; document.getElementById('setSbUrl').value = localStorage.getItem(BV_KEYS.sbUrl) || ''; document.getElementById('setSbKey').value = localStorage.getItem(BV_KEYS.sbKey) || ''; document.getElementById('setEwayLimit').value = taxRules.ewayLimit || 50000; document.getElementById('setCompPct').value = taxRules.compPct || 1.0; document.getElementById('settingsModal').classList.remove('hidden'); }
   function saveSetApiKey() { localStorage.setItem(BV_KEYS.api, document.getElementById('setApiKey').value.trim()); localStorage.removeItem('bv_best_ai_model_v1'); alert('✅ AI Key Saved!'); }
   function saveSupabaseCfg() { localStorage.setItem(BV_KEYS.sbUrl, document.getElementById('setSbUrl').value.trim()); localStorage.setItem(BV_KEYS.sbKey, document.getElementById('setSbKey').value.trim()); initSupabase(); syncPublicTaxRules(); alert('✅ Supabase Connected!'); }
@@ -1672,7 +1747,7 @@
   function downloadFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile, items, parties, sales, purchases, expenses, payments, taxRules }, null, 2)], { type: 'application/json' })); a.download = `VismayAI_Backup_${todayIso()}.json`; a.click(); }
   function restoreFullBackup(ev) { const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.profile) profile = d.profile; if (Array.isArray(d.items)) items = d.items; if (Array.isArray(d.parties)) parties = d.parties; if (Array.isArray(d.sales)) sales = d.sales; if (Array.isArray(d.purchases)) purchases = d.purchases; if (Array.isArray(d.expenses)) expenses = d.expenses; if (Array.isArray(d.payments)) payments = d.payments; saveLocal(); applyProfileHeader(); alert('✅ Restore Ho Gaya!'); } catch (e) { alert('❌ Invalid File'); } }; r.readAsText(f); }
   function dlPwaManifest() { const m = { name: 'Vismay AI', short_name: 'Vismay AI', start_url: './index.html', scope: './', display: 'standalone', background_color: '#f1f5f9', theme_color: '#0f172a', icons: [{ src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' })); a.download = 'manifest.json'; a.click(); }
-  function dlPwaSw() { const sw = `const C='vismay-pwa-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html'])));self.skipWaiting();});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sw], { type: 'text/javascript' })); a.download = 'sw.js'; a.click(); }
+  function dlPwaSw() { const sw = `const C='vismay-pwa-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html'])));self.skipWaiting();});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sw], { type: 'text/javascript' })); a.download = 'sw.js'; a.click(); }
   function dlPwaIcon(sz) { const c = document.createElement('canvas'); c.width = sz; c.height = sz; const ctx = c.getContext('2d'); ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, sz, sz); ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(sz*0.18, sz*0.2, sz*0.64, sz*0.38, sz*0.1); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.round(sz*0.24)}px system-ui`; ctx.fillText('VA', sz/2, sz*0.39); ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(sz*0.1)}px system-ui`; ctx.fillText('VISMAY AI', sz/2, sz*0.74); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `icon-${sz}.png`; a.click(); }, 'image/png'); }
   
   function renderAll() {
@@ -1684,8 +1759,8 @@
   }
   
   document.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); openSellModal(); } if (e.key === 'F4') { e.preventDefault(); switchTab('KHARCHA'); } });
-  window.addEventListener('online', () => document.getElementById('offlineBar').classList.add('hidden'));
-  window.addEventListener('offline', () => document.getElementById('offlineBar').classList.remove('hidden'));
+  window.addEventListener('online', () => { document.getElementById('offlineBar').classList.add('hidden'); updateSyncBadge(); flushSyncQueue().then(() => pullCloudData()); });
+  window.addEventListener('offline', () => { document.getElementById('offlineBar').classList.remove('hidden'); updateSyncBadge(); });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
   
   document.getElementById('khDate').value = todayIso();
@@ -1695,4 +1770,6 @@
   </script>
   </body>
   </html>
+  
+  
   
