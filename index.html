@@ -62,7 +62,7 @@
       <div class="flex justify-between items-center border-b pb-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">🏢 Dukaan Setup &amp; Pro Bill Format</h2>
-          <p class="text-xs text-slate-500">Tax Mode chunein, apna purana bill scan karein, aur pasandida bill format lagayein!</p>
+          <p class="text-xs text-slate-500">Tax Mode chunein, purana bill scan karein, aur pasandida bill format lagayein!</p>
         </div>
         <button onclick="closeOnboardingIfReady()" class="text-slate-400 text-2xl leading-none">&times;</button>
       </div>
@@ -154,17 +154,17 @@
         <button onclick="dismissGovtNotice()" class="bg-white/20 px-2.5 py-0.5 rounded text-[11px] shrink-0">Samajh Gaya ✓</button>
       </div>
       <header class="bg-slate-900 md:bg-white md:border-b text-white md:text-slate-900 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+        <div class="max-w-5xl mx-auto px-2.5 py-2 flex items-center justify-between gap-1.5">
           <div class="min-w-0">
-            <h1 id="hdrShopName" class="text-sm sm:text-base font-extrabold truncate flex items-center gap-1.5"><span class="md:hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded text-[10px]">VA</span><span>Vismay AI</span></h1>
+            <h1 id="hdrShopName" class="text-xs sm:text-base font-extrabold truncate flex items-center gap-1"><span class="md:hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded text-[10px]">VA</span><span>Vismay AI</span></h1>
             <p class="text-[10px] sm:text-xs text-slate-300 md:text-slate-500 truncate"><span id="hdrTaxBadge" class="font-bold text-amber-300 md:text-blue-700">Regular GST</span> &bull; <span id="hdrSyncBadge">Local / Trial</span></p>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="startVoiceAssistant('AUTO')" class="bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold shadow">🎤 Bolkar</button>
-            <button onclick="openOnboarding()" class="bg-slate-800 md:bg-slate-100 text-white md:text-slate-800 px-2 py-1.5 rounded-lg text-[11px] font-bold">🎨</button>
-            <button onclick="openHelpModal()" class="md:hidden bg-blue-600 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold">❓</button>
-            <button onclick="openSettingsModal()" class="md:hidden bg-slate-800 text-white px-2 py-1.5 rounded-lg text-[11px] font-bold">⚙️</button>
-            <button onclick="openRoleModal()" id="hdrRoleBtn" class="bg-amber-500 text-slate-950 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold">👑 Owner</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="startVoiceAssistant('AUTO')" class="bg-indigo-600 text-white px-2 py-1.5 rounded-lg text-[10px] font-extrabold shadow">🎤</button>
+            <button onclick="openOnboarding()" class="bg-slate-800 md:bg-slate-100 text-white md:text-slate-800 px-2 py-1.5 rounded-lg text-[10px] font-bold">🎨</button>
+            <button onclick="openHelpModal()" class="md:hidden bg-blue-600 text-white px-2 py-1.5 rounded-lg text-[10px] font-bold">❓</button>
+            <button onclick="openSettingsModal()" class="md:hidden bg-slate-800 text-white px-2 py-1.5 rounded-lg text-[10px] font-bold">⚙️</button>
+            <button onclick="openRoleModal()" id="hdrRoleBtn" class="bg-amber-500 text-slate-950 px-2 py-1.5 rounded-lg text-[10px] font-extrabold">👑 Owner</button>
           </div>
         </div>
       </header>
@@ -563,7 +563,7 @@
   { id: 'BOLD_PRO', name: '3. Bold Maroon Pro', desc: 'Maroon banner header + Ratewise table + QR', color: '#991b1b', headerStyle: 'SOLID_BANNER', logo: false },
   { id: 'COMPACT_SLIP', name: '4. Corporate Logo Pro', desc: 'Circle Logo + Wholesaler tag + Full Grid + QR', color: '#15803d', headerStyle: 'LEFT_LOGO_SPLIT', logo: true }
   ];
-
+  
   let profile = JSON.parse(localStorage.getItem(BV_KEYS.profile) || 'null');
   let currentShopId = localStorage.getItem(BV_KEYS.shopId) || '';
   let items = JSON.parse(localStorage.getItem(BV_KEYS.items) || '[]');
@@ -873,7 +873,6 @@
   }
   }
   
-  /* ================= ONBOARDING + AI PHOTO FORMAT CLONER ================= */
   function selectObTaxMode(mode) {
   document.getElementById('obTaxMode').value = mode;
   ['REGULAR', 'COMPOSITION', 'NONGST'].forEach(m => { document.getElementById('obTaxBtn' + m).className = (m === mode) ? 'p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 text-left' : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left'; });
@@ -922,8 +921,8 @@
   const st = document.getElementById('aiFmtStatus'); st.classList.remove('hidden'); st.textContent = '⏳ AI is bill ke format, color aur box design ko samajh raha hai...';
   try {
   const img = await resizeImgB64(f);
-  const d = await callAI([{ text: 'Analyze the visual invoice template layout of this photo (ignore actual items). Pick headerStyle from ["CENTERED_CLASSIC","LEFT_LOGO_SPLIT","SOLID_BANNER"], primary dark hex color (not white) e.g. "#991b1b" or "#0f172a", whether there is a round logo on left (showLogo:true/false), top left label like "Debit Memo", top right label like "Original", and short terms text if visible. JSON ONLY: {"name":"My Photo Format","headerStyle":"CENTERED_CLASSIC","color":"#0f172a","logo":false,"topLeft":"Debit Memo","topRight":"Original","terms":""}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
-  customTheme = { id: 'AI_CUSTOM', name: '✨ AI Photo Format (' + (d.headerStyle || 'Custom').slice(0,12) + ')', desc: 'Aapki photo se bana custom boxed design + QR', color: d.color || '#0f172a', headerStyle: d.headerStyle || 'CENTERED_CLASSIC', logo: !!d.logo, topLeft: d.topLeft || 'Debit Memo', topRight: d.topRight || 'Original', terms: d.terms || '' };
+  const d = await callAI([{ text: 'Analyze the visual invoice template layout of this photo (ignore actual items & company name). Pick headerStyle from ["CENTERED_CLASSIC","LEFT_LOGO_SPLIT","SOLID_BANNER"], primary dark hex color (not white) e.g. "#991b1b" or "#0f172a", round logo on left (logo:true/false), topLeft label e.g. "Debit Memo", topRight label e.g. "Original", and short terms text if visible. JSON ONLY: {"headerStyle":"CENTERED_CLASSIC","color":"#0f172a","logo":false,"topLeft":"Debit Memo","topRight":"Original","terms":""}' }, { inlineData: { mimeType: img.mimeType, data: img.data } }]);
+  customTheme = { id: 'AI_CUSTOM', name: '✨ AI Photo Format', desc: 'Aapki photo se bana custom boxed design + QR', color: d.color || '#0f172a', headerStyle: d.headerStyle || 'CENTERED_CLASSIC', logo: !!d.logo, topLeft: d.topLeft || 'Debit Memo', topRight: d.topRight || 'Original', terms: d.terms || '' };
   selectedFormatId = 'AI_CUSTOM';
   renderFormatChooser();
   st.textContent = '✅ Photo se Naya Custom Format Taiyar Ho Gaya! Neeche Save dabayein.';
@@ -931,7 +930,6 @@
   }
   function renderFormatChooser() {
   const name = (document.getElementById('obName').value || 'AAPKI DUKAAN NAME').toUpperCase();
-  const gstin = (document.getElementById('obGstin').value || '24ABCDE1234F1Z5').toUpperCase();
   const mode = document.getElementById('obTaxMode').value, upi = document.getElementById('obUpi').value.trim();
   const title = mode === 'COMPOSITION' ? 'BILL OF SUPPLY' : mode === 'REGULAR' ? 'TAX INVOICE' : 'ESTIMATE BILL';
   const allFormats = customTheme ? [customTheme, ...BILL_FORMATS] : BILL_FORMATS;
@@ -1375,20 +1373,13 @@
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = `EWayBill_${b.billNo}.json`; a.click();
   }
   
-  /* ================= PRO REAL-WORLD BOXED GST BILL RENDERER (MIRACLE / BARAI / SHEETAL / QR) ================= */
   function openBillView(billId) {
   const b = sales.find(x => x.id === billId); if (!b) return; activeViewBillId = billId;
   const allF = (profile && profile.customTheme) ? [profile.customTheme, ...BILL_FORMATS] : BILL_FORMATS;
   const fmtCfg = allF.find(f => f.id === ((profile && profile.format) || 'CLASSIC_BLUE')) || BILL_FORMATS[0];
   const buyer = parties.find(p => p.id === b.partyId) || {}, slabs = {};
   let totQty = 0;
-  b.items.forEach(it => {
-  totQty += Number(it.qty || 0);
-  const k = String(it.gstPct || 0);
-  if (!slabs[k]) slabs[k] = { taxable: 0, tax: 0 };
-  slabs[k].taxable += Number(it.taxable ?? it.qty * it.rate);
-  slabs[k].tax += Number(it.tax || 0);
-  });
+  b.items.forEach(it => { totQty += Number(it.qty || 0); const k = String(it.gstPct || 0); if (!slabs[k]) slabs[k] = { taxable: 0, tax: 0 }; slabs[k].taxable += Number(it.taxable ?? it.qty * it.rate); slabs[k].tax += Number(it.tax || 0); });
   const slabKeys = Object.keys(slabs), col = fmtCfg.color || '#0f172a';
   const bodyH = Math.max(250, b.items.length * 40 + 18);
   const W = 840, hdrH = 112, metaH = 92, tblHdrH = 28, totRowH = 24, botH = 215;
@@ -1405,7 +1396,6 @@
   const addrLine = `${(profile && profile.address) || ''}${profile && profile.pin ? ' - ' + profile.pin : ''}`;
   const contactLine = `Mo: ${(profile && profile.phone) || '-'} | GSTIN: ${(profile && profile.gstin) || 'N/A'} | PAN: ${panFromGstin(profile && profile.gstin) || '-'}`;
   
-  // HEADER
   if (fmtCfg.headerStyle === 'SOLID_BANNER') {
   box(14, 14, W - 28, hdrH - 22, col);
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 26px system-ui'; ctx.fillText(shopName, W / 2, 50);
@@ -1424,7 +1414,6 @@
   ctx.fillStyle = '#334155'; ctx.font = '11px system-ui'; ctx.fillText(addrLine.slice(0, 95), W / 2, 66); ctx.fillText(contactLine, W / 2, 84);
   }
   
-  // TAX INVOICE STRIP
   let y = 14 + hdrH - 22;
   box(14, y, W - 28, 22, '#f1f5f9');
   ctx.fillStyle = '#475569'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; ctx.fillText(fmtCfg.topLeft || 'Debit Memo', 22, y + 15);
@@ -1432,7 +1421,6 @@
   ctx.fillStyle = '#475569'; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui'; ctx.fillText(fmtCfg.topRight || 'Original for Recipient', W - 22, y + 15);
   ctx.textAlign = 'left';
   
-  // BUYER + META 2-COLUMN BOX
   y += 22;
   box(14, y, 496, metaH); box(510, y, 316, metaH);
   ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px system-ui'; ctx.fillText(`M/s. ${b.partyName}`, 22, y + 20);
@@ -1446,19 +1434,13 @@
   ctx.font = '11px system-ui'; ctx.fillText(`Transport   : ${(b.eway && b.eway.transName) || b.transport || '-'}`, 520, y + 56);
   ctx.fillText(`Vehicle / EWB: ${(b.eway && b.eway.vehicle) || b.vehicle || '-'} | ${(b.eway && b.eway.no) || '-'}`, 520, y + 76);
   
-  // ITEM TABLE (FULL VERTICAL GRID)
   y += metaH;
-  const cols = b.taxMode === 'REGULAR'
-  ? [14, 44, 314, 376, 420, 484, 526, 598, 646, 722, 826]
-  : [14, 48, 430, 500, 560, 650, 720, 826];
-  const hdrs = b.taxMode === 'REGULAR'
-  ? ['Sr', 'Product Name / Part No', 'HSN', 'Qty', 'Rate', 'Dis%', 'Taxable', 'GST%', 'GST Amt', 'Net Amt']
-  : ['Sr', 'Product Name / Part No', 'HSN', 'Qty', 'Rate', 'Dis%', 'Amount'];
+  const cols = b.taxMode === 'REGULAR' ? [14, 44, 314, 376, 420, 484, 526, 598, 646, 722, 826] : [14, 48, 430, 500, 560, 650, 720, 826];
+  const hdrs = b.taxMode === 'REGULAR' ? ['Sr', 'Product Name / Part No', 'HSN', 'Qty', 'Rate', 'Dis%', 'Taxable', 'GST%', 'GST Amt', 'Net Amt'] : ['Sr', 'Product Name / Part No', 'HSN', 'Qty', 'Rate', 'Dis%', 'Amount'];
   
   box(14, y, W - 28, tblHdrH, '#e2e8f0');
   ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui';
   hdrs.forEach((h, i) => ctx.fillText(h, cols[i] + 5, y + 18));
-  // Vertical lines from table header down through body + total row
   const tblBottom = y + tblHdrH + bodyH + totRowH;
   cols.forEach(cx => line(cx, y, cx, tblBottom));
   
@@ -1469,40 +1451,26 @@
   ctx.fillText(String(it.name).slice(0, 32), cols[1] + 5, iy);
   ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.fillText(it.partNo || '-', cols[1] + 5, iy + 13);
   ctx.fillStyle = '#0f172a'; ctx.font = '11px system-ui';
-  ctx.fillText(it.hsn || '-', cols[2] + 5, iy + 4);
-  ctx.fillText(String(it.qty), cols[3] + 6, iy + 4);
-  ctx.fillText(Number(it.rate).toFixed(2), cols[4] + 5, iy + 4);
-  ctx.fillText(String(it.disPct || 0) + '%', cols[5] + 5, iy + 4);
+  ctx.fillText(it.hsn || '-', cols[2] + 5, iy + 4); ctx.fillText(String(it.qty), cols[3] + 6, iy + 4);
+  ctx.fillText(Number(it.rate).toFixed(2), cols[4] + 5, iy + 4); ctx.fillText(String(it.disPct || 0) + '%', cols[5] + 5, iy + 4);
   if (b.taxMode === 'REGULAR') {
-  ctx.fillText(Number(it.taxable || 0).toFixed(2), cols[6] + 5, iy + 4);
-  ctx.fillText((it.gstPct || 0) + '%', cols[7] + 5, iy + 4);
+  ctx.fillText(Number(it.taxable || 0).toFixed(2), cols[6] + 5, iy + 4); ctx.fillText((it.gstPct || 0) + '%', cols[7] + 5, iy + 4);
   ctx.fillText(Number(it.tax || 0).toFixed(2), cols[8] + 5, iy + 4);
   ctx.font = 'bold 11px system-ui'; ctx.fillText(Number(it.lineTotal ?? 0).toFixed(2), cols[9] + 5, iy + 4);
-  } else {
-  ctx.font = 'bold 11px system-ui'; ctx.fillText(Number(it.lineTotal ?? it.qty * it.rate).toFixed(2), cols[6] + 5, iy + 4);
-  }
-  line(14, iy + 22, W - 14, iy + 22, '#cbd5e1');
-  iy += 40;
+  } else { ctx.font = 'bold 11px system-ui'; ctx.fillText(Number(it.lineTotal ?? it.qty * it.rate).toFixed(2), cols[6] + 5, iy + 4); }
+  line(14, iy + 22, W - 14, iy + 22, '#cbd5e1'); iy += 40;
   });
   
-  // TOTAL ROW
   const totY = y + tblHdrH + bodyH;
   box(14, totY, W - 28, totRowH, '#f8fafc');
   cols.forEach(cx => line(cx, totY, cx, totY + totRowH));
   ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui';
-  ctx.fillText('Total', cols[1] + 5, totY + 16);
-  ctx.fillText(String(totQty), cols[3] + 6, totY + 16);
-  if (b.taxMode === 'REGULAR') {
-  ctx.fillText(fmt2(b.subtotal), cols[6] + 5, totY + 16);
-  ctx.fillText(fmt2(b.cgst + b.sgst + b.igst), cols[8] + 5, totY + 16);
-  ctx.fillText(fmt2(b.grandTotal), cols[9] + 5, totY + 16);
-  } else { ctx.fillText(fmt2(b.grandTotal), cols[6] + 5, totY + 16); }
+  ctx.fillText('Total', cols[1] + 5, totY + 16); ctx.fillText(String(totQty), cols[3] + 6, totY + 16);
+  if (b.taxMode === 'REGULAR') { ctx.fillText(fmt2(b.subtotal), cols[6] + 5, totY + 16); ctx.fillText(fmt2(b.cgst + b.sgst + b.igst), cols[8] + 5, totY + 16); ctx.fillText(fmt2(b.grandTotal), cols[9] + 5, totY + 16); }
+  else { ctx.fillText(fmt2(b.grandTotal), cols[6] + 5, totY + 16); }
   
-  // BOTTOM 3-COLUMN GRID (LEFT: GST SUMMARY + WORDS + BANK | MID: QR | RIGHT: GRAND TOTAL + SIGN)
   const by = tblBottom;
-  box(14, by, 476, botH - 14);
-  box(490, by, 134, botH - 14, '#f8fafc');
-  box(624, by, 202, botH - 14);
+  box(14, by, 476, botH - 14); box(490, by, 134, botH - 14, '#f8fafc'); box(624, by, 202, botH - 14);
   
   let ly = by + 16;
   if (b.taxMode === 'REGULAR') {
@@ -1512,27 +1480,19 @@
   if (b.isSameState) ctx.fillText('SGST', 300, ly + 13); ctx.fillText('Total Tax', 395, ly + 13);
   ly += 18;
   slabKeys.slice(0, 3).forEach(sk => {
-  const s = slabs[sk]; box(22, ly, 460, 18);
-  ctx.fillStyle = '#334155'; ctx.font = '10px system-ui';
+  const s = slabs[sk]; box(22, ly, 460, 18); ctx.fillStyle = '#334155'; ctx.font = '10px system-ui';
   ctx.fillText(sk + '%', 28, ly + 13); ctx.fillText(s.taxable.toFixed(2), 95, ly + 13);
   if (b.isSameState) { ctx.fillText((s.tax/2).toFixed(2), 200, ly + 13); ctx.fillText((s.tax/2).toFixed(2), 300, ly + 13); }
   else { ctx.fillText(s.tax.toFixed(2), 200, ly + 13); }
   ctx.fillText(s.tax.toFixed(2), 395, ly + 13); ly += 18;
   });
-  } else if (b.taxMode === 'COMPOSITION') {
-  ctx.fillStyle = '#334155'; ctx.font = 'bold 10px system-ui'; ctx.fillText('Declaration: "Composition taxable person, not eligible to collect tax on supplies"', 22, ly + 4); ly += 24;
-  }
+  } else if (b.taxMode === 'COMPOSITION') { ctx.fillStyle = '#334155'; ctx.font = 'bold 10px system-ui'; ctx.fillText('Declaration: "Composition taxable person, not eligible to collect tax on supplies"', 22, ly + 4); ly += 24; }
   
-  ly += 14;
-  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui'; ctx.fillText(`Bill Amount: ${numToWords(b.grandTotal)}`, 22, ly);
-  ly += 18; ctx.fillStyle = '#334155'; ctx.font = '10px system-ui';
-  ctx.fillText(`Bank: ${(profile && profile.bank) || '-'}  |  IFSC: ${(profile && profile.ifsc) || '-'}`, 22, ly);
-  ly += 16; ctx.font = '9px system-ui'; ctx.fillStyle = '#475569';
-  ctx.fillText(`Terms: ${fmtCfg.terms || '1. Goods once sold will not be taken back. 2. Subject to local jurisdiction.'}`, 22, ly);
+  ly += 14; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui'; ctx.fillText(`Bill Amount: ${numToWords(b.grandTotal)}`, 22, ly);
+  ly += 18; ctx.fillStyle = '#334155'; ctx.font = '10px system-ui'; ctx.fillText(`Bank: ${(profile && profile.bank) || '-'}  |  IFSC: ${(profile && profile.ifsc) || '-'}`, 22, ly);
+  ly += 16; ctx.font = '9px system-ui'; ctx.fillStyle = '#475569'; ctx.fillText(`Terms: ${fmtCfg.terms || '1. Goods once sold will not be taken back. 2. Subject to local jurisdiction.'}`, 22, ly);
   
-  // MIDDLE: QR FOR PAYMENT
-  ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
-  ctx.fillText('QR For Payment', 557, by + 20);
+  ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('QR For Payment', 557, by + 20);
   if (profile && profile.upi && window.qrcode) {
   try {
   const qr = window.qrcode(0, 'M'); qr.addData(`upi://pay?pa=${encodeURIComponent(profile.upi)}&pn=${encodeURIComponent(profile.name)}&am=${b.grandTotal}&cu=INR`); qr.make();
@@ -1546,25 +1506,18 @@
   ctx.fillText('UPI ID Format', 557, by + 76); ctx.fillText('mein dalein', 557, by + 92);
   }
   
-  // RIGHT: TOTALS + SIGNATORY
-  ctx.textAlign = 'left'; let ry = by + 20;
-  ctx.fillStyle = '#334155'; ctx.font = '11px system-ui';
+  ctx.textAlign = 'left'; let ry = by + 20; ctx.fillStyle = '#334155'; ctx.font = '11px system-ui';
   ctx.fillText('Taxable Amt', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.subtotal), 816, ry); ctx.textAlign = 'left'; ry += 18;
   if (b.taxMode === 'REGULAR') {
-  if (b.isSameState) {
-  ctx.fillText('CGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.cgst), 816, ry); ctx.textAlign = 'left'; ry += 16;
-  ctx.fillText('SGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.sgst), 816, ry); ctx.textAlign = 'left'; ry += 16;
-  } else { ctx.fillText('IGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.igst), 816, ry); ctx.textAlign = 'left'; ry += 16; }
+  if (b.isSameState) { ctx.fillText('CGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.cgst), 816, ry); ctx.textAlign = 'left'; ry += 16; ctx.fillText('SGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.sgst), 816, ry); ctx.textAlign = 'left'; ry += 16; }
+  else { ctx.fillText('IGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.igst), 816, ry); ctx.textAlign = 'left'; ry += 16; }
   }
   ctx.fillText('Round Off', 634, ry); ctx.textAlign = 'right'; ctx.fillText((b.roundOff>=0?'+':'')+Number(b.roundOff||0).toFixed(2), 816, ry); ctx.textAlign = 'left'; ry += 12;
   
-  box(624, ry, 202, 34, col);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.fillText('Grand Total', 632, ry + 22);
-  ctx.textAlign = 'right'; ctx.font = 'bold 17px system-ui'; ctx.fillText('₹' + fmt(b.grandTotal), 816, ry + 22); ctx.textAlign = 'left';
-  ry += 48;
+  box(624, ry, 202, 34, col); ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.fillText('Grand Total', 632, ry + 22);
+  ctx.textAlign = 'right'; ctx.font = 'bold 17px system-ui'; ctx.fillText('₹' + fmt(b.grandTotal), 816, ry + 22); ctx.textAlign = 'left'; ry += 48;
   ctx.fillStyle = '#059669'; ctx.font = 'bold 10px system-ui'; ctx.fillText(`Paid: ₹${fmt(b.paid || 0)} | Baki: ₹${fmt(Math.max(0, b.grandTotal - (b.paid || 0)))}`, 634, ry);
-  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'right';
-  ctx.fillText(`For, ${shopName.slice(0, 24)}`, 816, by + botH - 36);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'right'; ctx.fillText(`For, ${shopName.slice(0, 24)}`, 816, by + botH - 36);
   ctx.fillStyle = '#64748b'; ctx.font = '10px system-ui'; ctx.fillText('(Authorised Signatory)', 816, by + botH - 20);
   
   activeViewImgUrl = cv.toDataURL('image/png');
@@ -1578,7 +1531,6 @@
   function printActiveBill() { const p = document.getElementById('printableArea'); p.innerHTML = `<img src="${activeViewImgUrl}" style="width:100%;max-width:780px;margin:0 auto;display:block;" />`; p.classList.remove('hidden'); window.print(); p.classList.add('hidden'); }
   function shareBillTextWa() { const b = sales.find(x => x.id === activeViewBillId); if (!b) return; window.open(`https://wa.me/?text=${encodeURIComponent(`*${(profile&&profile.name)||'VISMAY AI'}*\nBill: ${b.billNo} (${b.date})\nParty: ${b.partyName}\nTotal: *₹${fmt(b.grandTotal)}*`)}`, '_blank'); }
   
-  /* ================= KHARCHA ================= */
   function saveExpense() {
   const amt = Number(document.getElementById('khAmt').value) || 0; if (amt <= 0) return alert('Amount daalein!');
   const dateIso = document.getElementById('khDate').value || todayIso();
@@ -1611,7 +1563,6 @@
   function deleteExpense(id) { if (confirm('Kharcha delete karein?')) { expenses = expenses.filter(x => x.id !== id); cloudDelete('expenses', id); saveLocal(); } }
   function exportExpenseCsv() { const rows = [['Date','Category','Mode','Amount','Note'], ...getFilteredExpenses().map(e => [e.date, e.cat, e.mode, e.amount, e.note])]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = `VismayAI_Kharcha_${todayIso()}.csv`; a.click(); }
   
-  /* ================= 10-BILL BATCH + SAME-BILL MERGE + RATE PROTECT ================= */
   function openPurScanModal(defMode) { document.getElementById('psPreview').classList.add('hidden'); purBatches = []; activePurBatchIdx = 0; if (defMode === 'RET') setPurScanMode('RET'); document.getElementById('purScanModal').classList.remove('hidden'); }
   function setPurScanMode(m) {
   const b = purBatches[activePurBatchIdx]; if (b) b.isReturn = (m === 'RET');
@@ -1634,10 +1585,7 @@
   const prev = mergedMap[idxByKey[key]], newQ = prev.qty + q;
   prev.rawNet = newQ > 0 ? +(((prev.qty * prev.rawNet) + (q * rNet)) / newQ).toFixed(2) : rNet;
   prev.qty = newQ; prev.mergedCount = (prev.mergedCount || 1) + 1;
-  } else {
-  idxByKey[key] = mergedMap.length;
-  mergedMap.push({ name: String(it.name || '').toUpperCase(), partNo: String(it.partNo || '').toUpperCase(), hsn: String(it.hsn || '8708'), qty: q, rawNet: rNet, gstPct: Number(it.gstPct ?? 18), mergedCount: 1 });
-  }
+  } else { idxByKey[key] = mergedMap.length; mergedMap.push({ name: String(it.name || '').toUpperCase(), partNo: String(it.partNo || '').toUpperCase(), hsn: String(it.hsn || '8708'), qty: q, rawNet: rNet, gstPct: Number(it.gstPct ?? 18), mergedCount: 1 }); }
   });
   const cleanItems = mergedMap.map(it => {
   const net = +(it.rawNet * (1 - cd / 100)).toFixed(2), ex = items.find(x => (it.partNo && norm(x.partNo) === norm(it.partNo)) || norm(x.name) === norm(it.name));
@@ -1928,6 +1876,23 @@
   renderStock();
   if (activeTab === 'PURCHASE') renderPurchaseTab();
   if (activeTab === 'SELL') renderSellTab();
+  if (activeTab === 'KHARCHA') renderKharchaTab();
+  if (activeTab === 'HISAB') renderHisabTab();
+  }
+  
+  document.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); openSellModal(); } if (e.key === 'F4') { e.preventDefault(); switchTab('KHARCHA'); } });
+  window.addEventListener('online', () => { document.getElementById('offlineBar').classList.add('hidden'); updateSyncBadge(); flushSyncQueue().then(() => pullCloudData()); });
+  window.addEventListener('offline', () => { document.getElementById('offlineBar').classList.remove('hidden'); updateSyncBadge(); });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  
+  document.getElementById('khDate').value = todayIso();
+  document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine);
+  applyRoleUI();
+  checkAuthState();
+  </script>
+  </body>
+  </html>
+  ellTab();
   if (activeTab === 'KHARCHA') renderKharchaTab();
   if (activeTab === 'HISAB') renderHisabTab();
   }
