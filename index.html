@@ -103,8 +103,6 @@
           <div><label class="font-bold text-slate-700">UPI ID (Bill par QR ke liye) 📲</label><input id="obUpi" type="text" oninput="renderFormatChooser()" placeholder="shop@okicici" class="w-full border-2 border-indigo-300 rounded-xl p-2 mt-0.5 bg-indigo-50/40 font-bold" /></div>
         </div>
       </div>
-
-      <!-- AI PHOTO-TO-FORMAT CLONER -->
       <div class="bg-indigo-50 border-2 border-dashed border-indigo-400 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5">
         <div>
           <p class="font-extrabold text-xs sm:text-sm text-indigo-950">✨ Please Upload Photo &amp; Change Format (AI Se Design Banayein!)</p>
@@ -116,7 +114,6 @@
           📸 Photo Upload Karein
         </label>
       </div>
-
       <div class="space-y-2">
         <div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-slate-900">🎨 Apna Asli Boxed Bill Format Chunein:</h3><span class="text-[11px] text-slate-500">1 tap mein select karein</span></div>
         <div id="formatCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -309,230 +306,229 @@
       <button onclick="switchTab('HISAB')" id="mobNavHISAB" class="flex-1 flex flex-col items-center justify-center text-slate-500 font-semibold text-[10px]"><span class="text-lg">📊</span><span>History</span></button>
     </nav>
   </div>
-
   <!-- STOCK AUDIT MODAL -->
   <div id="auditModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden text-xs">
-      <div class="px-4 py-3 bg-blue-800 text-white flex justify-between items-center">
-        <div><h2 class="font-extrabold text-base">📋 Stock Audit Mode</h2><p class="text-[11px] text-blue-200">Verified: <b id="auditProgressText">0 / 0</b></p></div>
-        <button onclick="closeAuditModal()" class="text-blue-200 text-2xl leading-none">&times;</button>
-      </div>
-      <div class="p-3 bg-slate-50 border-b space-y-2">
-        <div class="flex gap-1.5 items-center">
-          <input id="auditSearchInput" type="text" oninput="onAuditSearch()" placeholder="🔍 Part No, Name ya Rack search karein..." class="flex-1 border-2 border-blue-400 rounded-xl p-2 text-sm bg-white" />
-          <label class="bg-indigo-600 text-white font-extrabold px-3 py-2.5 rounded-xl cursor-pointer shrink-0"><input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAuditPhotoScan(event)" />📷 Box Scan</label>
-          <label class="bg-slate-800 text-white font-bold px-2.5 py-2.5 rounded-xl cursor-pointer shrink-0"><input type="file" accept="image/*" class="hidden" onchange="handleAuditPhotoScan(event)" />🖼️</label>
-        </div>
-        <div id="auditScanStatus" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-900 p-2 rounded-lg flex justify-between items-center font-bold"><span id="auditScanStatusText"></span><button onclick="clearAuditScan()" class="text-indigo-700 underline ml-2">Clear</button></div>
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="setAuditFilter('PENDING')" id="tabAuditPending" class="px-2.5 py-1.5 rounded-lg font-bold bg-blue-600 text-white">⏳ Baaki</button>
-          <button onclick="setAuditFilter('CHECKED')" id="tabAuditChecked" class="px-2.5 py-1.5 rounded-lg font-bold bg-white border">✅ Checked</button>
-          <button onclick="setAuditFilter('ALL')" id="tabAuditAll" class="px-2.5 py-1.5 rounded-lg font-bold bg-white border">📋 Sabhi</button>
-          <button onclick="resetAuditMarks()" class="ml-auto px-2.5 py-1.5 rounded-lg font-bold bg-white border text-slate-600">🔄 Reset</button>
-        </div>
-      </div>
-      <div id="auditListBody" class="p-3 overflow-y-auto flex-1 space-y-2 bg-slate-100"></div>
-      <div class="p-3 bg-white border-t flex flex-wrap gap-2 justify-between items-center">
-        <button onclick="addNewFromAudit()" class="bg-slate-900 text-white font-bold px-3 py-2 rounded-xl">➕ Naya Part Add</button>
-        <button onclick="askDeleteUncheckedAudit()" class="bg-red-600 hover:bg-red-700 text-white font-extrabold px-4 py-2 rounded-xl shadow">🗑️ Baaki Unchecked Delete Karein</button>
-      </div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden text-xs">
+  <div class="px-4 py-3 bg-blue-800 text-white flex justify-between items-center">
+  <div><h2 class="font-extrabold text-base">📋 Stock Audit Mode</h2><p class="text-[11px] text-blue-200">Verified: <b id="auditProgressText">0 / 0</b></p></div>
+  <button onclick="closeAuditModal()" class="text-blue-200 text-2xl leading-none">&times;</button>
   </div>
-
+  <div class="p-3 bg-slate-50 border-b space-y-2">
+  <div class="flex gap-1.5 items-center">
+  <input id="auditSearchInput" type="text" oninput="onAuditSearch()" placeholder="🔍 Part No, Name ya Rack search karein..." class="flex-1 border-2 border-blue-400 rounded-xl p-2 text-sm bg-white" />
+  <label class="bg-indigo-600 text-white font-extrabold px-3 py-2.5 rounded-xl cursor-pointer shrink-0"><input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAuditPhotoScan(event)" />📷 Box Scan</label>
+  <label class="bg-slate-800 text-white font-bold px-2.5 py-2.5 rounded-xl cursor-pointer shrink-0"><input type="file" accept="image/*" class="hidden" onchange="handleAuditPhotoScan(event)" />🖼️</label>
+  </div>
+  <div id="auditScanStatus" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-900 p-2 rounded-lg flex justify-between items-center font-bold"><span id="auditScanStatusText"></span><button onclick="clearAuditScan()" class="text-indigo-700 underline ml-2">Clear</button></div>
+  <div class="flex flex-wrap gap-1.5">
+  <button onclick="setAuditFilter('PENDING')" id="tabAuditPending" class="px-2.5 py-1.5 rounded-lg font-bold bg-blue-600 text-white">⏳ Baaki</button>
+  <button onclick="setAuditFilter('CHECKED')" id="tabAuditChecked" class="px-2.5 py-1.5 rounded-lg font-bold bg-white border">✅ Checked</button>
+  <button onclick="setAuditFilter('ALL')" id="tabAuditAll" class="px-2.5 py-1.5 rounded-lg font-bold bg-white border">📋 Sabhi</button>
+  <button onclick="resetAuditMarks()" class="ml-auto px-2.5 py-1.5 rounded-lg font-bold bg-white border text-slate-600">🔄 Reset</button>
+  </div>
+  </div>
+  <div id="auditListBody" class="p-3 overflow-y-auto flex-1 space-y-2 bg-slate-100"></div>
+  <div class="p-3 bg-white border-t flex flex-wrap gap-2 justify-between items-center">
+  <button onclick="addNewFromAudit()" class="bg-slate-900 text-white font-bold px-3 py-2 rounded-xl">➕ Naya Part Add</button>
+  <button onclick="askDeleteUncheckedAudit()" class="bg-red-600 hover:bg-red-700 text-white font-extrabold px-4 py-2 rounded-xl shadow">🗑️ Baaki Unchecked Delete Karein</button>
+  </div>
+  </div>
+  </div>
+  
   <!-- SELL MODAL -->
   <div id="sellModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-emerald-800 text-white flex justify-between items-center"><h2 class="font-extrabold text-base">🧾 Naya Sell Bill (<span id="sbModeTag">GST</span>)</h2><button onclick="closeSellModal()" class="text-emerald-200 text-2xl leading-none">&times;</button></div>
-      <div class="p-4 overflow-y-auto space-y-3 flex-1 text-xs">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-2">
-          <div class="flex flex-wrap justify-between items-center gap-1.5"><label class="font-bold text-emerald-900">👤 Customer / Company:</label><div class="flex gap-1.5"><label class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold cursor-pointer"><input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleSellCustomerScan(event)" />📸 Card/Bill Scan</label><button onclick="openPartyModal('CUSTOMER', true)" class="bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold">+ Add</button></div></div>
-          <p id="sbScanStatus" class="hidden text-[11px] font-bold text-indigo-700"></p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="sbParty" onchange="onSellPartyChange()" class="sm:col-span-2 border rounded-lg p-2 bg-white font-bold"></select><input id="sbDate" type="date" class="border rounded-lg p-2 bg-white font-bold" /></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"><div id="sbPlaceWrap" class="flex items-center justify-between gap-2"><span class="font-semibold">Customer State:</span><select id="sbState" onchange="renderSellCart()" class="flex-1 border rounded-lg px-2 py-1 bg-white font-bold"></select></div><div id="sbRateModeWrap" class="flex items-center justify-between gap-2"><span class="font-semibold">Rate Type:</span><select id="sbRateMode" onchange="renderSellCart()" class="flex-1 border-2 border-blue-400 rounded-lg px-2 py-1 bg-blue-50 text-blue-900 font-extrabold"><option value="EXCL">Rate Bina GST (Tax Extra)</option><option value="INCL">Rate With GST (MRP Incl.)</option></select></div></div>
-          <div class="grid grid-cols-2 gap-2"><input id="sbTransport" type="text" placeholder="Transport / LR" class="border rounded-lg px-2 py-1 bg-white" /><input id="sbVehicle" type="text" placeholder="Vehicle No." class="border rounded-lg px-2 py-1 bg-white uppercase font-mono" /></div>
-        </div>
-        <div class="space-y-1">
-          <div class="flex gap-1.5 items-center"><input id="sbItemSearch" type="text" oninput="renderSellSuggestions()" placeholder="🔍 Stock se Item jodein..." class="flex-1 border-2 border-emerald-400 rounded-xl p-2 text-sm" /><button type="button" onclick="startVoiceAssistant('SELL_CART')" class="bg-slate-900 text-white px-2.5 py-2.5 rounded-xl font-bold text-xs shrink-0">🎤</button><label class="bg-indigo-600 text-white px-3 py-2.5 rounded-xl font-extrabold text-xs cursor-pointer shrink-0"><input type="file" accept="image/*" class="hidden" onchange="handleSellBoxScan(event)" />📸 Box</label></div>
-          <p id="sbItemScanStatus" class="hidden text-[11px] font-bold text-indigo-700 px-1"></p>
-          <div id="sbSuggestions" class="hidden max-h-40 overflow-y-auto border rounded-xl divide-y bg-white"></div>
-        </div>
-        <div id="sbCartList" class="space-y-2"></div>
-        <div class="bg-slate-100 rounded-xl p-3 space-y-1.5 border">
-          <div class="flex justify-between"><span>Taxable Value:</span><b id="sbSubtotal">₹0</b></div>
-          <div id="sbTaxBreakup" class="text-[11px] text-blue-800 font-semibold"></div>
-          <div class="flex justify-between text-[11px] text-slate-500"><span>Round Off:</span><b id="sbRoundOff">₹0.00</b></div>
-          <div class="flex justify-between text-base font-extrabold border-t pt-1.5"><span>Grand Total:</span><span id="sbGrandTotal" class="text-emerald-700">₹0</span></div>
-          <div id="sbEwayAlert" class="hidden bg-amber-100 border border-amber-400 text-amber-950 font-bold p-2 rounded-lg text-[11px]">🚚 Bill ₹50,000+ hai! Save karne ke baad <b>E-Way Bill JSON</b> bana sakte hain.</div>
-          <div class="grid grid-cols-2 gap-2 pt-1"><div><label class="text-[11px] font-bold">Jama Mila (₹):</label><input id="sbPaid" type="number" oninput="updateSellDue()" class="w-full border rounded-lg p-1.5 bg-white font-bold text-emerald-700" /></div><div><p class="text-[11px] font-bold">Udhar / Baki:</p><p id="sbDue" class="text-base font-extrabold text-red-600">₹0</p></div></div>
-          <div class="flex gap-2"><button type="button" onclick="setSellPaid('FULL')" class="flex-1 bg-white border rounded-lg py-1 font-bold text-emerald-700">💵 Full Paid</button><button type="button" onclick="setSellPaid('ZERO')" class="flex-1 bg-white border rounded-lg py-1 font-bold text-red-600">📝 Pura Udhar</button></div>
-        </div>
-      </div>
-      <div class="p-3 border-t bg-white"><button onclick="saveSellBill()" class="w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl shadow">✅ Save Bill &amp; Preview Photo / Print</button></div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+  <div class="px-4 py-3 bg-emerald-800 text-white flex justify-between items-center"><h2 class="font-extrabold text-base">🧾 Naya Sell Bill (<span id="sbModeTag">GST</span>)</h2><button onclick="closeSellModal()" class="text-emerald-200 text-2xl leading-none">&times;</button></div>
+  <div class="p-4 overflow-y-auto space-y-3 flex-1 text-xs">
+  <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-2">
+  <div class="flex flex-wrap justify-between items-center gap-1.5"><label class="font-bold text-emerald-900">👤 Customer / Company:</label><div class="flex gap-1.5"><label class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold cursor-pointer"><input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleSellCustomerScan(event)" />📸 Card/Bill Scan</label><button onclick="openPartyModal('CUSTOMER', true)" class="bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold">+ Add</button></div></div>
+  <p id="sbScanStatus" class="hidden text-[11px] font-bold text-indigo-700"></p>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="sbParty" onchange="onSellPartyChange()" class="sm:col-span-2 border rounded-lg p-2 bg-white font-bold"></select><input id="sbDate" type="date" class="border rounded-lg p-2 bg-white font-bold" /></div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"><div id="sbPlaceWrap" class="flex items-center justify-between gap-2"><span class="font-semibold">Customer State:</span><select id="sbState" onchange="renderSellCart()" class="flex-1 border rounded-lg px-2 py-1 bg-white font-bold"></select></div><div id="sbRateModeWrap" class="flex items-center justify-between gap-2"><span class="font-semibold">Rate Type:</span><select id="sbRateMode" onchange="renderSellCart()" class="flex-1 border-2 border-blue-400 rounded-lg px-2 py-1 bg-blue-50 text-blue-900 font-extrabold"><option value="EXCL">Rate Bina GST (Tax Extra)</option><option value="INCL">Rate With GST (MRP Incl.)</option></select></div></div>
+  <div class="grid grid-cols-2 gap-2"><input id="sbTransport" type="text" placeholder="Transport / LR" class="border rounded-lg px-2 py-1 bg-white" /><input id="sbVehicle" type="text" placeholder="Vehicle No." class="border rounded-lg px-2 py-1 bg-white uppercase font-mono" /></div>
   </div>
-
+  <div class="space-y-1">
+  <div class="flex gap-1.5 items-center"><input id="sbItemSearch" type="text" oninput="renderSellSuggestions()" placeholder="🔍 Stock se Item jodein..." class="flex-1 border-2 border-emerald-400 rounded-xl p-2 text-sm" /><button type="button" onclick="startVoiceAssistant('SELL_CART')" class="bg-slate-900 text-white px-2.5 py-2.5 rounded-xl font-bold text-xs shrink-0">🎤</button><label class="bg-indigo-600 text-white px-3 py-2.5 rounded-xl font-extrabold text-xs cursor-pointer shrink-0"><input type="file" accept="image/*" class="hidden" onchange="handleSellBoxScan(event)" />📸 Box</label></div>
+  <p id="sbItemScanStatus" class="hidden text-[11px] font-bold text-indigo-700 px-1"></p>
+  <div id="sbSuggestions" class="hidden max-h-40 overflow-y-auto border rounded-xl divide-y bg-white"></div>
+  </div>
+  <div id="sbCartList" class="space-y-2"></div>
+  <div class="bg-slate-100 rounded-xl p-3 space-y-1.5 border">
+  <div class="flex justify-between"><span>Taxable Value:</span><b id="sbSubtotal">₹0</b></div>
+  <div id="sbTaxBreakup" class="text-[11px] text-blue-800 font-semibold"></div>
+  <div class="flex justify-between text-[11px] text-slate-500"><span>Round Off:</span><b id="sbRoundOff">₹0.00</b></div>
+  <div class="flex justify-between text-base font-extrabold border-t pt-1.5"><span>Grand Total:</span><span id="sbGrandTotal" class="text-emerald-700">₹0</span></div>
+  <div id="sbEwayAlert" class="hidden bg-amber-100 border border-amber-400 text-amber-950 font-bold p-2 rounded-lg text-[11px]">🚚 Bill ₹50,000+ hai! Save karne ke baad <b>E-Way Bill JSON</b> bana sakte hain.</div>
+  <div class="grid grid-cols-2 gap-2 pt-1"><div><label class="text-[11px] font-bold">Jama Mila (₹):</label><input id="sbPaid" type="number" oninput="updateSellDue()" class="w-full border rounded-lg p-1.5 bg-white font-bold text-emerald-700" /></div><div><p class="text-[11px] font-bold">Udhar / Baki:</p><p id="sbDue" class="text-base font-extrabold text-red-600">₹0</p></div></div>
+  <div class="flex gap-2"><button type="button" onclick="setSellPaid('FULL')" class="flex-1 bg-white border rounded-lg py-1 font-bold text-emerald-700">💵 Full Paid</button><button type="button" onclick="setSellPaid('ZERO')" class="flex-1 bg-white border rounded-lg py-1 font-bold text-red-600">📝 Pura Udhar</button></div>
+  </div>
+  </div>
+  <div class="p-3 border-t bg-white"><button onclick="saveSellBill()" class="w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl shadow">✅ Save Bill &amp; Preview Photo / Print</button></div>
+  </div>
+  </div>
+  
   <!-- E-WAY, BILL VIEW, PURCHASE SCAN, ETC. -->
   <div id="ewayModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🚚 E-Way Bill &amp; NIC JSON</h2><button onclick="document.getElementById('ewayModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <p id="ewBillMeta" class="font-bold text-blue-800 bg-blue-50 p-2 rounded-lg"></p>
-      <div id="ewValidationBox" class="hidden bg-red-50 border border-red-300 text-red-800 p-2.5 rounded-xl font-semibold"></div>
-      <div class="grid grid-cols-2 gap-2">
-        <div><label class="font-bold">Mode</label><select id="ewMode" class="w-full border rounded-lg p-2 mt-0.5 bg-white font-bold"><option value="1">1 - Road</option><option value="2">2 - Rail</option><option value="3">3 - Air</option><option value="4">4 - Ship</option></select></div>
-        <div><label class="font-bold">Distance (KM) *</label><input id="ewDist" type="number" value="50" class="w-full border rounded-lg p-2 mt-0.5 font-bold" /></div>
-        <div><label class="font-bold">Vehicle No. *</label><input id="ewVehicle" type="text" placeholder="GJ08AB1234" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono font-bold" /></div>
-        <div><label class="font-bold">Transporter Name</label><input id="ewTransName" type="text" class="w-full border rounded-lg p-2 mt-0.5" /></div>
-        <div class="col-span-2"><label class="font-bold">Transporter ID / GSTIN</label><input id="ewTransId" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono" /></div>
-        <div class="col-span-2 bg-emerald-50 border border-emerald-300 p-2.5 rounded-xl"><label class="font-bold text-emerald-900">14-Digit E-Way Bill No.:</label><input id="ewNo" type="text" placeholder="14100987654321" class="w-full border rounded-lg p-2 mt-1 bg-white font-mono font-extrabold" /></div>
-      </div>
-      <button onclick="downloadEwayJson()" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">📥 Official NIC E-Way JSON Download</button>
-      <button onclick="saveEwayDetails()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">💾 Save on Bill</button>
-    </div>
+  <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
+  <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🚚 E-Way Bill &amp; NIC JSON</h2><button onclick="document.getElementById('ewayModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <p id="ewBillMeta" class="font-bold text-blue-800 bg-blue-50 p-2 rounded-lg"></p>
+  <div id="ewValidationBox" class="hidden bg-red-50 border border-red-300 text-red-800 p-2.5 rounded-xl font-semibold"></div>
+  <div class="grid grid-cols-2 gap-2">
+  <div><label class="font-bold">Mode</label><select id="ewMode" class="w-full border rounded-lg p-2 mt-0.5 bg-white font-bold"><option value="1">1 - Road</option><option value="2">2 - Rail</option><option value="3">3 - Air</option><option value="4">4 - Ship</option></select></div>
+  <div><label class="font-bold">Distance (KM) *</label><input id="ewDist" type="number" value="50" class="w-full border rounded-lg p-2 mt-0.5 font-bold" /></div>
+  <div><label class="font-bold">Vehicle No. *</label><input id="ewVehicle" type="text" placeholder="GJ08AB1234" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono font-bold" /></div>
+  <div><label class="font-bold">Transporter Name</label><input id="ewTransName" type="text" class="w-full border rounded-lg p-2 mt-0.5" /></div>
+  <div class="col-span-2"><label class="font-bold">Transporter ID / GSTIN</label><input id="ewTransId" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono" /></div>
+  <div class="col-span-2 bg-emerald-50 border border-emerald-300 p-2.5 rounded-xl"><label class="font-bold text-emerald-900">14-Digit E-Way Bill No.:</label><input id="ewNo" type="text" placeholder="14100987654321" class="w-full border rounded-lg p-2 mt-1 bg-white font-mono font-extrabold" /></div>
   </div>
-
+  <button onclick="downloadEwayJson()" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">📥 Official NIC E-Way JSON Download</button>
+  <button onclick="saveEwayDetails()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">💾 Save on Bill</button>
+  </div>
+  </div>
+  
   <div id="billViewModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-sm">🧾 Invoice / Bill Preview</h2><p id="bvSub" class="text-[11px] text-amber-300"></p></div><div class="flex items-center gap-1.5"><button onclick="document.getElementById('billViewModal').classList.add('hidden');openOnboarding();" class="bg-indigo-600 text-white px-2 py-1 rounded-lg text-[11px] font-bold">🎨 Format</button><button onclick="askDeleteSellBill(activeViewBillId)" class="bg-red-600 text-white px-2 py-1 rounded-lg text-[11px] font-bold">🗑️ Delete</button><button onclick="document.getElementById('billViewModal').classList.add('hidden')" class="text-slate-300 text-2xl leading-none ml-1">&times;</button></div></div>
-      <div class="p-3 bg-slate-200 flex-1 overflow-y-auto flex justify-center"><img id="bvImg" src="" alt="Bill" class="w-full max-w-md rounded-lg shadow bg-white object-contain" /></div>
-      <div class="p-3 bg-white border-t grid grid-cols-4 gap-2 text-xs font-bold"><button onclick="shareBillImg()" class="bg-emerald-600 text-white py-2.5 rounded-xl">📤 Share</button><button onclick="downloadBillImg()" class="bg-blue-600 text-white py-2.5 rounded-xl">⬇️ Save</button><button onclick="printActiveBill()" class="bg-slate-900 text-white py-2.5 rounded-xl">🖨️ Print</button><button onclick="shareBillTextWa()" class="bg-emerald-100 text-emerald-900 py-2.5 rounded-xl">📲 Text</button></div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-lg w-full max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+  <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-sm">🧾 Invoice / Bill Preview</h2><p id="bvSub" class="text-[11px] text-amber-300"></p></div><div class="flex items-center gap-1.5"><button onclick="document.getElementById('billViewModal').classList.add('hidden');openOnboarding();" class="bg-indigo-600 text-white px-2 py-1 rounded-lg text-[11px] font-bold">🎨 Format</button><button onclick="askDeleteSellBill(activeViewBillId)" class="bg-red-600 text-white px-2 py-1 rounded-lg text-[11px] font-bold">🗑️ Delete</button><button onclick="document.getElementById('billViewModal').classList.add('hidden')" class="text-slate-300 text-2xl leading-none ml-1">&times;</button></div></div>
+  <div class="p-3 bg-slate-200 flex-1 overflow-y-auto flex justify-center"><img id="bvImg" src="" alt="Bill" class="w-full max-w-md rounded-lg shadow bg-white object-contain" /></div>
+  <div class="p-3 bg-white border-t grid grid-cols-4 gap-2 text-xs font-bold"><button onclick="shareBillImg()" class="bg-emerald-600 text-white py-2.5 rounded-xl">📤 Share</button><button onclick="downloadBillImg()" class="bg-blue-600 text-white py-2.5 rounded-xl">⬇️ Save</button><button onclick="printActiveBill()" class="bg-slate-900 text-white py-2.5 rounded-xl">🖨️ Print</button><button onclick="shareBillTextWa()" class="bg-emerald-100 text-emerald-900 py-2.5 rounded-xl">📲 Text</button></div>
   </div>
-
+  </div>
+  
   <div id="purScanModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-base">📄 Multi-Bill Purchase / Return Scanner</h2><p class="text-[10px] text-amber-300">10 pages ek saath dalein — AI khud Bill A, B, C, D alag karega!</p></div><button onclick="document.getElementById('purScanModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <div class="p-4 overflow-y-auto space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-2"><label class="border-2 border-dashed border-amber-400 bg-amber-50 rounded-xl p-3 text-center cursor-pointer block"><input type="file" accept="image/*,application/pdf" multiple class="hidden" onchange="handlePurScanUpload(event)" /><div class="text-xl">📸 / 📄</div><div class="font-extrabold">1 ya 10+ Bill Upload Karein</div></label><button onclick="loadDemoPurScan()" class="border rounded-xl p-3 bg-slate-50 font-bold">⚡ Demo Multi-Bill Test</button></div>
-        <p id="psLoading" class="hidden text-center font-bold text-indigo-700 py-3"></p>
-        <div id="psPreview" class="hidden space-y-2.5">
-          <div id="psBatchBar" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-2 space-y-1.5"><p class="font-extrabold text-indigo-950 text-[11px]">📚 Alag-Alag Bills Detect Hue:</p><div id="psBatchTabs" class="flex flex-wrap gap-1.5"></div></div>
-          <div class="grid grid-cols-2 gap-2"><button id="psModePur" onclick="setPurScanMode('PUR')" class="py-2 rounded-xl font-bold bg-amber-500 text-slate-950">📥 Naya Purchase (Stock +)</button><button id="psModeRet" onclick="setPurScanMode('RET')" class="py-2 rounded-xl font-bold bg-white border">↩️ Credit Note / Return (Stock −)</button></div>
-          <div id="psDupWarn" class="hidden bg-red-50 border-2 border-red-400 text-red-800 font-bold p-2 rounded-xl"></div>
-          <div id="psTotalCheck" class="hidden p-2 rounded-xl border font-bold"></div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-            <div class="col-span-2"><label class="font-bold">Supplier Name *</label><input id="psSupName" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-bold" /></div>
-            <div><label class="font-bold">GSTIN</label><input id="psSupGstin" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-mono" /></div>
-            <div><label class="font-bold">Mobile</label><input id="psSupPhone" oninput="syncActiveBatchHeader()" type="tel" class="w-full border rounded p-1.5 bg-white" /></div>
-            <div><label class="font-bold">Bill / CN No.</label><input id="psInvNo" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-mono" /></div>
-            <div><label class="font-bold">Date</label><input id="psDate" oninput="syncActiveBatchHeader()" type="date" class="w-full border rounded p-1.5 bg-white font-bold" /></div>
-            <div><label class="font-bold">Grand Total (₹)</label><input id="psTotal" type="number" step="0.01" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white font-extrabold" /></div>
-            <div><label class="font-bold">Paid (₹)</label><input id="psPaid" oninput="syncActiveBatchHeader()" type="number" value="0" class="w-full border rounded p-1.5 bg-white font-bold text-emerald-700" /></div>
-            <div><label class="font-bold">P &amp; F (+₹)</label><input id="psPf" type="number" step="0.01" value="0" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white" /></div>
-            <div><label class="font-bold">C.D. (%)</label><input id="psCd" type="number" step="0.1" value="0" oninput="syncActiveBatchHeader();recalcPurCd();" class="w-full border rounded p-1.5 bg-white font-bold text-blue-700" /></div>
-            <div><label class="font-bold">Round Off</label><input id="psRound" type="number" step="0.01" value="0" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white" /></div>
-            <label class="flex items-center gap-1.5 font-bold text-emerald-900"><input id="psKeepOldSell" type="checkbox" checked class="w-4 h-4" /> Saste par Purana Sell Rakhein</label>
-          </div>
-          <div class="overflow-x-auto border rounded-xl max-h-56"><table class="w-full text-left min-w-[650px]"><thead class="bg-slate-100 sticky top-0"><tr><th class="p-2">Name / Status</th><th class="p-2">Part / HSN</th><th class="p-2 w-14">Qty</th><th class="p-2 w-18">Net Cost</th><th class="p-2 w-12">GST%</th><th class="p-2 w-16">Sell</th><th class="p-2 w-6"></th></tr></thead><tbody id="psTableBody" class="divide-y"></tbody></table></div>
-          <div class="flex flex-col sm:flex-row gap-2"><button onclick="saveActivePurBatch()" class="flex-1 bg-slate-900 text-white font-bold py-2.5 rounded-xl">✅ Sirf Yeh Bill Save Karein</button><button id="btnSaveAllBatches" onclick="saveAllPurBatches()" class="flex-1 bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl shadow">🚀 Sabhi Bills Save &amp; Sync Karein</button></div>
-        </div>
-      </div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+  <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><div><h2 class="font-bold text-base">📄 Multi-Bill Purchase / Return Scanner</h2><p class="text-[10px] text-amber-300">10 pages ek saath dalein — AI khud Bill A, B, C, D alag karega!</p></div><button onclick="document.getElementById('purScanModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <div class="p-4 overflow-y-auto space-y-3 text-xs">
+  <div class="grid grid-cols-2 gap-2"><label class="border-2 border-dashed border-amber-400 bg-amber-50 rounded-xl p-3 text-center cursor-pointer block"><input type="file" accept="image/*,application/pdf" multiple class="hidden" onchange="handlePurScanUpload(event)" /><div class="text-xl">📸 / 📄</div><div class="font-extrabold">1 ya 10+ Bill Upload Karein</div></label><button onclick="loadDemoPurScan()" class="border rounded-xl p-3 bg-slate-50 font-bold">⚡ Demo Multi-Bill Test</button></div>
+  <p id="psLoading" class="hidden text-center font-bold text-indigo-700 py-3"></p>
+  <div id="psPreview" class="hidden space-y-2.5">
+  <div id="psBatchBar" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-2 space-y-1.5"><p class="font-extrabold text-indigo-950 text-[11px]">📚 Alag-Alag Bills Detect Hue:</p><div id="psBatchTabs" class="flex flex-wrap gap-1.5"></div></div>
+  <div class="grid grid-cols-2 gap-2"><button id="psModePur" onclick="setPurScanMode('PUR')" class="py-2 rounded-xl font-bold bg-amber-500 text-slate-950">📥 Naya Purchase (Stock +)</button><button id="psModeRet" onclick="setPurScanMode('RET')" class="py-2 rounded-xl font-bold bg-white border">↩️ Credit Note / Return (Stock −)</button></div>
+  <div id="psDupWarn" class="hidden bg-red-50 border-2 border-red-400 text-red-800 font-bold p-2 rounded-xl"></div>
+  <div id="psTotalCheck" class="hidden p-2 rounded-xl border font-bold"></div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+  <div class="col-span-2"><label class="font-bold">Supplier Name *</label><input id="psSupName" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-bold" /></div>
+  <div><label class="font-bold">GSTIN</label><input id="psSupGstin" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-mono" /></div>
+  <div><label class="font-bold">Mobile</label><input id="psSupPhone" oninput="syncActiveBatchHeader()" type="tel" class="w-full border rounded p-1.5 bg-white" /></div>
+  <div><label class="font-bold">Bill / CN No.</label><input id="psInvNo" oninput="syncActiveBatchHeader()" type="text" class="w-full border rounded p-1.5 bg-white uppercase font-mono" /></div>
+  <div><label class="font-bold">Date</label><input id="psDate" oninput="syncActiveBatchHeader()" type="date" class="w-full border rounded p-1.5 bg-white font-bold" /></div>
+  <div><label class="font-bold">Grand Total (₹)</label><input id="psTotal" type="number" step="0.01" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white font-extrabold" /></div>
+  <div><label class="font-bold">Paid (₹)</label><input id="psPaid" oninput="syncActiveBatchHeader()" type="number" value="0" class="w-full border rounded p-1.5 bg-white font-bold text-emerald-700" /></div>
+  <div><label class="font-bold">P &amp; F (+₹)</label><input id="psPf" type="number" step="0.01" value="0" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white" /></div>
+  <div><label class="font-bold">C.D. (%)</label><input id="psCd" type="number" step="0.1" value="0" oninput="syncActiveBatchHeader();recalcPurCd();" class="w-full border rounded p-1.5 bg-white font-bold text-blue-700" /></div>
+  <div><label class="font-bold">Round Off</label><input id="psRound" type="number" step="0.01" value="0" oninput="syncActiveBatchHeader();updatePurTotalCheck();" class="w-full border rounded p-1.5 bg-white" /></div>
+  <label class="flex items-center gap-1.5 font-bold text-emerald-900"><input id="psKeepOldSell" type="checkbox" checked class="w-4 h-4" /> Saste par Purana Sell Rakhein</label>
   </div>
-
+  <div class="overflow-x-auto border rounded-xl max-h-56"><table class="w-full text-left min-w-[650px]"><thead class="bg-slate-100 sticky top-0"><tr><th class="p-2">Name / Status</th><th class="p-2">Part / HSN</th><th class="p-2 w-14">Qty</th><th class="p-2 w-18">Net Cost</th><th class="p-2 w-12">GST%</th><th class="p-2 w-16">Sell</th><th class="p-2 w-6"></th></tr></thead><tbody id="psTableBody" class="divide-y"></tbody></table></div>
+  <div class="flex flex-col sm:flex-row gap-2"><button onclick="saveActivePurBatch()" class="flex-1 bg-slate-900 text-white font-bold py-2.5 rounded-xl">✅ Sirf Yeh Bill Save Karein</button><button id="btnSaveAllBatches" onclick="saveAllPurBatches()" class="flex-1 bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl shadow">🚀 Sabhi Bills Save &amp; Sync Karein</button></div>
+  </div>
+  </div>
+  </div>
+  </div>
+  
   <div id="boxScanModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base">📸 Box Photo Scanner</h2><button onclick="document.getElementById('boxScanModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <div class="grid grid-cols-2 gap-2"><label class="bg-indigo-50 border-2 border-indigo-400 rounded-xl p-3 text-center font-bold cursor-pointer"><input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleBoxPhotoScan(event)" />📷 Camera</label><label class="bg-slate-50 border-2 border-dashed rounded-xl p-3 text-center font-bold cursor-pointer"><input type="file" accept="image/*" class="hidden" onchange="handleBoxPhotoScan(event)" />🖼️ Gallery</label></div>
-      <p id="bsStatus" class="hidden font-bold text-indigo-700 text-center"></p><div id="bsResults" class="space-y-2 max-h-64 overflow-y-auto"></div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+  <div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base">📸 Box Photo Scanner</h2><button onclick="document.getElementById('boxScanModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <div class="grid grid-cols-2 gap-2"><label class="bg-indigo-50 border-2 border-indigo-400 rounded-xl p-3 text-center font-bold cursor-pointer"><input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleBoxPhotoScan(event)" />📷 Camera</label><label class="bg-slate-50 border-2 border-dashed rounded-xl p-3 text-center font-bold cursor-pointer"><input type="file" accept="image/*" class="hidden" onchange="handleBoxPhotoScan(event)" />🖼️ Gallery</label></div>
+  <p id="bsStatus" class="hidden font-bold text-indigo-700 text-center"></p><div id="bsResults" class="space-y-2 max-h-64 overflow-y-auto"></div>
   </div>
-
+  </div>
+  
   <div id="voiceModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🎤 Vismay Voice AI</h2><button onclick="closeVoiceModal()" class="text-2xl">&times;</button></div>
-      <p class="text-slate-600">Bolein ya type karein (e.g. <i>"Walk-in ko 2 Oil Filter ka bill banao"</i>):</p>
-      <textarea id="voiceTextInput" rows="3" placeholder="Mic dabayein ya yahan likhein..." class="w-full border-2 border-indigo-300 rounded-xl p-2.5 text-sm font-medium"></textarea>
-      <p id="voiceStatus" class="hidden font-bold text-indigo-700"></p>
-      <div class="grid grid-cols-2 gap-2"><button onclick="listenVoiceMic()" class="bg-indigo-600 text-white font-extrabold py-2.5 rounded-xl">🎙️ Mic Chalu Karein</button><button onclick="processVoiceCommand()" class="bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl">⚡ AI Se Banayein</button></div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+  <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🎤 Vismay Voice AI</h2><button onclick="closeVoiceModal()" class="text-2xl">&times;</button></div>
+  <p class="text-slate-600">Bolein ya type karein (e.g. <i>"Walk-in ko 2 Oil Filter ka bill banao"</i>):</p>
+  <textarea id="voiceTextInput" rows="3" placeholder="Mic dabayein ya yahan likhein..." class="w-full border-2 border-indigo-300 rounded-xl p-2.5 text-sm font-medium"></textarea>
+  <p id="voiceStatus" class="hidden font-bold text-indigo-700"></p>
+  <div class="grid grid-cols-2 gap-2"><button onclick="listenVoiceMic()" class="bg-indigo-600 text-white font-extrabold py-2.5 rounded-xl">🎙️ Mic Chalu Karein</button><button onclick="processVoiceCommand()" class="bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl">⚡ AI Se Banayein</button></div>
   </div>
-
+  </div>
+  
   <div id="hsnModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🔎 Smart HSN &amp; GST Finder</h2><button onclick="document.getElementById('hsnModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <div class="flex gap-2"><input id="hsnQuery" type="text" placeholder="Item likhein (e.g. Brake Pad, Rice)" class="flex-1 border rounded-xl p-2" /><button onclick="findHsnWithAi()" class="bg-slate-900 text-white font-bold px-4 rounded-xl">Khojein</button></div>
-      <div id="hsnResult" class="bg-slate-50 border rounded-xl p-3 text-xs">Common: Auto Parts `8708` (18%) &bull; Filter `8421` (18%)</div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
+  <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">🔎 Smart HSN &amp; GST Finder</h2><button onclick="document.getElementById('hsnModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <div class="flex gap-2"><input id="hsnQuery" type="text" placeholder="Item likhein (e.g. Brake Pad, Rice)" class="flex-1 border rounded-xl p-2" /><button onclick="findHsnWithAi()" class="bg-slate-900 text-white font-bold px-4 rounded-xl">Khojein</button></div>
+  <div id="hsnResult" class="bg-slate-50 border rounded-xl p-3 text-xs">Common: Auto Parts `8708` (18%) &bull; Filter `8421` (18%)</div>
   </div>
-
+  </div>
+  
   <div id="itemModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-2.5 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2"><h2 id="imTitle" class="font-extrabold text-base">➕ Naya Item</h2><button onclick="document.getElementById('itemModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <input type="hidden" id="imId" />
-      <div id="imMrpHint" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-2 rounded-lg font-bold">📸 Box MRP mila: <span id="imMrpHintVal"></span></div>
-      <div><label class="font-bold">Item Name *</label><input id="imName" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-bold" /></div>
-      <div class="grid grid-cols-3 gap-2"><div><label class="font-bold">Part No</label><input id="imPartNo" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono" /></div><div><label class="font-bold">HSN Code</label><input id="imHsn" type="text" placeholder="8708" class="w-full border rounded-lg p-2 mt-0.5 font-mono" /></div><div><label class="font-bold">GST %</label><select id="imGst" onchange="calcItemModal()" class="w-full border rounded-lg p-2 mt-0.5 font-bold bg-white"><option value="18">18%</option><option value="5">5%</option><option value="0">0%</option><option value="40">40%</option><option value="12">12%</option><option value="28">28%</option></select></div></div>
-      <div class="grid grid-cols-3 gap-2"><div><label class="font-bold">Rack</label><input id="imRack" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase" /></div><div><label class="font-bold">Qty</label><input id="imQty" type="number" value="1" class="w-full border rounded-lg p-2 mt-0.5 font-bold text-center" /></div><div><label class="font-bold">Profit %</label><input id="imProfit" type="number" value="15" oninput="calcItemModal()" class="w-full border rounded-lg p-2 mt-0.5 font-bold text-amber-700" /></div></div>
-      <div class="grid grid-cols-4 gap-1"><button type="button" onclick="setItemModalProfit(5)" class="bg-slate-100 py-1.5 rounded font-bold">5%</button><button type="button" onclick="setItemModalProfit(10)" class="bg-slate-100 py-1.5 rounded font-bold">10%</button><button type="button" onclick="setItemModalProfit(15)" class="bg-slate-100 py-1.5 rounded font-bold">15%</button><button type="button" onclick="setItemModalProfit(20)" class="bg-slate-100 py-1.5 rounded font-bold">20%</button></div>
-      <div class="grid grid-cols-3 gap-2 bg-blue-50 p-2 rounded-xl border border-blue-200"><div><label class="font-bold">Net Cost</label><input id="imNet" type="number" step="0.01" oninput="calcItemModal()" class="w-full border rounded p-1.5 bg-white font-bold mt-0.5" /></div><div><label class="font-bold text-blue-800">With GST</label><input id="imWithGst" type="number" step="0.01" oninput="onItemWithGstInput()" class="w-full border rounded p-1.5 bg-white font-bold mt-0.5" /></div><div><label class="font-bold text-emerald-800">Sell Price *</label><input id="imSell" type="number" oninput="onItemSellInput()" class="w-full border rounded p-1.5 bg-white font-extrabold text-emerald-700 mt-0.5" /></div></div>
-      <button onclick="saveItemModal()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">✅ Save Item</button>
-    </div>
+  <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-2.5 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
+  <div class="flex justify-between items-center border-b pb-2"><h2 id="imTitle" class="font-extrabold text-base">➕ Naya Item</h2><button onclick="document.getElementById('itemModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <input type="hidden" id="imId" />
+  <div id="imMrpHint" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-2 rounded-lg font-bold">📸 Box MRP mila: <span id="imMrpHintVal"></span></div>
+  <div><label class="font-bold">Item Name *</label><input id="imName" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-bold" /></div>
+  <div class="grid grid-cols-3 gap-2"><div><label class="font-bold">Part No</label><input id="imPartNo" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase font-mono" /></div><div><label class="font-bold">HSN Code</label><input id="imHsn" type="text" placeholder="8708" class="w-full border rounded-lg p-2 mt-0.5 font-mono" /></div><div><label class="font-bold">GST %</label><select id="imGst" onchange="calcItemModal()" class="w-full border rounded-lg p-2 mt-0.5 font-bold bg-white"><option value="18">18%</option><option value="5">5%</option><option value="0">0%</option><option value="40">40%</option><option value="12">12%</option><option value="28">28%</option></select></div></div>
+  <div class="grid grid-cols-3 gap-2"><div><label class="font-bold">Rack</label><input id="imRack" type="text" class="w-full border rounded-lg p-2 mt-0.5 uppercase" /></div><div><label class="font-bold">Qty</label><input id="imQty" type="number" value="1" class="w-full border rounded-lg p-2 mt-0.5 font-bold text-center" /></div><div><label class="font-bold">Profit %</label><input id="imProfit" type="number" value="15" oninput="calcItemModal()" class="w-full border rounded-lg p-2 mt-0.5 font-bold text-amber-700" /></div></div>
+  <div class="grid grid-cols-4 gap-1"><button type="button" onclick="setItemModalProfit(5)" class="bg-slate-100 py-1.5 rounded font-bold">5%</button><button type="button" onclick="setItemModalProfit(10)" class="bg-slate-100 py-1.5 rounded font-bold">10%</button><button type="button" onclick="setItemModalProfit(15)" class="bg-slate-100 py-1.5 rounded font-bold">15%</button><button type="button" onclick="setItemModalProfit(20)" class="bg-slate-100 py-1.5 rounded font-bold">20%</button></div>
+  <div class="grid grid-cols-3 gap-2 bg-blue-50 p-2 rounded-xl border border-blue-200"><div><label class="font-bold">Net Cost</label><input id="imNet" type="number" step="0.01" oninput="calcItemModal()" class="w-full border rounded p-1.5 bg-white font-bold mt-0.5" /></div><div><label class="font-bold text-blue-800">With GST</label><input id="imWithGst" type="number" step="0.01" oninput="onItemWithGstInput()" class="w-full border rounded p-1.5 bg-white font-bold mt-0.5" /></div><div><label class="font-bold text-emerald-800">Sell Price *</label><input id="imSell" type="number" oninput="onItemSellInput()" class="w-full border rounded p-1.5 bg-white font-extrabold text-emerald-700 mt-0.5" /></div></div>
+  <button onclick="saveItemModal()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">✅ Save Item</button>
   </div>
-
+  </div>
+  
   <div id="itemHistoryModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden text-xs"><div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><h2 id="ihTitle" class="font-bold text-sm truncate">Supplier &amp; Lot History</h2><button onclick="document.getElementById('itemHistoryModal').classList.add('hidden')" class="text-2xl">&times;</button></div><div id="ihBody" class="p-4 overflow-y-auto space-y-2 flex-1"></div></div>
+  <div class="bg-white rounded-2xl max-w-md w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden text-xs"><div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><h2 id="ihTitle" class="font-bold text-sm truncate">Supplier &amp; Lot History</h2><button onclick="document.getElementById('itemHistoryModal').classList.add('hidden')" class="text-2xl">&times;</button></div><div id="ihBody" class="p-4 overflow-y-auto space-y-2 flex-1"></div></div>
   </div>
-
+  
   <div id="partyModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-2.5 shadow-2xl text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">👤 Party Add / Edit</h2><button onclick="document.getElementById('partyModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <label class="block bg-indigo-50 border-2 border-dashed border-indigo-400 rounded-xl p-2.5 text-center font-bold text-indigo-900 cursor-pointer"><input type="file" accept="image/*,application/pdf" class="hidden" onchange="handlePartyModalScan(event)" />📸 Visiting Card / Bill Scan</label>
-      <p id="pmScanStatus" class="hidden text-center font-bold text-indigo-700"></p>
-      <input type="hidden" id="pmId" />
-      <select id="pmType" class="w-full border rounded-lg p-2 font-bold bg-white"><option value="CUSTOMER">Customer / Company</option><option value="SUPPLIER">Supplier</option></select>
-      <input id="pmName" type="text" placeholder="Party / Company Name *" class="w-full border rounded-lg p-2 uppercase font-bold" />
-      <div class="grid grid-cols-2 gap-2"><input id="pmPhone" type="tel" placeholder="Mobile" class="border rounded-lg p-2" /><input id="pmGstin" type="text" oninput="onPmGstinInput()" placeholder="GSTIN" class="border rounded-lg p-2 uppercase font-mono" /></div>
-      <div class="grid grid-cols-2 gap-2"><select id="pmState" class="border rounded-lg p-2 bg-white font-bold"></select><input id="pmPin" type="number" placeholder="PIN Code" class="border rounded-lg p-2" /></div>
-      <input id="pmAddress" type="text" placeholder="Full Address" class="w-full border rounded-lg p-2" />
-      <button onclick="savePartyModal()" class="w-full bg-blue-600 text-white font-extrabold py-2.5 rounded-xl">✅ Save Party</button>
-    </div>
+  <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-2.5 shadow-2xl text-xs">
+  <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">👤 Party Add / Edit</h2><button onclick="document.getElementById('partyModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <label class="block bg-indigo-50 border-2 border-dashed border-indigo-400 rounded-xl p-2.5 text-center font-bold text-indigo-900 cursor-pointer"><input type="file" accept="image/*,application/pdf" class="hidden" onchange="handlePartyModalScan(event)" />📸 Visiting Card / Bill Scan</label>
+  <p id="pmScanStatus" class="hidden text-center font-bold text-indigo-700"></p>
+  <input type="hidden" id="pmId" />
+  <select id="pmType" class="w-full border rounded-lg p-2 font-bold bg-white"><option value="CUSTOMER">Customer / Company</option><option value="SUPPLIER">Supplier</option></select>
+  <input id="pmName" type="text" placeholder="Party / Company Name *" class="w-full border rounded-lg p-2 uppercase font-bold" />
+  <div class="grid grid-cols-2 gap-2"><input id="pmPhone" type="tel" placeholder="Mobile" class="border rounded-lg p-2" /><input id="pmGstin" type="text" oninput="onPmGstinInput()" placeholder="GSTIN" class="border rounded-lg p-2 uppercase font-mono" /></div>
+  <div class="grid grid-cols-2 gap-2"><select id="pmState" class="border rounded-lg p-2 bg-white font-bold"></select><input id="pmPin" type="number" placeholder="PIN Code" class="border rounded-lg p-2" /></div>
+  <input id="pmAddress" type="text" placeholder="Full Address" class="w-full border rounded-lg p-2" />
+  <button onclick="savePartyModal()" class="w-full bg-blue-600 text-white font-extrabold py-2.5 rounded-xl">✅ Save Party</button>
   </div>
-
+  </div>
+  
   <div id="partyLedgerModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden text-xs"><div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><h2 id="plTitle" class="font-bold text-sm truncate">Party Khata</h2><button onclick="document.getElementById('partyLedgerModal').classList.add('hidden')" class="text-2xl">&times;</button></div><div id="plSummary" class="p-3 bg-slate-50 border-b"></div><div id="plRows" class="p-3 overflow-y-auto flex-1 space-y-2"></div></div>
+  <div class="bg-white rounded-2xl max-w-md w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden text-xs"><div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><h2 id="plTitle" class="font-bold text-sm truncate">Party Khata</h2><button onclick="document.getElementById('partyLedgerModal').classList.add('hidden')" class="text-2xl">&times;</button></div><div id="plSummary" class="p-3 bg-slate-50 border-b"></div><div id="plRows" class="p-3 overflow-y-auto flex-1 space-y-2"></div></div>
   </div>
-
+  
   <div id="lowStockModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[80vh] flex flex-col p-4 space-y-2.5 text-xs"><div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base text-red-700">🔔 Low / 0 Stock Items</h2><button onclick="document.getElementById('lowStockModal').classList.add('hidden')" class="text-2xl">&times;</button></div><div id="lowStockBody" class="overflow-y-auto flex-1 space-y-1.5"></div><button onclick="copyLowStockWa()" class="bg-emerald-600 text-white font-bold py-2 rounded-xl">📲 WhatsApp Order Copy</button></div>
+  <div class="bg-white rounded-2xl max-w-md w-full max-h-[80vh] flex flex-col p-4 space-y-2.5 text-xs"><div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base text-red-700">🔔 Low / 0 Stock Items</h2><button onclick="document.getElementById('lowStockModal').classList.add('hidden')" class="text-2xl">&times;</button></div><div id="lowStockBody" class="overflow-y-auto flex-1 space-y-1.5"></div><button onclick="copyLowStockWa()" class="bg-emerald-600 text-white font-bold py-2 rounded-xl">📲 WhatsApp Order Copy</button></div>
   </div>
-
+  
   <div id="helpModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">❓ Vismay Sahayak &amp; Self-Repair</h2><button onclick="document.getElementById('helpModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border"><p class="font-bold text-sm">⚡ Aasaan Guide:</p><p>1. <b>Multi-Bill Scan:</b> 10 bill photo ek saath dalein — AI khud alag bills banayega.</p><p>2. <b>AI Bill Format:</b> 🎨 Format mein apni pasand ke bill ki photo dalein — AI waisa hi design bana dega.</p><p>3. <b>5-Din Offline Safe:</b> Bina net ka saara kaam save rehta hai aur net aate hi cloud mein sync hota hai.</p></div>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2"><p class="font-bold text-emerald-950">🛠️ 1-Click Health Check &amp; Auto-Repair:</p><div id="healthReport" class="text-[11px] text-slate-700">Check karne ke liye neeche dabayein.</div><button onclick="runSelfRepair()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">🔧 Check &amp; Repair App</button></div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs max-h-[90vh] overflow-y-auto">
+  <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">❓ Vismay Sahayak &amp; Self-Repair</h2><button onclick="document.getElementById('helpModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border"><p class="font-bold text-sm">⚡ Aasaan Guide:</p><p>1. <b>Multi-Bill Scan:</b> 10 bill photo ek saath dalein — AI khud alag bills banayega.</p><p>2. <b>AI Bill Format:</b> 🎨 Format mein apni pasand ke bill ki photo dalein — AI waisa hi design bana dega.</p><p>3. <b>Unlimited Offline Safe:</b> Bina net ka saara kaam save rehta hai aur net aate hi cloud mein sync hota hai.</p></div>
+  <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2"><p class="font-bold text-emerald-950">🛠️ 1-Click Health Check &amp; Auto-Repair:</p><div id="healthReport" class="text-[11px] text-slate-700">Check karne ke liye neeche dabayein.</div><button onclick="runSelfRepair()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">🔧 Check &amp; Repair App</button></div>
   </div>
-
+  </div>
+  
   <div id="roleModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base">👑 Owner / Staff Control</h2><button onclick="document.getElementById('roleModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <div id="rmUnlock" class="hidden space-y-2"><input id="rmPin" type="number" placeholder="Owner PIN (Default 1234)" class="w-full border-2 border-amber-400 rounded-lg p-2 text-center font-extrabold" /><button onclick="unlockOwner()" class="w-full bg-amber-500 font-bold py-2 rounded-xl">🔓 Unlock Owner</button></div>
-      <div id="rmLock" class="space-y-2"><p class="text-emerald-700 font-bold">✅ Abhi aap Owner Mode mein hain.</p><button onclick="lockStaff()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-xl">🔒 Staff Mode mein Lock Karein</button></div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl text-xs">
+  <div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-base">👑 Owner / Staff Control</h2><button onclick="document.getElementById('roleModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <div id="rmUnlock" class="hidden space-y-2"><input id="rmPin" type="number" placeholder="Owner PIN (Default 1234)" class="w-full border-2 border-amber-400 rounded-lg p-2 text-center font-extrabold" /><button onclick="unlockOwner()" class="w-full bg-amber-500 font-bold py-2 rounded-xl">🔓 Unlock Owner</button></div>
+  <div id="rmLock" class="space-y-2"><p class="text-emerald-700 font-bold">✅ Abhi aap Owner Mode mein hain.</p><button onclick="lockStaff()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-xl">🔒 Staff Mode mein Lock Karein</button></div>
   </div>
-
+  </div>
+  
   <div id="settingsModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
-      <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">⚙️ Vismay Settings &amp; Cloud</h2><button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
-      <button onclick="document.getElementById('settingsModal').classList.add('hidden');openOnboarding();" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">🏢 Company Details &amp; Bill Format Badlein</button>
-      <div class="bg-slate-50 border rounded-xl p-2.5 space-y-1.5"><p class="font-bold">🤖 Gemini AI Key / Server Proxy URL:</p><input id="setApiKey" type="text" placeholder="AIzaSy... ya Edge Function URL" class="w-full border rounded-lg p-2 bg-white" /><button onclick="saveSetApiKey()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg">Save AI Key</button></div>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-emerald-950">☁️ Supabase Live Sync (Mobile ↔ Laptop):</p><input id="setSbUrl" type="text" placeholder="https://xxx.supabase.co" class="w-full border rounded-lg p-1.5 bg-white" /><input id="setSbKey" type="text" placeholder="Publishable / Anon Key" class="w-full border rounded-lg p-1.5 bg-white" /><div class="grid grid-cols-2 gap-1.5"><button onclick="saveSupabaseCfg()" class="bg-emerald-600 text-white font-bold py-2 rounded-lg">✅ Connect</button><button onclick="syncNow()" class="bg-white border border-emerald-500 text-emerald-800 font-bold py-2 rounded-lg">🔄 Sync Now</button></div></div>
-      <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-blue-950">🏛️ Dynamic Tax Rules:</p><div class="grid grid-cols-2 gap-2"><div><label>E-Way Limit (₹)</label><input id="setEwayLimit" type="number" class="w-full border rounded p-1 bg-white font-bold" /></div><div><label>Comp. Tax %</label><input id="setCompPct" type="number" step="0.1" class="w-full border rounded p-1 bg-white font-bold" /></div></div><button onclick="saveTaxRules()" class="w-full bg-blue-600 text-white font-bold py-1.5 rounded-lg">Save Tax Rules</button></div>
-      <div class="grid grid-cols-2 gap-2"><button onclick="downloadFullBackup()" class="bg-blue-600 text-white font-bold py-2 rounded-lg">⬇️ Backup JSON</button><label class="bg-slate-800 text-white font-bold py-2 rounded-lg text-center cursor-pointer">⬆️ Restore<input type="file" accept=".json" class="hidden" onchange="restoreFullBackup(event)" /></label></div>
-      <div class="grid grid-cols-4 gap-1.5 pt-1 border-t"><button onclick="dlPwaManifest()" class="border py-1.5 rounded font-bold">manifest</button><button onclick="dlPwaSw()" class="border py-1.5 rounded font-bold">sw.js</button><button onclick="dlPwaIcon(192)" class="border py-1.5 rounded font-bold">192px</button><button onclick="dlPwaIcon(512)" class="border py-1.5 rounded font-bold">512px</button></div>
-      <button onclick="signOutApp()" class="w-full bg-red-100 text-red-700 font-bold py-2 rounded-xl">🚪 Logout (Clear Company Cache)</button>
-    </div>
+  <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
+  <div class="flex justify-between items-center border-b pb-2"><h2 class="font-extrabold text-base">⚙️ Vismay Settings &amp; Cloud</h2><button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
+  <button onclick="document.getElementById('settingsModal').classList.add('hidden');openOnboarding();" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">🏢 Company Details &amp; Bill Format Badlein</button>
+  <div class="bg-slate-50 border rounded-xl p-2.5 space-y-1.5"><p class="font-bold">🤖 Gemini AI Key / Server Proxy URL:</p><input id="setApiKey" type="text" placeholder="AIzaSy... ya Edge Function URL" class="w-full border rounded-lg p-2 bg-white" /><button onclick="saveSetApiKey()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg">Save AI Key</button></div>
+  <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-emerald-950">☁️ Supabase Live Sync (Mobile ↔ Laptop):</p><input id="setSbUrl" type="text" placeholder="https://xxx.supabase.co" class="w-full border rounded-lg p-1.5 bg-white" /><input id="setSbKey" type="text" placeholder="Publishable / Anon Key" class="w-full border rounded-lg p-1.5 bg-white" /><div class="grid grid-cols-2 gap-1.5"><button onclick="saveSupabaseCfg()" class="bg-emerald-600 text-white font-bold py-2 rounded-lg">✅ Connect</button><button onclick="syncNow()" class="bg-white border border-emerald-500 text-emerald-800 font-bold py-2 rounded-lg">🔄 Sync Now</button></div></div>
+  <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-blue-950">🏛️ Dynamic Tax Rules:</p><div class="grid grid-cols-2 gap-2"><div><label>E-Way Limit (₹)</label><input id="setEwayLimit" type="number" class="w-full border rounded p-1 bg-white font-bold" /></div><div><label>Comp. Tax %</label><input id="setCompPct" type="number" step="0.1" class="w-full border rounded p-1 bg-white font-bold" /></div></div><button onclick="saveTaxRules()" class="w-full bg-blue-600 text-white font-bold py-1.5 rounded-lg">Save Tax Rules</button></div>
+  <div class="grid grid-cols-2 gap-2"><button onclick="downloadFullBackup()" class="bg-blue-600 text-white font-bold py-2 rounded-lg">⬇️ Backup JSON</button><label class="bg-slate-800 text-white font-bold py-2 rounded-lg text-center cursor-pointer">⬆️ Restore<input type="file" accept=".json" class="hidden" onchange="restoreFullBackup(event)" /></label></div>
+  <div class="grid grid-cols-4 gap-1.5 pt-1 border-t"><button onclick="dlPwaManifest()" class="border py-1.5 rounded font-bold">manifest</button><button onclick="dlPwaSw()" class="border py-1.5 rounded font-bold">sw.js</button><button onclick="dlPwaIcon(192)" class="border py-1.5 rounded font-bold">192px</button><button onclick="dlPwaIcon(512)" class="border py-1.5 rounded font-bold">512px</button></div>
+  <button onclick="signOutApp()" class="w-full bg-red-100 text-red-700 font-bold py-2 rounded-xl">🚪 Logout (Clear Company Cache)</button>
   </div>
-
+  </div>
+  
   <div id="deleteConfirmModal" style="z-index:60;" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl border-2 border-red-200">
-      <div class="flex items-center gap-2 text-red-700"><span class="text-2xl">⚠️</span><h2 id="dcTitle" class="font-extrabold text-base">Delete Karein?</h2></div>
-      <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs space-y-1"><p id="dcPartName" class="font-extrabold text-slate-900 text-sm"></p><p id="dcPartMeta" class="text-slate-600"></p><p id="dcWarn" class="text-red-700 font-semibold pt-1">Yeh stock list se hat jayega (Undo kar sakte hain)!</p></div>
-      <div class="grid grid-cols-2 gap-2"><button onclick="closeDeleteConfirm()" class="py-2.5 rounded-xl bg-slate-100 font-bold text-xs">Cancel</button><button onclick="executeConfirmedDelete()" class="py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">🗑️ Haan, Delete</button></div>
-    </div>
+  <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl border-2 border-red-200">
+  <div class="flex items-center gap-2 text-red-700"><span class="text-2xl">⚠️</span><h2 id="dcTitle" class="font-extrabold text-base">Delete Karein?</h2></div>
+  <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs space-y-1"><p id="dcPartName" class="font-extrabold text-slate-900 text-sm"></p><p id="dcPartMeta" class="text-slate-600"></p><p id="dcWarn" class="text-red-700 font-semibold pt-1">Yeh stock list se hat jayega (Undo kar sakte hain)!</p></div>
+  <div class="grid grid-cols-2 gap-2"><button onclick="closeDeleteConfirm()" class="py-2.5 rounded-xl bg-slate-100 font-bold text-xs">Cancel</button><button onclick="executeConfirmedDelete()" class="py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">🗑️ Haan, Delete</button></div>
   </div>
-
+  </div>
+  
   <div id="printableArea" class="hidden bg-white"></div>
   <script>
   const BV_KEYS = {
@@ -580,7 +576,7 @@
   let syncQueue = JSON.parse(localStorage.getItem(BV_KEYS.queue) || '[]');
   
   let sbClient = null, sbRealtime = null, isFlushing = false, activeTab = 'STOCK', hisabView = 'HISTORY';
-  let sellCart = [], purBatches = [], activePurBatchIdx = 0;
+  let sellCart = [], purBatches = [], activePurBatchIdx = 0, lastSellRateMode = 'INCL';
   let activeEwayBillId = null, activeViewBillId = null, activeViewImgUrl = '';
   let selectedFormatId = (profile && profile.format) || 'CLASSIC_BLUE';
   let customTheme = (profile && profile.customTheme) || null;
@@ -1224,7 +1220,6 @@
   const list = purchases.filter(b => (fMode !== 'TODAY' || b.dateIso === today) && (fMode !== 'MONTH' || (b.dateIso || '').startsWith(month)) && `${b.partyName} ${b.invoiceNo} ${b.date}`.toLowerCase().includes(q));
   document.getElementById('purchaseList').innerHTML = list.length ? list.map(b => `<div class="bg-white rounded-xl p-3 border shadow-sm flex justify-between items-center text-xs ${b.isReturn?'border-indigo-300 bg-indigo-50/30':''}"><div><p class="font-extrabold text-sm">${esc(b.partyName)} ${b.isReturn?'<span class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded">↩️ Return</span>':''}</p><p class="text-slate-500">Bill: <b>${esc(b.invoiceNo||'-')}</b> | ${esc(b.date)} | ${(b.items||[]).length} items</p></div><div class="flex items-center gap-2"><div class="text-right"><b class="text-sm ${b.isReturn?'text-indigo-700':'text-amber-700'}">₹${fmt(b.total)}</b><p class="text-[10px] text-slate-500">Paid: ₹${fmt(b.paid||0)}</p></div>${isOwner()?`<button onclick="askDeletePurBill('${b.id}')" class="bg-red-50 text-red-600 px-2.5 py-1.5 rounded-lg font-bold">🗑️</button>`:''}</div></div>`).join('') : `<p class="text-center text-slate-500 py-8 text-xs">Abhi koi Purchase Bill nahi hai.</p>`;
   }
-  
   function openSellModal(keepCart) {
   if (!keepCart) sellCart = [];
   const cus = parties.filter(p => p.type === 'CUSTOMER');
@@ -1234,6 +1229,8 @@
   document.getElementById('sbModeTag').textContent = mode === 'COMPOSITION' ? '1% Comp' : mode === 'REGULAR' ? 'Regular GST' : 'Non-GST';
   document.getElementById('sbPlaceWrap').classList.toggle('hidden', mode !== 'REGULAR');
   document.getElementById('sbRateModeWrap').classList.toggle('hidden', mode !== 'REGULAR');
+  lastSellRateMode = (mode === 'REGULAR' && profitBasis === 'NET') ? 'EXCL' : 'INCL';
+  document.getElementById('sbRateMode').value = lastSellRateMode;
   document.getElementById('sbTransport').value = ''; document.getElementById('sbVehicle').value = '';
   document.getElementById('sbItemSearch').value = ''; document.getElementById('sbSuggestions').classList.add('hidden');
   document.getElementById('sbItemScanStatus').classList.add('hidden'); document.getElementById('sbScanStatus').classList.add('hidden');
@@ -1275,13 +1272,19 @@
   if (!q) { box.classList.add('hidden'); return; }
   const hits = items.filter(i => `${i.name} ${i.partNo} ${i.hsn}`.toLowerCase().includes(q) || norm(i.name + i.partNo).includes(norm(q))).slice(0, 12);
   box.classList.remove('hidden');
-  box.innerHTML = hits.length ? hits.map(h => `<button onclick="addCartItem('${h.id}')" class="w-full text-left p-2 hover:bg-emerald-50 flex justify-between items-center"><div><b>${esc(h.name)}</b> (${esc(h.partNo||'-')})<br/><span class="text-[10px] text-slate-500">Stock: ${h.qty} | HSN:${h.hsn||'-'} | ${h.gstPct||18}%</span></div><b class="text-emerald-700">₹${fmt(h.sellPrice)} +</b></button>`).join('') : `<p class="p-2 text-slate-500">Nahi mila</p>`;
+  box.innerHTML = hits.length ? hits.map(h => `<button onclick="addCartItem('${h.id}')" class="w-full text-left p-2 hover:bg-emerald-50 flex justify-between items-center"><div><b>${esc(h.name)}</b> (${esc(h.partNo||'-')})<br/><span class="text-[10px] ${h.qty<=0?'text-red-600 font-bold':'text-slate-500'}">Stock: ${h.qty} | HSN:${h.hsn||'-'} | ${h.gstPct||18}%</span></div><b class="text-emerald-700">₹${fmt(h.sellPrice)} +</b></button>`).join('') : `<p class="p-2 text-slate-500">Nahi mila</p>`;
   }
   function addCartItem(id, addQty = 1) {
   const it = items.find(x => x.id === id); if (!it) return;
+  const mode = (profile && profile.taxMode) || 'REGULAR', curRateMode = document.getElementById('sbRateMode').value || 'INCL', gst = Number(it.gstPct ?? 18);
+  let rate = Number(it.sellPrice || 0);
+  if (mode === 'REGULAR' && gst > 0) {
+  if (profitBasis === 'WITH_GST' && curRateMode === 'EXCL') rate = +(rate / (1 + gst / 100)).toFixed(2);
+  else if (profitBasis === 'NET' && curRateMode === 'INCL') rate = Math.round(rate * (1 + gst / 100));
+  }
   const ex = sellCart.find(c => c.itemId === id);
   if (ex) ex.qty += addQty;
-  else sellCart.push({ itemId: it.id, name: it.name, partNo: it.partNo || '', hsn: it.hsn || '8708', gstPct: Number(it.gstPct ?? 18), qty: addQty, rate: Number(it.sellPrice || 0), disPct: 0, costBasis: Number(it.netCost || 0) });
+  else sellCart.push({ itemId: it.id, name: it.name, partNo: it.partNo || '', hsn: it.hsn || '8708', gstPct: gst, qty: addQty, rate, disPct: 0, costBasis: Number(it.netCost || 0) });
   document.getElementById('sbItemSearch').value = ''; document.getElementById('sbSuggestions').classList.add('hidden'); renderSellCart();
   }
   function calcCartTotals() {
@@ -1301,9 +1304,7 @@
   const rawGrand = sub + cgst + sgst + igst, grand = Math.round(rawGrand), roundOff = +(grand - rawGrand).toFixed(2);
   return { mode, rateMode, isSameState, sub, cgst, sgst, igst, roundOff, grand, prof, lineCalcs };
   }
-  function renderSellCart() {
-  const mode = (profile && profile.taxMode) || 'REGULAR';
-  document.getElementById('sbCartList').innerHTML = sellCart.map((c, idx) => `<div class="bg-slate-50 border rounded-xl p-2 flex flex-wrap items-center gap-1.5 justify-between"><div class="min-w-0 flex-1"><p class="font-bold truncate">${esc(c.name)}</p><p class="text-[10px] text-slate-500">HSN:${esc(c.hsn)} ${mode==='REGULAR'?`| GST:${c.gstPct}%`:''}</p></div><input type="number" min="1" value="${c.qty}" onchange="sellCart[${idx}].qty=Number(this.value)||1;renderSellCart();" class="w-11 border rounded p-1 text-center font-bold bg-white" /><input type="number" value="${c.rate}" onchange="sellCart[${idx}].rate=Number(this.value)||0;renderSellCart();" class="w-16 border rounded p-1 text-right font-bold bg-white text-emerald-700" /><input type="number" min="0" max="99" value="${c.disPct||0}" onchange="sellCart[${idx}].disPct=Number(this.value)||0;renderSellCart();" class="w-11 border rounded p-1 text-center bg-white" placeholder="Dis%" /><button onclick="sellCart.splice(${idx},1);renderSellCart();" class="text-red-500 font-bold px-1">✕</button></div>`).join('');
+  function updateSellTotalsLive() {
   const t = calcCartTotals();
   document.getElementById('sbSubtotal').textContent = '₹' + fmt2(t.sub);
   document.getElementById('sbTaxBreakup').innerHTML = t.mode === 'REGULAR' ? (t.isSameState ? `CGST: ₹${t.cgst.toFixed(2)} + SGST: ₹${t.sgst.toFixed(2)}` : `IGST: ₹${t.igst.toFixed(2)}`) : (t.mode === 'COMPOSITION' ? 'Bill of Supply (1%)' : 'Estimate');
@@ -1311,10 +1312,34 @@
   document.getElementById('sbGrandTotal').textContent = '₹' + fmt(t.grand); document.getElementById('sbPaid').value = t.grand;
   document.getElementById('sbEwayAlert').classList.toggle('hidden', t.grand < (taxRules.ewayLimit || 50000)); updateSellDue();
   }
+  function onSellCartFieldInput(idx, field, val) {
+  if (!sellCart[idx]) return;
+  sellCart[idx][field] = Number(val) || 0;
+  const it = items.find(x => x.id === sellCart[idx].itemId), avail = it ? Number(it.qty || 0) : 0, warnEl = document.getElementById('sbWarn_' + idx);
+  if (warnEl) { const over = sellCart[idx].qty > avail; warnEl.classList.toggle('hidden', !over); if (over) warnEl.textContent = `⚠️ Stock sirf ${avail} hai! (${sellCart[idx].qty - avail} kam hai)`; }
+  updateSellTotalsLive();
+  }
+  function renderSellCart() {
+  const mode = (profile && profile.taxMode) || 'REGULAR', curMode = document.getElementById('sbRateMode').value || 'EXCL';
+  if (mode === 'REGULAR' && curMode !== lastSellRateMode) {
+  sellCart.forEach(c => { const g = Number(c.gstPct || 0); if (g > 0 && c.rate > 0) c.rate = curMode === 'EXCL' ? +(c.rate / (1 + g / 100)).toFixed(2) : Math.round(c.rate * (1 + g / 100)); });
+  lastSellRateMode = curMode;
+  }
+  document.getElementById('sbCartList').innerHTML = sellCart.map((c, idx) => {
+  const it = items.find(x => x.id === c.itemId), avail = it ? Number(it.qty || 0) : 0, over = c.qty > avail;
+  return `<div class="border rounded-xl p-2 space-y-1 ${over?'bg-red-50 border-red-400':'bg-slate-50'}"><div class="flex flex-wrap items-center gap-1.5 justify-between"><div class="min-w-0 flex-1"><p class="font-bold truncate">${esc(c.name)}</p><p class="text-[10px] text-slate-500">Stock: <b>${avail}</b> | HSN:${esc(c.hsn)} ${mode==='REGULAR'?`| GST:${c.gstPct}%`:''}</p></div><input type="number" min="1" value="${c.qty}" oninput="onSellCartFieldInput(${idx},'qty',this.value)" onchange="sellCart[${idx}].qty=Math.max(1,Number(this.value)||1);renderSellCart();" class="w-12 border rounded p-1 text-center font-bold bg-white ${over?'border-red-500 text-red-700':''}" /><input type="number" step="0.01" value="${c.rate}" oninput="onSellCartFieldInput(${idx},'rate',this.value)" onchange="sellCart[${idx}].rate=Number(this.value)||0;renderSellCart();" class="w-16 border rounded p-1 text-right font-bold bg-white text-emerald-700" /><input type="number" min="0" max="99" value="${c.disPct||0}" oninput="onSellCartFieldInput(${idx},'disPct',this.value)" onchange="sellCart[${idx}].disPct=Number(this.value)||0;renderSellCart();" class="w-11 border rounded p-1 text-center bg-white" placeholder="Dis%" /><button onclick="sellCart.splice(${idx},1);renderSellCart();" class="text-red-500 font-bold px-1">✕</button></div><p id="sbWarn_${idx}" class="${over?'':'hidden'} text-[11px] font-extrabold text-red-700">⚠️ Stock sirf ${avail} hai! (${Math.max(0, c.qty - avail)} kam hai)</p></div>`;
+  }).join('');
+  updateSellTotalsLive();
+  }
   function setSellPaid(m) { document.getElementById('sbPaid').value = m === 'FULL' ? calcCartTotals().grand : 0; updateSellDue(); }
   function updateSellDue() { const g = calcCartTotals().grand, p = Number(document.getElementById('sbPaid').value) || 0; document.getElementById('sbDue').textContent = '₹' + fmt(Math.max(0, g - p)); }
   function saveSellBill() {
   if (!sellCart.length) return alert('Kam se kam 1 item jodein!');
+  const shortItems = sellCart.filter(c => { const it = items.find(x => x.id === c.itemId); return it && c.qty > Number(it.qty || 0); });
+  if (shortItems.length) {
+  const msg = shortItems.map(c => { const it = items.find(x => x.id === c.itemId); return `• ${c.name}: Stock ${it.qty}, Bill ${c.qty}`; }).join('\n');
+  if (!confirm(`⚠️ Stock Kam Hai!\n\n${msg}\n\nKya phir bhi yeh bill save karein?`)) return;
+  }
   const pid = document.getElementById('sbParty').value, party = parties.find(p => p.id === pid) || { id: 'WALKIN', name: 'WALK-IN CASH CUSTOMER' };
   const t = calcCartTotals(), touchedItems = [];
   sellCart.forEach(c => {
@@ -1602,14 +1627,16 @@
   const slice = files.slice(start, start + CHUNK);
   ld.textContent = `⏳ AI Page ${start + 1}–${Math.min(start + CHUNK, files.length)} / ${files.length} padh raha hai...`;
   const prevHint = rawBills.length ? `Previous pages ended on Supplier "${rawBills[rawBills.length - 1].supplierName}", Invoice "${rawBills[rawBills.length - 1].invoiceNo}". If first image continues that same bill, set "isContinuation": true.` : '';
-  const parts = [{ text: `Scan ${slice.length} Indian Purchase Invoice/Credit Note pages. Group consecutive pages of SAME Supplier+InvoiceNo into ONE bill object; create SEPARATE bill objects for DIFFERENT bills! ${prevHint} Buyer is "${myName}" (${myGst}) - NEVER put buyer as supplierName! Ignore neighbor bill edges & Packing/Freight/RoundOff as items; put P&F in "pf", CD% in "cdPct", RoundOff in "roundOff", ClosingBal in "closingBal". Clean Qty, netCost = TaxableAmount/Qty (2 decimals). JSON ONLY: {"bills":[{"isContinuation":false,"isCreditNote":false,"supplierName":"","supplierGstin":"","supplierPhone":"","invoiceNo":"","dateIso":"YYYY-MM-DD","pf":0,"cdPct":0,"roundOff":0,"grandTotal":0,"closingBal":null,"pagesCount":1,"items":[{"name":"","partNo":"","hsn":"","qty":1,"netCost":0,"gstPct":18}]}]}` }];
+  const parts = [{ text: `Scan ${slice.length} Indian Purchase Invoice/Credit Note pages. COMPLETELY IGNORE E-Way Bill Slips (Part-A Slip) or Transport Bilty — NEVER turn an E-Way Slip into a bill or stock item! Group consecutive/all pages of SAME Supplier+InvoiceNo into ONE bill object; create SEPARATE bill objects for DIFFERENT bills! ${prevHint} Buyer is "${myName}" (${myGst}) - NEVER put buyer as supplierName! Put ONLY final invoice Grand Total (NOT "C/F to Next page" or "B/F" Sub Total) in "grandTotal"! Ignore neighbor bill edges & Packing/Freight/RoundOff as items; put P&F in "pf", CD% in "cdPct", RoundOff in "roundOff", ClosingBal in "closingBal". Clean Qty, netCost = TaxableAmount/Qty (2 decimals). JSON ONLY: {"bills":[{"isContinuation":false,"isCreditNote":false,"supplierName":"","supplierGstin":"","supplierPhone":"","invoiceNo":"","dateIso":"YYYY-MM-DD","pf":0,"cdPct":0,"roundOff":0,"grandTotal":0,"closingBal":null,"pagesCount":1,"items":[{"name":"","partNo":"","hsn":"","qty":1,"netCost":0,"gstPct":18}]}]}` }];
   for (const f of slice) { const img = await resizeImgB64(f); parts.push({ inlineData: { mimeType: img.mimeType, data: img.data } }); }
-  const res = await callAI(parts), list = Array.isArray(res.bills) ? res.bills : (res.supplierName || res.items ? [res] : []);
+  const res = await callAI(parts), list = (Array.isArray(res.bills) ? res.bills : (res.supplierName || res.items ? [res] : [])).filter(b => (b.items && b.items.length) || Number(b.grandTotal) > 0);
   list.forEach(b => {
-  const prev = rawBills[rawBills.length - 1], sameInv = prev && norm(b.invoiceNo) && norm(prev.invoiceNo) === norm(b.invoiceNo) && (!b.supplierName || norm(b.supplierName) === norm(prev.supplierName));
+  const prev = rawBills.find(x => norm(b.invoiceNo) && norm(x.invoiceNo) === norm(b.invoiceNo) && (!b.supplierName || norm(x.supplierName) === norm(b.supplierName))) || rawBills[rawBills.length - 1];
+  const sameInv = prev && norm(b.invoiceNo) && norm(prev.invoiceNo) === norm(b.invoiceNo) && (!b.supplierName || norm(b.supplierName) === norm(prev.supplierName));
   if (prev && (b.isContinuation || (!b.invoiceNo && !b.supplierName) || sameInv)) {
   prev.items = [...(prev.items || []), ...(b.items || [])]; prev.pagesCount = (prev.pagesCount || 1) + (b.pagesCount || 1);
-  if (Number(b.grandTotal) > 0) prev.grandTotal = b.grandTotal; if (Number(b.pf) > 0) prev.pf = b.pf;
+  if (Number(b.grandTotal) > Number(prev.grandTotal || 0)) prev.grandTotal = b.grandTotal;
+  if (Number(b.pf) > 0) prev.pf = b.pf; if (Number(b.cdPct) > 0) prev.cdPct = b.cdPct;
   if (Number(b.roundOff) !== 0) prev.roundOff = b.roundOff; if (b.closingBal !== null && b.closingBal !== undefined) prev.closingBal = b.closingBal;
   } else { rawBills.push(b); }
   });
@@ -1892,5 +1919,3 @@
   </script>
   </body>
   </html>
-  
-  
