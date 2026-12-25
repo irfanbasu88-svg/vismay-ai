@@ -1892,33 +1892,5 @@
   </script>
   </body>
   </html>
-  ellTab();
-  if (activeTab === 'KHARCHA') renderKharchaTab();
-  if (activeTab === 'HISAB') renderHisabTab();
-  }
   
-  document.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); openSellModal(); } if (e.key === 'F4') { e.preventDefault(); switchTab('KHARCHA'); } });
-  window.addEventListener('online', () => { document.getElementById('offlineBar').classList.add('hidden'); updateSyncBadge(); flushSyncQueue().then(() => pullCloudData()); });
-  window.addEventListener('offline', () => { document.getElementById('offlineBar').classList.remove('hidden'); updateSyncBadge(); });
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  
-  document.getElementById('khDate').value = todayIso();
-  document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine);
-  applyRoleUI();
-  checkAuthState();
-  </script>
-  </body>
-  </html>
-  fault(); switchTab('KHARCHA'); } });
-  window.addEventListener('online', () => { document.getElementById('offlineBar').classList.add('hidden'); updateSyncBadge(); flushSyncQueue().then(() => pullCloudData()); });
-  window.addEventListener('offline', () => { document.getElementById('offlineBar').classList.remove('hidden'); updateSyncBadge(); });
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  
-  document.getElementById('khDate').value = todayIso();
-  document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine);
-  applyRoleUI();
-  checkAuthState();
-  </script>
-  </body>
-  </html>
   
