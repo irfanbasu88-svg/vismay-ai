@@ -2018,40 +2018,4 @@
   </script>
   </body>
   </html>
-  tElementById('setLangSelect').value = appLang; document.getElementById('setDefaultGst').value = String((profile && profile.defaultGst) ?? 18); document.getElementById('setApiKey').value = localStorage.getItem(BV_KEYS.api) || ''; document.getElementById('setSbUrl').value = localStorage.getItem(BV_KEYS.sbUrl) || ''; document.getElementById('setSbKey').value = localStorage.getItem(BV_KEYS.sbKey) || ''; document.getElementById('setEwayLimit').value = taxRules.ewayLimit || 50000; document.getElementById('setCompPct').value = taxRules.compPct || 1.0; document.getElementById('setBizType').value = (profile && profile.bizType) || 'ALL'; document.getElementById('setLicenseBadge').textContent = (planInfo.plan === 'PRO' || planInfo.plan === 'BASIC') ? `${planInfo.plan} ✅` : '14-Day Trial'; document.getElementById('settingsModal').classList.remove('hidden'); }
-    function saveSetApiKey() { localStorage.setItem(BV_KEYS.api, document.getElementById('setApiKey').value.trim()); localStorage.removeItem('bv_best_ai_model_v1'); alert('✅ AI Key Saved!'); }
-    function saveSupabaseCfg() { localStorage.setItem(BV_KEYS.sbUrl, document.getElementById('setSbUrl').value.trim()); localStorage.setItem(BV_KEYS.sbKey, document.getElementById('setSbKey').value.trim()); initSupabase(); syncPublicTaxRules(); alert('✅ Supabase Connected!'); }
-    function syncNow() { pullCloudData().then(() => alert('🔄 Live Cloud Sync Complete!')); }
-    function saveTaxRules() { taxRules.ewayLimit = Number(document.getElementById('setEwayLimit').value) || 50000; taxRules.compPct = Number(document.getElementById('setCompPct').value) || 1.0; saveLocal(); alert('✅ Tax Rules Updated!'); }
-    function downloadFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ shopSlots, activeSlot, appLang, profile, items, parties, sales, purchases, expenses, payments, trash, planInfo, taxRules }, null, 2)], { type: 'application/json' })); a.download = `VismayAI_FullBackup_${todayIso()}.json`; a.click(); }
-    function restoreFullBackup(ev) { const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.shopSlots) shopSlots = d.shopSlots; if (d.activeSlot) activeSlot = d.activeSlot; if (d.appLang) appLang = d.appLang; if (d.profile) profile = d.profile; if (Array.isArray(d.items)) items = d.items; if (Array.isArray(d.parties)) parties = d.parties; if (Array.isArray(d.sales)) sales = d.sales; if (Array.isArray(d.purchases)) purchases = d.purchases; if (Array.isArray(d.expenses)) expenses = d.expenses; if (Array.isArray(d.payments)) payments = d.payments; if (Array.isArray(d.trash)) trash = d.trash; saveLocal(); applyProfileHeader(); applyBizTypeUI(); applyLangUI(); alert('✅ Full Data Restored!'); } catch (e) { alert('❌ Invalid Backup File'); } }; r.readAsText(f); }
-    function dlPwaManifest() { const m = { name: 'Vismay AI', short_name: 'Vismay AI', start_url: './index.html', scope: './', display: 'standalone', background_color: '#f1f5f9', theme_color: '#0f172a', icons: [{ src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' })); a.download = 'manifest.json'; a.click(); }
-    function dlPwaSw() { const sw = `const C='vismay-pwa-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html'])));self.skipWaiting();});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sw], { type: 'text/javascript' })); a.download = 'sw.js'; a.click(); }
-    function dlPwaIcon(sz) { const c = document.createElement('canvas'); c.width = sz; c.height = sz; const ctx = c.getContext('2d'); ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, sz, sz); ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(sz*0.18, sz*0.2, sz*0.64, sz*0.38, sz*0.1); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.round(sz*0.24)}px system-ui`; ctx.fillText('VA', sz/2, sz*0.39); ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(sz*0.1)}px system-ui`; ctx.fillText('VISMAY AI', sz/2, sz*0.74); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `icon-${sz}.png`; a.click(); }, 'image/png'); }
-    
-    function renderAll() {
-    renderStock();
-    if (activeTab === 'PURCHASE') renderPurchaseTab();
-    if (activeTab === 'SELL') renderSellTab();
-    if (activeTab === 'KHARCHA') renderKharchaTab();
-    if (activeTab === 'HISAB') renderHisabTab();
-    }
-    
-    document.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); openSellModal(false, false); } if (e.key === 'F4') { e.preventDefault(); switchTab('KHARCHA'); } if (e.key === 'F12') { e.preventDefault(); openMagicSearch(); } });
-    window.addEventListener('online', () => { document.getElementById('offlineBar').classList.add('hidden'); updateSyncBadge(); flushSyncQueue().then(() => pullCloudData()); });
-    window.addEventListener('offline', () => { document.getElementById('offlineBar').classList.remove('hidden'); updateSyncBadge(); });
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
-    
-    document.getElementById('khDate').value = todayIso();
-    document.getElementById('hsMonthPick').value = todayIso().slice(0, 7);
-    document.getElementById('hsExactDate').value = todayIso();
-    fillYearSelect('hsYearPick');
-    document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine);
-    applyRoleUI();
-    updateSlotButtonsUI();
-    applyLangUI();
-    checkAuthState();
-    </script>
-    </body>
-    </html>
-    
+  
