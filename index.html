@@ -1821,12 +1821,7 @@
   async function shareBillImg() { try { const files = await Promise.all(activeViewImgUrls.map(async (u, i) => new File([await (await fetch(u)).blob()], `Bill_P${i+1}.png`, { type: 'image/png' }))); if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, title: 'Vismay AI Document' }); else downloadBillImg(); } catch (e) { downloadBillImg(); } }
   function printActiveBill() { const p = document.getElementById('printableArea'); p.innerHTML = activeViewImgUrls.map((u, i) => `<img src="${u}" class="${i<activeViewImgUrls.length-1?'print-page-break':''}" style="width:100%;max-width:780px;margin:0 auto;display:block;" />`).join(''); p.classList.remove('hidden'); window.print(); p.classList.add('hidden'); }
   function shareBillTextWa() { const b = sales.find(x => x.id === activeViewBillId); if (!b) return; window.open(`https://wa.me/?text=${encodeURIComponent(`*${(profile&&profile.name)||'VISMAY AI'}*\n${b.isEstimate?'Quotation/Estimate':'Invoice'}: ${b.billNo} (${b.date})\nParty: ${b.partyName}\nTotal: *₹${fmt(b.grandTotal)}*`)}`, '_blank'); }
-  ```
   
-  ---
-  
-  ### Part 8/8 (Kharcha, Purchase Scanner, Ledger, 8 Sheets, AI Help Desk & Init)
-  ```javascript
   function saveExpense() { const amt = Number(document.getElementById('khAmt').value) || 0; if (amt <= 0) return alert('Enter valid amount!'); const dateIso = document.getElementById('khDate').value || todayIso(), exp = { id: 'EXP_' + Date.now(), dateIso, date: isoToDmy(dateIso), cat: document.getElementById('khCat').value, amount: amt, mode: document.getElementById('khMode').value, note: document.getElementById('khNote').value.trim() }; expenses.unshift(exp); cloudUpsert('expenses', toExpRow(exp)); document.getElementById('khAmt').value = ''; document.getElementById('khNote').value = ''; saveLocal(); }
   async function handleExpensePhotoScan(ev) {
   const f = ev.target.files?.[0]; if (!f) return; const st = document.getElementById('khAiStatus'); st.classList.remove('hidden'); st.textContent = '⏳ AI scanning receipt...';
