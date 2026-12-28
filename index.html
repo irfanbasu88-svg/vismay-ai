@@ -143,7 +143,7 @@
         <div class="flex justify-between items-center"><h3 data-i18n="ob_fmt_title" class="font-extrabold text-sm text-slate-900">🎨 Bill Format Chunein:</h3><span class="text-[11px] text-slate-500">1-Tap Select</span></div>
         <div id="formatCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
-      <button onclick="saveCompanyProfile()" data-i18n="btn_save_company" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg">✅ Company &amp; Bill Format Save Karein</button>
+      <button id="btnSaveCompany" onclick="saveCompanyProfile()" data-i18n="btn_save_company" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg">✅ Company &amp; Bill Format Save Karein</button>
     </div>
   </div>
   <!-- 3. MAIN APP SHELL -->
@@ -716,7 +716,6 @@
   <div id="rmLock" class="space-y-2"><p class="text-emerald-700 font-bold">✅ Active Mode: Owner</p><button onclick="lockStaff()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-xl">🔒 Lock to Staff Mode</button></div>
   </div>
   </div>
-  
   <!-- 8-DIGIT PASSWORD MODAL FOR REGULAR <-> COMPOSITION SWITCH -->
   <div id="switchPinModal" style="z-index:65;" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4">
   <form onsubmit="event.preventDefault();verifySwitchPin();return false;" class="bg-white rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl border-2 border-blue-200 text-xs">
@@ -739,10 +738,10 @@
   <button onclick="document.getElementById('settingsModal').classList.add('hidden');openOnboarding();" class="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl">🏢 Edit Company Details &amp; Bill Format</button>
   <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-rose-950">🔐 Regular ↔ Comp Switch PIN (Exact 8 Digits):</p><div class="flex gap-1.5"><input id="setSwitchPin" type="password" inputmode="numeric" maxlength="8" placeholder="8-digit PIN (e.g. 98765432)" class="flex-1 border rounded-lg p-1.5 bg-white font-mono font-bold tracking-widest" /><button onclick="saveSwitchPinSetting()" class="bg-rose-700 text-white font-bold px-3 rounded-lg">Save PIN</button></div></div>
   <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 space-y-1"><p class="font-bold text-indigo-950">🎯 Business Type (Screen Layout):</p><select id="setBizType" onchange="changeBizTypeQuick()" class="w-full border rounded-lg p-1.5 bg-white font-bold"><option value="ALL">⚡ All Features</option><option value="TRADER">🛒 Trader / Store (Kirana, Parts)</option><option value="WORKSHOP">🔧 Workshop (18% Labour + Parts)</option><option value="MANUFACTURER">🏭 Manufacturer (AI Quotation + E-Way)</option></select></div>
-  <div class="bg-purple-50 border border-purple-200 rounded-xl p-2.5 space-y-1.5"><div class="flex justify-between items-center"><p class="font-bold text-purple-950">🔑 Plan &amp; Activation Code:</p><span id="setLicenseBadge" class="bg-purple-700 text-white px-2 py-0.5 rounded font-bold text-[10px]">60-Day Trial</span></div><div class="flex gap-1.5"><input id="setLicenseCode" type="text" placeholder="VM27-XXXX-XXXX" class="flex-1 border rounded-lg p-1.5 bg-white uppercase font-mono font-bold" /><button onclick="activateLicenseCode()" class="bg-purple-700 text-white font-bold px-3 rounded-lg">Activate</button></div></div>
+  <div id="setLicenseCard" class="bg-purple-50 border border-purple-200 rounded-xl p-2.5 space-y-1.5"><div class="flex justify-between items-center"><p class="font-bold text-purple-950">🎁 Plan Status:</p><span id="setLicenseBadge" class="bg-purple-700 text-white px-2 py-0.5 rounded font-bold text-[10px]">60-Day Trial</span></div><p id="setBetaTrialNote" class="text-[11px] text-purple-900 font-semibold">Beta Free Trial Active — All AI &amp; Cloud Sync Unlocked!</p><div id="setLicenseInputRow" class="flex gap-1.5"><input id="setLicenseCode" type="text" placeholder="VM27-XXXX-XXXX" class="flex-1 border rounded-lg p-1.5 bg-white uppercase font-mono font-bold" /><button onclick="activateLicenseCode()" class="bg-purple-700 text-white font-bold px-3 rounded-lg">Activate</button></div></div>
   <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-2">
   <div class="flex items-center justify-between gap-2"><span class="font-bold text-emerald-950">☁️ Cloud Sync &amp; AI Proxy: Auto-Active ✅</span><button onclick="syncNow()" class="bg-emerald-600 text-white font-bold px-3 py-1 rounded-lg">🔄 Sync Now</button></div>
-  <details class="text-[11px]">
+  <details id="setAdvancedDetails" class="text-[11px]">
   <summary class="cursor-pointer font-bold text-slate-600">⚙️ Advanced / Custom Key Override (Optional)</summary>
   <div class="pt-2 space-y-2">
   <div class="space-y-1"><p class="font-bold">🤖 Custom Gemini AI Key / Proxy URL:</p><input id="setApiKey" type="text" placeholder="Auto-Proxy Active (Leave blank for default)" class="w-full border rounded-lg p-1.5 bg-white" /><button onclick="saveSetApiKey()" class="w-full bg-slate-900 text-white font-bold py-1.5 rounded-lg">Save AI Override</button></div>
@@ -750,9 +749,9 @@
   </div>
   </details>
   </div>
-  <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-blue-950">🏛️ Dynamic Tax Rules:</p><div class="grid grid-cols-2 gap-2"><div><label>E-Way Limit (₹)</label><input id="setEwayLimit" type="number" class="w-full border rounded p-1 bg-white font-bold" /></div><div><label>Comp. Tax %</label><input id="setCompPct" type="number" step="0.1" class="w-full border rounded p-1 bg-white font-bold" /></div></div><button onclick="saveTaxRules()" class="w-full bg-blue-600 text-white font-bold py-1.5 rounded-lg">Save Tax Rules</button></div>
+  <div id="setTaxRulesCard" class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-1.5"><p class="font-bold text-blue-950">🏛️ Dynamic Tax Rules:</p><div class="grid grid-cols-2 gap-2"><div><label>E-Way Limit (₹)</label><input id="setEwayLimit" type="number" class="w-full border rounded p-1 bg-white font-bold" /></div><div><label>Comp. Tax %</label><input id="setCompPct" type="number" step="0.1" class="w-full border rounded p-1 bg-white font-bold" /></div></div><button onclick="saveTaxRules()" class="w-full bg-blue-600 text-white font-bold py-1.5 rounded-lg">Save Tax Rules</button></div>
   <div class="grid grid-cols-3 gap-1.5"><button onclick="downloadFullBackup()" class="bg-blue-600 text-white font-bold py-2 rounded-lg">⬇️ Backup</button><label class="bg-slate-800 text-white font-bold py-2 rounded-lg text-center cursor-pointer">⬆️ Restore<input type="file" accept=".json" class="hidden" onchange="restoreFullBackup(event)" /></label><button onclick="openTrashModal()" class="bg-red-50 border border-red-300 text-red-700 font-bold py-2 rounded-lg">🗑️ Recycle Bin</button></div>
-  <div class="grid grid-cols-4 gap-1.5 pt-1 border-t"><button onclick="dlPwaManifest()" class="border py-1.5 rounded font-bold">manifest</button><button onclick="dlPwaSw()" class="border py-1.5 rounded font-bold">sw.js</button><button onclick="dlPwaIcon(192)" class="border py-1.5 rounded font-bold">192px</button><button onclick="dlPwaIcon(512)" class="border py-1.5 rounded font-bold">512px</button></div>
+  <div id="setPwaDevRow" class="grid grid-cols-4 gap-1.5 pt-1 border-t"><button onclick="dlPwaManifest()" class="border py-1.5 rounded font-bold">manifest</button><button onclick="dlPwaSw()" class="border py-1.5 rounded font-bold">sw.js</button><button onclick="dlPwaIcon(192)" class="border py-1.5 rounded font-bold">192px</button><button onclick="dlPwaIcon(512)" class="border py-1.5 rounded font-bold">512px</button></div>
   <button onclick="signOutApp()" class="w-full bg-red-100 text-red-700 font-bold py-2 rounded-xl">🚪 Logout (Clear Company Cache)</button>
   </div>
   </div>
@@ -1058,10 +1057,15 @@
   bar.classList.toggle('hidden', !show); if (show) document.getElementById('govtNoticeText').textContent = '📢 ' + taxRules.govtNotice;
   }
   function dismissGovtNotice() { localStorage.setItem('bv_notice_seen_v1', String(taxRules.noticeVersion || 1)); renderGovtNotice(); }
+  const PROMOTER_EMAIL = 'irfanbasu88@gmail.com';
+  let currentUserEmail = '';
+  const isPromoter = () => currentUserEmail.toLowerCase() === PROMOTER_EMAIL;
   async function syncPublicTaxRules() {
   if (!sbClient || !navigator.onLine) { renderGovtNotice(); return; }
-  const { data: tr } = await sbClient.from('tax_rules').select('*').eq('id', 1).maybeSingle().catch(() => ({ data: null }));
+  try {
+  const { data: tr } = await sbClient.from('tax_rules').select('*').eq('id', 1).maybeSingle();
   if (tr) { taxRules.ewayLimit = Number(tr.eway_limit || 50000); taxRules.compPct = Number(tr.comp_pct || 1.0); taxRules.recycleDays = Number(tr.recycle_days || 60); taxRules.trialDays = Number(tr.trial_days || 60); if (Array.isArray(tr.ai_models) && tr.ai_models.length) taxRules.aiModels = tr.ai_models; taxRules.govtNotice = tr.govt_notice || ''; taxRules.noticeVersion = Number(tr.notice_version || 1); localStorage.setItem(BV_KEYS.rules, JSON.stringify(taxRules)); }
+  } catch (e) {}
   renderGovtNotice();
   }
   function updateSyncBadge() {
@@ -1082,20 +1086,20 @@
   syncPublicTaxRules();
   if (navigator.onLine) {
   const { data } = await sbClient.auth.getSession().catch(() => ({ data: {} }));
-  if (data && data.session) { document.getElementById('authOverlay').classList.add('hidden'); await pullCloudData(); if (!profile) openOnboarding(); else { applyProfileHeader(); applyBizTypeUI(); updateSlotButtonsUI(); applyLangUI(); renderAll(); } return; }
+  if (data && data.session) { currentUserEmail = data.session.user?.email || ''; document.getElementById('authOverlay').classList.add('hidden'); await pullCloudData(); if (!profile) openOnboarding(); else { applyProfileHeader(); applyBizTypeUI(); updateSlotButtonsUI(); applyLangUI(); renderAll(); } return; }
   }
   } else { renderGovtNotice(); }
   if (profile) { document.getElementById('authOverlay').classList.add('hidden'); ensureDefaults(); applyProfileHeader(); applyBizTypeUI(); updateSlotButtonsUI(); applyLangUI(); renderAll(); }
   else { document.getElementById('authOverlay').classList.remove('hidden'); }
   }
   async function loginWithGoogle() { if (!initSupabase()) return alert('Cloud connection failed. Tap Free Trial / Demo.'); const { error } = await sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } }); if (error) alert('Login Error: ' + error.message); }
-  async function sendEmailOtp() { const email = document.getElementById('authEmailInput').value.trim(); if (!email) return alert('Enter email!'); if (!initSupabase()) return alert('Cloud connection failed. Tap Free Trial / Demo.'); const { error } = await sbClient.auth.signInWithOtp({ email }); if (error) return alert('OTP Error: ' + error.message); document.getElementById('authOtpBox').classList.remove('hidden'); }
+  async function sendEmailOtp() { const email = document.getElementById('authEmailInput').value.trim(); if (!email) return alert('Enter email!'); if (!initSupabase()) return alert('Cloud connection failed. Tap Free Trial / Demo.'); const { error } = await sbClient.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } }); if (error) return alert('OTP Error: ' + error.message); document.getElementById('authOtpBox').classList.remove('hidden'); }
   async function verifyEmailOtp() { const email = document.getElementById('authEmailInput').value.trim(), token = document.getElementById('authOtpInput').value.trim(); if (!token) return alert('Enter OTP!'); const { error } = await sbClient.auth.verifyOtp({ email, token, type: 'email' }); if (error) return alert('Invalid OTP: ' + error.message); document.getElementById('authOverlay').classList.add('hidden'); await pullCloudData(); if (!profile) openOnboarding(); }
   function enterDemoMode() { isDemoMode = true; localStorage.setItem(BV_KEYS.demo, '1'); document.getElementById('authOverlay').classList.add('hidden'); ensureDefaults(); if (!profile) openOnboarding(); else { applyProfileHeader(); applyBizTypeUI(); saveLocal(); } }
   async function signOutApp() {
   if (sbRealtime && sbClient) await sbClient.removeChannel(sbRealtime).catch(() => {}); if (sbClient) await sbClient.auth.signOut().catch(() => {});
   [BV_KEYS.profile, BV_KEYS.shopId, BV_KEYS.items, BV_KEYS.parties, BV_KEYS.sales, BV_KEYS.pur, BV_KEYS.exp, BV_KEYS.pay, BV_KEYS.cnt, BV_KEYS.estCnt, BV_KEYS.trash, BV_KEYS.plan, BV_KEYS.slots, BV_KEYS.activeSlot, BV_KEYS.demo, BV_KEYS.queue, 'bv_seeded_REGULAR', 'bv_seeded_COMPOSITION'].forEach(k => localStorage.removeItem(k));
-  shopSlots = {}; activeSlot = 'REGULAR'; profile = null; currentShopId = ''; items = []; parties = []; sales = []; purchases = []; expenses = []; payments = []; trash = []; syncQueue = []; isDemoMode = false;
+  shopSlots = {}; activeSlot = 'REGULAR'; profile = null; currentShopId = ''; currentUserEmail = ''; items = []; parties = []; sales = []; purchases = []; expenses = []; payments = []; trash = []; syncQueue = []; isDemoMode = false;
   document.getElementById('settingsModal').classList.add('hidden'); document.getElementById('authOverlay').classList.remove('hidden');
   }
   const toItemRow = it => ({ shop_id: currentShopId, id: it.id, name: it.name, part_no: it.partNo || '', hsn: it.hsn || '8708', gst_pct: Number(it.gstPct ?? 18), rack: it.isService ? ('__SVC__' + (it.rack || '')) : (it.rack || ''), qty: Number(it.qty || 0), net_cost: Number(it.netCost || 0), profit_pct: Number(it.profitPct ?? 15), sell_price: Number(it.sellPrice || 0), supplier_history: it.supplierHistory || [], updated_at: new Date().toISOString() });
@@ -1138,19 +1142,23 @@
   await flushSyncQueue(); await syncPublicTaxRules();
   const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} }));
   const uid = uData?.user?.id; if (!uid) return;
+  currentUserEmail = uData?.user?.email || currentUserEmail;
   isDemoMode = false; localStorage.removeItem(BV_KEYS.demo);
-  const { data: mems } = await sbClient.from('shop_members').select('shop_id, role').eq('user_id', uid).eq('status', 'ACTIVE').catch(() => ({ data: [] }));
-  if (!mems || !mems.length) return;
+  let mems = [];
+  try { const rM = await sbClient.from('shop_members').select('shop_id, role').eq('user_id', uid).eq('status', 'ACTIVE'); mems = rM.data || []; } catch (e) {}
+  if (!mems.length) return;
   const useId = targetShopId || currentShopId || mems[0].shop_id, mem = mems.find(m => m.shop_id === useId) || mems[0];
   currentShopId = mem.shop_id;
   if (mem.role === 'STAFF') { currentRole = 'STAFF'; localStorage.setItem(BV_KEYS.role, 'STAFF'); applyRoleUI(); }
-  const { data: sh } = await sbClient.from('shops').select('*').eq('id', currentShopId).maybeSingle().catch(() => ({ data: null }));
+  let sh = null;
+  try { const rS = await sbClient.from('shops').select('*').eq('id', currentShopId).maybeSingle(); sh = rS.data || null; } catch (e) {}
   if (sh) {
   profile = { name: sh.name, tagline: sh.tagline, taxMode: sh.tax_mode, defaultGst: (profile && profile.defaultGst) ?? 18, bizType: (profile && profile.bizType) || 'ALL', gstin: sh.gstin, state: sh.state_code, phone: sh.phone, address: sh.address, pin: sh.pin, bank: sh.bank, ifsc: sh.ifsc, upi: sh.upi, format: sh.bill_format, customTheme: customTheme };
   activeSlot = profile.taxMode === 'COMPOSITION' ? 'COMPOSITION' : 'REGULAR';
   billCounter = Math.max(billCounter, Number(sh.bill_counter || 101));
   planInfo = { plan: sh.plan || 'TRIAL', code: sh.license_code || '', expiresAt: sh.trial_ends_at || '' };
   }
+  try {
   const [rIt, rPt, rIn, rEx, rPy] = await Promise.all([
   sbClient.from('items').select('*').eq('shop_id', currentShopId),
   sbClient.from('parties').select('*').eq('shop_id', currentShopId),
@@ -1163,6 +1171,7 @@
   if (rIn.data) { const all = rIn.data.map(fromInvRow); sales = all.filter((_, i) => rIn.data[i].inv_type === 'SELL' || rIn.data[i].inv_type === 'ESTIMATE'); purchases = all.filter((_, i) => rIn.data[i].inv_type === 'PURCHASE' || rIn.data[i].inv_type === 'CREDIT_NOTE'); }
   if (rEx.data) expenses = rEx.data.map(fromExpRow);
   if (rPy.data) payments = rPy.data.map(fromPayRow);
+  } catch (e) {}
   ensureDefaults(); applyProfileHeader(); applyBizTypeUI(); saveLocal(); subscribeRealtime();
   }
   function subscribeRealtime() {
@@ -1303,22 +1312,35 @@
   }
   async function saveCompanyProfile() {
   const name = document.getElementById('obName').value.trim().toUpperCase(); if (!name) return alert('Company / Shop Name is required!');
+  const btn = document.getElementById('btnSaveCompany'); if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+  try {
   const tMode = document.getElementById('obTaxMode').value; activeSlot = (tMode === 'COMPOSITION') ? 'COMPOSITION' : 'REGULAR';
   profile = { name, taxMode: tMode, defaultGst: Number(document.getElementById('obDefaultGst').value ?? 18), bizType: document.getElementById('obBizType').value || 'ALL', gstin: document.getElementById('obGstin').value.trim().toUpperCase(), state: document.getElementById('obState').value || '24', phone: document.getElementById('obPhone').value.trim(), address: document.getElementById('obAddress').value.trim(), pin: document.getElementById('obPin').value.trim(), tagline: document.getElementById('obTagline').value.trim(), bank: document.getElementById('obBank').value.trim(), ifsc: document.getElementById('obIfsc').value.trim().toUpperCase(), upi: document.getElementById('obUpi').value.trim(), format: selectedFormatId, customTheme };
   if (sbClient && navigator.onLine) {
   const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} })), uid = uData?.user?.id;
   if (uid) {
+  currentUserEmail = uData?.user?.email || currentUserEmail; isDemoMode = false; localStorage.removeItem(BV_KEYS.demo);
   const shopPayload = { owner_id: uid, name: profile.name, tagline: profile.tagline, tax_mode: profile.taxMode, gstin: profile.gstin, state_code: profile.state, phone: profile.phone, address: profile.address, pin: profile.pin, bank: profile.bank, ifsc: profile.ifsc, upi: profile.upi, bill_format: profile.format, bill_counter: billCounter, updated_at: new Date().toISOString() };
   if (!currentShopId) {
-  const { data: newSh, error: shErr } = await sbClient.from('shops').insert(shopPayload).select('id, plan, trial_ends_at').single().catch(e => ({ data: null, error: e }));
+  const { data: newSh, error: shErr } = await sbClient.from('shops').insert(shopPayload).select('id, plan, trial_ends_at').single();
   if (shErr) { alert('⚠️ ' + (shErr.message || 'Beta limit / Save error')); return; }
   if (newSh?.id) { currentShopId = newSh.id; planInfo = { plan: newSh.plan || 'TRIAL', code: '', expiresAt: newSh.trial_ends_at || '' }; subscribeRealtime(); }
   }
-  else { await sbClient.from('shops').update(shopPayload).eq('id', currentShopId).catch(() => {}); }
-  ensureDefaults(); cloudUpsert('parties', parties.map(toPartyRow)); cloudUpsert('items', items.map(toItemRow));
+  else { const { error: upErr } = await sbClient.from('shops').update(shopPayload).eq('id', currentShopId); if (upErr) console.warn(upErr); }
+  ensureDefaults();
+  if (currentShopId) {
+  cloudUpsert('parties', parties.map(toPartyRow)); cloudUpsert('items', items.map(toItemRow));
+  if (sales.length) cloudUpsert('invoices', sales.map(toSellRow));
+  if (purchases.length) cloudUpsert('invoices', purchases.map(toPurRow));
+  if (expenses.length) cloudUpsert('expenses', expenses.map(toExpRow));
+  if (payments.length) cloudUpsert('payments', payments.map(toPayRow));
+  await flushSyncQueue();
   }
   }
-  document.getElementById('onboardingOverlay').classList.add('hidden'); ensureDefaults(); applyProfileHeader(); applyBizTypeUI(); saveLocal(); switchTab('STOCK');
+  }
+  document.getElementById('onboardingOverlay').classList.add('hidden'); ensureDefaults(); applyProfileHeader(); applyBizTypeUI(); updateSyncBadge(); saveLocal(); switchTab('STOCK');
+  } catch (e) { alert('⚠️ Save Error: ' + (e.message || e)); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = t('btn_save_company'); } }
   }
   function applyProfileHeader() {
   if (!profile) return; const modeMap = { REGULAR: 'Regular GST', COMPOSITION: '1% Composition', NONGST: 'Non-GST' };
@@ -1393,7 +1415,6 @@
   return `<div class="bg-white rounded-xl p-3 border shadow-sm space-y-2 ${i.qty<=0?'border-red-400 bg-red-50/30':''}"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><h3 class="font-extrabold text-sm">${esc(i.name)}</h3>${i.rack?`<span class="bg-indigo-50 text-indigo-800 text-[10px] font-bold px-1.5 py-0.5 rounded">${esc(i.rack)}</span>`:''}<span class="bg-slate-100 text-slate-600 text-[10px] font-mono px-1.5 py-0.5 rounded">HSN:${esc(i.hsn||'-')} | ${gst}%</span>${i.qty<=0?`<span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">0 Stock</span>`:''}</div><p class="text-[11px] text-slate-500 font-mono mt-0.5">${esc(i.partNo||'No Part No')}${isOwner()?` | ${costTxt}`:''}</p>${best?`<p class="text-[10px] text-emerald-800 font-semibold mt-0.5">🏆 Best: ${esc(best.supplier)} (₹${Number(best.netCost).toFixed(2)})</p>`:''}</div><div class="flex items-center justify-between sm:justify-end gap-1.5"><div class="text-right mr-1"><span class="px-2 py-0.5 rounded text-xs font-extrabold ${i.qty<=0?'bg-red-100 text-red-700':'bg-emerald-100 text-emerald-800'}">${i.qty} Pcs</span><p class="text-sm font-extrabold text-emerald-700">Sell: ₹${fmt(curSell)} ${isOwner()?`<span class="text-[10px] ${curProfAmt>=0?'text-emerald-700':'text-red-600'}">(${curProfAmt>=0?'+':''}₹${fmt(curProfAmt)} / ${curProfPct}%)</span>`:''}</p></div>${isOwner()?`<button onclick="openItemHistory('${i.id}')" class="bg-slate-100 px-2 py-1.5 rounded-lg text-xs font-bold">📜</button><button onclick="openItemModal('${i.id}')" class="bg-blue-50 text-blue-700 px-2 py-1.5 rounded-lg text-xs font-bold">✏️</button><button onclick="askDeleteItem('${i.id}')" class="bg-red-50 text-red-600 px-2 py-1.5 rounded-lg text-xs font-bold">🗑️</button>`:''}</div></div>${isOwner()&&basis>0?`<div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-slate-100"><span class="text-[10px] font-bold text-slate-400 mr-1">Margin:</span>${pPills}</div>`:''}</div>`;
   }).join('') : `<div class="bg-white rounded-xl p-8 text-center text-xs text-slate-500 border">No items or services yet — tap "+ New Item" or "🔧 + Labour".</div>`;
   }
-  
   function openItemHistory(id) {
   const it = items.find(x => x.id === id); if (!it) return; document.getElementById('ihTitle').textContent = `${it.name} (${it.partNo || '-'})`;
   const hist = (it.supplierHistory || []).slice().reverse(), minC = hist.length ? Math.min(...hist.map(h => Number(h.netCost || 0))) : 0;
@@ -1689,7 +1710,7 @@
   const bill = { id: (isEst ? 'EST_' : 'SB_') + Date.now(), isEstimate: isEst, isPaperQuote, deductStock, inLedger, subject, terms, note, convertedTo: '', billNo, dateIso: document.getElementById('sbDate').value || todayIso(), date: isoToDmy(document.getElementById('sbDate').value || todayIso()), partyId: party.id, partyName: party.name, partyState: document.getElementById('sbState').value, taxMode: t.mode, rateMode: t.rateMode, isSameState: t.isSameState, transport: document.getElementById('sbTransport').value.trim(), vehicle: document.getElementById('sbVehicle').value.trim().toUpperCase(), pf: t.pf, cdPct: t.cdPct, subtotal: t.sub, cgst: t.cgst, sgst: t.sgst, igst: t.igst, roundOff: t.roundOff, grandTotal: t.grand, paid: Number(document.getElementById('sbPaid').value) || 0, profit: t.prof, items: t.lineCalcs, eway: null };
   if (oldEst && !isEst) { oldEst.convertedTo = bill.billNo; cloudUpsert('invoices', toSellRow(oldEst)); }
   sales.unshift(bill); cloudUpsert('invoices', toSellRow(bill)); if (touchedItems.length) cloudUpsert('items', touchedItems.map(toItemRow));
-  if (!isEst && sbClient && currentShopId && navigator.onLine) sbClient.from('shops').update({ bill_counter: billCounter }).eq('id', currentShopId).catch(() => {});
+  if (!isEst && sbClient && currentShopId && navigator.onLine) sbClient.from('shops').update({ bill_counter: billCounter }).eq('id', currentShopId).then(null, () => {});
   closeSellModal(); saveLocal(); openBillView(bill.id);
   }
   function convertEstimateToBill(estId) {
@@ -1746,7 +1767,6 @@
   p.innerHTML = `<div style="max-width:740px;margin:0 auto;padding:24px;border:2px solid #0f172a;font-family:system-ui;"><h2 style="text-align:center;margin:0;font-size:20px;">E-WAY BILL SYSTEM — PART-A SLIP</h2><hr style="margin:12px 0;"/><table style="width:100%;font-size:13px;line-height:1.9;"><tr><td><b>E-Way Bill No:</b></td><td>${esc(ewb)}</td><td><b>Distance:</b></td><td>${esc(document.getElementById('ewDist').value)} KMs</td></tr><tr><td><b>Supplier GSTIN:</b></td><td colspan="3">${esc((profile&&profile.gstin)||'URP')} - ${esc((profile&&profile.name)||'')} (PIN: ${esc((profile&&profile.pin)||'-')})</td></tr><tr><td><b>Recipient GSTIN:</b></td><td colspan="3">${esc(buyer.gstin||'URP')} - ${esc(b.partyName)} (PIN: ${esc(buyer.pin||'-')})</td></tr><tr><td><b>Document No:</b></td><td>${esc(b.billNo)}</td><td><b>Document Date:</b></td><td>${esc(b.date)}</td></tr><tr><td><b>Value of Goods:</b></td><td>₹${fmt2(b.grandTotal)}</td><td><b>Vehicle / Mode:</b></td><td>${esc(document.getElementById('ewVehicle').value||'-')} (Road)</td></tr><tr><td><b>Transporter:</b></td><td colspan="3">${esc(document.getElementById('ewTransId').value||'-')} &amp; ${esc(document.getElementById('ewTransName').value||'-')}</td></tr></table></div>`;
   p.classList.remove('hidden'); window.print(); p.classList.add('hidden');
   }
-  
   function openBillView(billId) {
   const b = sales.find(x => x.id === billId); if (!b) return; activeViewBillId = billId; document.getElementById('bvConvertBtn').classList.toggle('hidden', !b.isEstimate);
   const allF = (profile && profile.customTheme) ? [profile.customTheme, ...BILL_FORMATS] : BILL_FORMATS, fmtCfg = allF.find(f => f.id === ((profile && profile.format) || 'CLASSIC_BLUE')) || BILL_FORMATS[0];
@@ -1925,7 +1945,6 @@
   }
   function openHsnModal() { document.getElementById('hsnModal').classList.remove('hidden'); }
   async function findHsnWithAi() { const q = document.getElementById('hsnQuery').value.trim(); if (!q) return; const res = document.getElementById('hsnResult'); res.textContent = '⏳ Searching HSN / SAC...'; try { const d = await callAI([{ text: `Indian GST HSN or SAC code & rate % for "${q}" JSON ONLY: {"hsn":"","gstPct":18,"description":""}` }]); res.innerHTML = `<p class="font-extrabold text-sm text-blue-800">HSN/SAC: ${esc(d.hsn)} &bull; GST: ${esc(d.gstPct)}%</p><p class="text-slate-600 mt-1">${esc(d.description)}</p>`; } catch (e) { res.textContent = '❌ ' + e.message; } }
-  
   function setHisabView(v) { hisabView = v; document.getElementById('hvHistory').className = v === 'HISTORY' ? 'flex-1 min-w-[90px] py-2 rounded-xl text-xs font-bold bg-slate-900 text-white' : 'flex-1 min-w-[90px] py-2 rounded-xl text-xs font-bold bg-white border'; document.getElementById('hvParties').className = v === 'PARTIES' ? 'flex-1 min-w-[90px] py-2 rounded-xl text-xs font-bold bg-slate-900 text-white' : 'flex-1 min-w-[90px] py-2 rounded-xl text-xs font-bold bg-white border'; document.getElementById('hvAging').className = v === 'AGING' ? 'flex-1 min-w-[90px] py-2 rounded-xl text-xs font-bold bg-red-600 text-white' : 'flex-1 min-w-[90px] py-2 rounded-xl text-xs font-bold bg-white border'; document.getElementById('hsDateBar').classList.toggle('hidden', v !== 'HISTORY'); renderHisabTab(); }
   function onHsPeriodChange() { const m = document.getElementById('hsPeriodFilter').value; document.getElementById('hsExactDateWrap').classList.toggle('hidden', m !== 'EXACT_DATE'); document.getElementById('hsMonthWrap').classList.toggle('hidden', m !== 'MONTH_PICK'); document.getElementById('hsYearWrap').classList.toggle('hidden', m !== 'YEAR_PICK'); document.getElementById('hsCustomDates').classList.toggle('hidden', m !== 'CUSTOM'); renderHisabTab(); }
   function matchHisabDateFilter(iso) { const m = document.getElementById('hsPeriodFilter').value, t = todayIso(), y = yesterdayIso(), s = String(iso || ''); if (m === 'TODAY') return s === t; if (m === 'YESTERDAY') return s === y; if (m === 'EXACT_DATE') { const ed = document.getElementById('hsExactDate').value; return !ed || s === ed; } if (m === 'MONTH_PICK') { const mp = document.getElementById('hsMonthPick').value || t.slice(0, 7); return s.startsWith(mp); } if (m === 'YEAR_PICK') { const yp = document.getElementById('hsYearPick').value || t.slice(0, 4); return s.startsWith(yp); } if (m === 'CUSTOM') { const f = document.getElementById('hsFrom').value, to = document.getElementById('hsTo').value; return (!f || s >= f) && (!to || s <= to); } return true; }
@@ -2051,7 +2070,8 @@
   async function activateLicenseCode() {
   const code = document.getElementById('setLicenseCode').value.trim().toUpperCase(); if (!code) return alert('Enter Activation Code (e.g. VM27-XXXX-XXXX)!');
   if (sbClient && currentShopId && navigator.onLine) {
-  const { data, error } = await sbClient.rpc('redeem_license_code', { p_code: code, p_shop_id: currentShopId }).catch(() => ({ data: null, error: { message: 'Server error' } }));
+  let data = null, error = null;
+  try { const r = await sbClient.rpc('redeem_license_code', { p_code: code, p_shop_id: currentShopId }); data = r.data; error = r.error; } catch (e) { error = { message: 'Server error' }; }
   if (error) return alert('❌ ' + error.message);
   if (data && data.ok) { planInfo = { plan: data.plan || 'PRO', code, expiresAt: data.days ? new Date(Date.now() + Number(data.days) * 86400000).toISOString() : '' }; saveLocal(); applyProfileHeader(); document.getElementById('setLicenseBadge').textContent = getPlanBadgeText(); return alert('🎉 License Code Activated!'); }
   return alert('❌ ' + (data?.error || 'Invalid Code'));
@@ -2062,10 +2082,46 @@
   function openLowStockModal() { const low = items.filter(i => !i.isService && Number(i.qty || 0) <= 2); document.getElementById('lowStockBody').innerHTML = low.map(i => `<div class="border rounded-lg p-2 flex justify-between"><span>${esc(i.name)} (${esc(i.partNo||'-')})</span><b class="text-red-600">${i.qty} Pcs</b></div>`).join(''); document.getElementById('lowStockModal').classList.remove('hidden'); }
   function copyLowStockWa() { navigator.clipboard?.writeText('*ORDER LIST*\n' + items.filter(i => !i.isService && i.qty <= 2).map((i, n) => `${n+1}. ${i.name} (${i.qty})`).join('\n')).then(() => alert('✅ Copied!')); }
   function runSelfRepair() { ensureDefaults(); items = items.map(i => ({ ...i, qty: i.isService ? 0 : Math.max(0, Number(i.qty) || 0), gstPct: Number(i.gstPct ?? 18) })); if (sbClient) { flushSyncQueue(); syncPublicTaxRules(); } saveLocal(); const bm = localStorage.getItem('bv_best_ai_model_v1') || DEFAULT_AI_MODELS[0]; document.getElementById('healthReport').innerHTML = `✅ Network: ${navigator.onLine?'Online':'Offline'}<br/>✅ AI Engine: ${esc(bm)} (Proxy Auto-Active)<br/>✅ Pending Sync: ${syncQueue.length}<br/>✅ Items/Services: ${items.length} Verified`; }
-  function openSettingsModal() { document.getElementById('setLangSelect').value = appLang; document.getElementById('setDefaultGst').value = String((profile && profile.defaultGst) ?? 18); document.getElementById('setSwitchPin').value = ''; document.getElementById('setApiKey').value = localStorage.getItem(BV_KEYS.api) || ''; document.getElementById('setSbUrl').value = localStorage.getItem(BV_KEYS.sbUrl) || ''; document.getElementById('setSbKey').value = localStorage.getItem(BV_KEYS.sbKey) || ''; document.getElementById('setEwayLimit').value = taxRules.ewayLimit || 50000; document.getElementById('setCompPct').value = taxRules.compPct || 1.0; document.getElementById('setBizType').value = (profile && profile.bizType) || 'ALL'; document.getElementById('setLicenseBadge').textContent = getPlanBadgeText(); document.getElementById('settingsModal').classList.remove('hidden'); }
+  function openSettingsModal() {
+  document.getElementById('setLangSelect').value = appLang; document.getElementById('setDefaultGst').value = String((profile && profile.defaultGst) ?? 18); document.getElementById('setSwitchPin').value = ''; document.getElementById('setApiKey').value = localStorage.getItem(BV_KEYS.api) || ''; document.getElementById('setSbUrl').value = localStorage.getItem(BV_KEYS.sbUrl) || ''; document.getElementById('setSbKey').value = localStorage.getItem(BV_KEYS.sbKey) || ''; document.getElementById('setEwayLimit').value = taxRules.ewayLimit || 50000; document.getElementById('setCompPct').value = taxRules.compPct || 1.0; document.getElementById('setBizType').value = (profile && profile.bizType) || 'ALL'; document.getElementById('setLicenseBadge').textContent = getPlanBadgeText();
+  const prom = isPromoter(), pl = (planInfo && planInfo.plan) || 'TRIAL', isPaid = (pl === 'PRO' || pl === 'BASIC'), expired = getPlanBadgeText() === 'TRIAL 0d';
+  const lRow = document.getElementById('setLicenseInputRow'), bNote = document.getElementById('setBetaTrialNote'), adv = document.getElementById('setAdvancedDetails'), tx = document.getElementById('setTaxRulesCard'), pw = document.getElementById('setPwaDevRow');
+  if (lRow) lRow.classList.toggle('hidden', !prom && !expired);
+  if (bNote) { bNote.textContent = isPaid ? `✅ ${pl} Plan Active — Unlimited AI & Cloud Sync` : 'Beta Free Trial Active — All AI & Cloud Sync Unlocked!'; bNote.classList.toggle('hidden', prom || expired); }
+  if (adv) adv.classList.toggle('hidden', !prom);
+  if (tx) tx.classList.toggle('hidden', !prom);
+  if (pw) pw.classList.toggle('hidden', !prom);
+  document.getElementById('settingsModal').classList.remove('hidden');
+  }
   function saveSetApiKey() { const v = document.getElementById('setApiKey').value.trim(); if (v) localStorage.setItem(BV_KEYS.api, v); else localStorage.removeItem(BV_KEYS.api); localStorage.removeItem('bv_best_ai_model_v1'); alert(v ? '✅ Custom AI Key Saved!' : '✅ Default Vismay Cloud AI Proxy Active!'); }
   function saveSupabaseCfg() { const u = document.getElementById('setSbUrl').value.trim(), k = document.getElementById('setSbKey').value.trim(); if (u) localStorage.setItem(BV_KEYS.sbUrl, u); else localStorage.removeItem(BV_KEYS.sbUrl); if (k) localStorage.setItem(BV_KEYS.sbKey, k); else localStorage.removeItem(BV_KEYS.sbKey); initSupabase(); syncPublicTaxRules(); alert('✅ Supabase Connected!'); }
-  function syncNow() { pullCloudData().then(() => alert('🔄 Live Cloud Sync Complete!')); }
+  async function syncNow() {
+  if (!navigator.onLine) return alert('📡 Internet OFF hai! Online hote hi sync ho jayega.');
+  if (!initSupabase()) return alert('⚠️ Cloud connection unavailable.');
+  try {
+  const { data: uData } = await sbClient.auth.getUser().catch(() => ({ data: {} }));
+  if (!uData?.user?.id) return alert('⚠️ Pehle Google ya Email OTP se Login karein!');
+  currentUserEmail = uData.user.email || currentUserEmail;
+  if (!currentShopId) {
+  await pullCloudData();
+  if (!currentShopId) {
+  if (profile) { await saveCompanyProfile(); alert('🔄 Cloud Shop Created & Synced ✅'); return; }
+  return alert('⚠️ Pehle Edit Company Details save karein!');
+  }
+  }
+  if (currentShopId) {
+  if (parties.length) cloudUpsert('parties', parties.map(toPartyRow));
+  if (items.length) cloudUpsert('items', items.map(toItemRow));
+  if (sales.length) cloudUpsert('invoices', sales.map(toSellRow));
+  if (purchases.length) cloudUpsert('invoices', purchases.map(toPurRow));
+  if (expenses.length) cloudUpsert('expenses', expenses.map(toExpRow));
+  if (payments.length) cloudUpsert('payments', payments.map(toPayRow));
+  await flushSyncQueue();
+  }
+  await pullCloudData();
+  alert('🔄 Live Cloud Sync Complete! ✅');
+  } catch (e) { alert('⚠️ Sync Error: ' + (e.message || e)); }
+  }
   function saveTaxRules() { taxRules.ewayLimit = Number(document.getElementById('setEwayLimit').value) || 50000; taxRules.compPct = Number(document.getElementById('setCompPct').value) || 1.0; saveLocal(); alert('✅ Tax Rules Updated!'); }
   function downloadFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ shopSlots, activeSlot, appLang, profile, items, parties, sales, purchases, expenses, payments, trash, planInfo, taxRules }, null, 2)], { type: 'application/json' })); a.download = `VismayAI_FullBackup_${todayIso()}.json`; a.click(); }
   function restoreFullBackup(ev) { const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.shopSlots) shopSlots = d.shopSlots; if (d.activeSlot) activeSlot = d.activeSlot; if (d.appLang) appLang = d.appLang; if (d.profile) profile = d.profile; if (Array.isArray(d.items)) items = d.items; if (Array.isArray(d.parties)) parties = d.parties; if (Array.isArray(d.sales)) sales = d.sales; if (Array.isArray(d.purchases)) purchases = d.purchases; if (Array.isArray(d.expenses)) expenses = d.expenses; if (Array.isArray(d.payments)) payments = d.payments; if (Array.isArray(d.trash)) trash = d.trash; saveLocal(); applyProfileHeader(); applyBizTypeUI(); applyLangUI(); alert('✅ Full Data Restored!'); } catch (e) { alert('❌ Invalid Backup File'); } }; r.readAsText(f); }
@@ -2085,4 +2141,3 @@
   </script>
   </body>
   </html>
-  
