@@ -3190,6 +3190,63 @@
       saveAllPurBatches = guard(saveAllPurBatches);
       })();
       </script>
+      <script>
+      (function() {
+      const lp = document.getElementById('obLogoPreview');
+      if (lp) lp.className = lp.className.replace('w-10 h-10', 'w-16 h-12 bg-white');
+      
+      handleBrandAssetUpload = async function(key, ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      try {
+      const dataUrl = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onerror = rej;
+      r.onload = e => {
+      const img = new Image();
+      img.onerror = () => res(e.target.result);
+      img.onload = () => {
+      let w = img.width, h = img.height;
+      const maxS = 420;
+      if (w > maxS || h > maxS) {
+      if (w > h) { h = Math.round(h * maxS / w); w = maxS; }
+      else { w = Math.round(w * maxS / h); h = maxS; }
+      }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      const px = ctx.getImageData(0, 0, w, h).data;
+      const isEdgeBg = (x, y) => {
+      const i = (y * w + x) * 4, r = px[i], g = px[i+1], b = px[i+2];
+      return (r < 22 && g < 22 && b < 22) || (r > 242 && g > 242 && b > 242);
+      };
+      let top = 0, bot = h - 1, left = 0, right = w - 1;
+      while (top < bot && Array.from({ length: w }, (_, x) => x).every(x => isEdgeBg(x, top))) top++;
+      while (bot > top && Array.from({ length: w }, (_, x) => x).every(x => isEdgeBg(x, bot))) bot--;
+      while (left < right && Array.from({ length: bot - top + 1 }, (_, k) => top + k).every(y => isEdgeBg(left, y))) left++;
+      while (right > left && Array.from({ length: bot - top + 1 }, (_, k) => top + k).every(y => isEdgeBg(right, y))) right--;
+      const cw = right - left + 1, ch = bot - top + 1;
+      if (cw >= 24 && ch >= 24 && (cw < w || ch < h)) {
+      const out = document.createElement('canvas'); out.width = cw; out.height = ch;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, cw, ch);
+      octx.drawImage(cv, left, top, cw, ch, 0, 0, cw, ch);
+      res(out.toDataURL('image/png'));
+      } else {
+      res(cv.toDataURL('image/png'));
+      }
+      };
+      img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+      });
+      tempBrand[key] = dataUrl;
+      refreshBrandPreviews();
+      } catch (e) { alert('Image error: ' + e.message); }
+      finally { ev.target.value = ''; }
+      };
+      })();
+      </script>
       </body>
       </html>
       
