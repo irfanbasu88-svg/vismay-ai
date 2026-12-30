@@ -2569,6 +2569,160 @@
       fillYearSelect('hsYearPick'); document.getElementById('offlineBar').classList.toggle('hidden', navigator.onLine);
       applyRoleUI(); updateSlotButtonsUI(); applyLangUI(); checkAuthState();
       </script>
+      <script>
+      (function() {
+      const _origNorm = normalizeScannedBatch;
+      normalizeScannedBatch = function(raw) {
+      const b = _origNorm(raw);
+      const defKind = (profile && profile.bizType === 'MANUFACTURER') ? 'RAW' : 'GOODS';
+      b.items = (b.items || []).map(it => ({
+      ...it,
+      buyAs: it.ex ? (it.ex.isRaw ? 'RAW' : (it.ex.isFinished ? 'FINISHED' : 'GOODS')) : defKind
+      }));
+      return b;
+      };
+      
+      renderPurPreviewTable = function() {
+      const b = purBatches[activePurBatchIdx]; if (!b) return;
+      const showType = profile && (profile.bizType === 'MANUFACTURER' || profile.bizType === 'ALL');
+      document.getElementById('psTableBody').innerHTML = b.items.map((it, i) => {
+      let badge = '<span class="text-[10px] text-emerald-700 font-bold">🆕 New</span>';
+      if (it.ex) {
+      const diff = +(it.netCost - Number(it.ex.netCost || 0)).toFixed(2);
+      const rTag = diff < -0.5 ? `<span class="text-emerald-700">📉 ₹${Math.abs(diff)} Cheaper!</span>` : diff > 0.5 ? `<span class="text-red-600">📈 +₹${diff} Higher!</span>` : '';
+      badge = `<span class="text-[10px] text-blue-700 font-bold">🔄 ${it.ex.qty}+${it.qty}=${it.ex.qty+it.qty} ${rTag}</span>`;
+      }
+      const mTag = it.mergedCount > 1 ? ` <span class="text-[10px] bg-indigo-100 text-indigo-800 px-1 rounded font-bold">🔁 ${it.mergedCount}x</span>` : '';
+      const typePick = showType ? `<select onchange="purBatches[activePurBatchIdx].items[${i}].buyAs=this.value" class="mt-0.5 border rounded px-1 py-0.5 text-[10px] font-bold bg-amber-50"><option value="RAW" ${it.buyAs==='RAW'?'selected':''}>🧱 Raw (Banaane ke liye)</option><option value="FINISHED" ${it.buyAs==='FINISHED'?'selected':''}>🏭 Direct Sell (Ready Part)</option></select>` : '';
+      return `<tr><td class="p-1"><input value="${esc(it.name)}" onchange="purBatches[activePurBatchIdx].items[${i}].name=this.value.toUpperCase()" class="w-full border rounded p-1 font-bold uppercase" /><div class="flex flex-wrap items-center gap-1">${badge}${mTag} ${typePick}</div></td><td class="p-1"><input value="${esc(it.partNo)}" onchange="purBatches[activePurBatchIdx].items[${i}].partNo=this.value.toUpperCase()" class="w-20 border rounded p-1 font-mono" /></td><td class="p-1"><input type="number" step="any" value="${it.qty}" onchange="purBatches[activePurBatchIdx].items[${i}].qty=Number(this.value)||0;updatePurTotalCheck();" class="w-14 border rounded p-1 text-center font-bold" /></td><td class="p-1"><input value="${esc(it.unit||'Pcs')}" onchange="purBatches[activePurBatchIdx].items[${i}].unit=this.value" class="w-12 border rounded p-1 text-center" /></td><td class="p-1"><input type="number" step="0.01" value="${it.netCost}" onchange="purBatches[activePurBatchIdx].items[${i}].netCost=Number(this.value)||0;updatePurTotalCheck();" class="w-16 border rounded p-1" /></td><td class="p-1"><input type="number" value="${it.gstPct}" onchange="purBatches[activePurBatchIdx].items[${i}].gstPct=Number(this.value)||0;updatePurTotalCheck();" class="w-12 border rounded p-1 text-center" /></td><td class="p-1"><input type="number" value="${it.sellPrice}" onchange="purBatches[activePurBatchIdx].items[${i}].sellPrice=Number(this.value)||0" class="w-16 border rounded p-1 font-bold text-emerald-700" /></td><td class="p-1"><button onclick="purBatches[activePurBatchIdx].items.splice(${i},1);renderPurPreviewTable();updatePurTotalCheck();" class="text-red-500 font-bold">✕</button></td></tr>`;
+      }).join('');
+      };
+      
+      commitOneBatch = function(b, keepOldSell) {
+      const supName = b.supplierName || 'GENERAL SUPPLIER', gstin = b.supplierGstin || '', isMfg = (profile && profile.bizType === 'MANUFACTURER');
+      let sup = parties.find(p => p.type === 'SUPPLIER' && norm(p.name) === norm(supName));
+      const newParties = [], touchedItems = [];
+      if (!sup) { sup = { id: 'SUP_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'SUPPLIER', name: supName, phone: b.supplierPhone || '', gstin, state: gstin.slice(0, 2) || '24', pin: '', address: '', bank: b.supplierBank || '', ifsc: b.supplierIfsc || '', upi: '' }; parties.push(sup); newParties.push(sup); }
+      else if (b.supplierBank && !sup.bank) { sup.bank = b.supplierBank; sup.ifsc = b.supplierIfsc || sup.ifsc; newParties.push(sup); }
+      b.items.forEach(it => {
+      if (!it.name) return;
+      const asRaw = (it.buyAs === 'RAW') || (isMfg && it.buyAs !== 'FINISHED' && it.buyAs !== 'GOODS');
+      const ex = items.find(x => !x.isService && ((it.partNo && norm(x.partNo) === norm(it.partNo)) || norm(x.name) === norm(it.name)));
+      if (ex) {
+      if (b.isReturn) ex.qty = Math.max(0, Number(ex.qty || 0) - it.qty);
+      else {
+      const oldQ = Math.max(0, Number(ex.qty || 0)), oldCost = Number(ex.netCost || 0), avgCost = (oldQ + it.qty) > 0 ? ((oldQ * oldCost) + (it.qty * it.netCost)) / (oldQ + it.qty) : it.netCost;
+      ex.qty = +(oldQ + it.qty).toFixed(3); ex.netCost = +avgCost.toFixed(2); ex.gstPct = it.gstPct; if (it.unit) ex.unit = it.unit;
+      if (it.buyAs === 'FINISHED') { ex.isRaw = false; ex.isFinished = true; ex.itemKind = 'FINISHED'; }
+      if (it.netCost > oldCost) ex.sellPrice = Math.max(Number(ex.sellPrice || 0), it.sellPrice);
+      else if (!(keepOldSell && Number(ex.sellPrice || 0) > it.sellPrice)) ex.sellPrice = it.sellPrice;
+      if (!Array.isArray(ex.supplierHistory)) ex.supplierHistory = [];
+      ex.supplierHistory.push({ supplier: supName, billNo: b.invoiceNo, date: isoToDmy(b.dateIso), qty: it.qty, remQty: it.qty, netCost: it.netCost });
+      }
+      touchedItems.push(ex);
+      } else if (!b.isReturn) {
+      const ni = { id: 'IT_' + Date.now() + Math.random().toString(36).slice(2, 5), itemKind: asRaw ? 'RAW' : (isMfg ? 'FINISHED' : 'GOODS'), isService: false, isRaw: asRaw, isFinished: !asRaw && isMfg, unit: it.unit || (asRaw ? 'Kg' : 'Pcs'), name: it.name, partNo: it.partNo, hsn: it.hsn, gstPct: it.gstPct, rack: '', qty: it.qty, netCost: it.netCost, profitPct: 15, sellPrice: asRaw ? 0 : it.sellPrice, supplierHistory: [{ supplier: supName, billNo: b.invoiceNo, date: isoToDmy(b.dateIso), qty: it.qty, remQty: it.qty, netCost: it.netCost }] };
+      items.unshift(ni); touchedItems.push(ni);
+      }
+      });
+      const pur = { id: 'PUR_' + Date.now() + Math.random().toString(36).slice(2, 5), partyId: sup.id, partyName: supName, invoiceNo: b.invoiceNo, dateIso: b.dateIso, date: isoToDmy(b.dateIso), total: b.isReturn ? -Math.abs(b.grandTotal) : Math.abs(b.grandTotal), paid: b.isReturn ? 0 : Number(b.paid || 0), isReturn: b.isReturn, items: b.items };
+      purchases.unshift(pur); cloudUpsert('parties', newParties.map(toPartyRow)); cloudUpsert('items', touchedItems.map(toItemRow)); cloudUpsert('invoices', toPurRow(pur));
+      };
+      })();
+      </script>
+      <script>
+      (function() {
+      const ASSET_CAT = 'Machine / Fixed Asset (Investment)';
+      const isAssetExp = e => /machine|fixed asset|investment/i.test((e && e.cat) || '');
+      const khCatEl = document.getElementById('khCat');
+      if (khCatEl && !Array.from(khCatEl.options).some(o => o.value === ASSET_CAT)) {
+      const opt = document.createElement('option');
+      opt.value = ASSET_CAT;
+      opt.textContent = '🏭 Machine / Fixed Asset (Investment)';
+      khCatEl.appendChild(opt);
+      }
+      
+      window.getTotalAssetInvestment = function() {
+      const expAssets = expenses.filter(isAssetExp).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const purAssets = purchases.reduce((s, b) => s + (b.items || []).filter(it => it.buyAs === 'ASSET').reduce((k, it) => k + (Number(it.qty || 0) * Number(it.netCost || 0)), 0) * (b.isReturn ? -1 : 1), 0);
+      return Math.max(0, expAssets + purAssets);
+      };
+      
+      calcNetProfit = function() {
+      const validSales = sales.filter(b => !b.isEstimate || b.inLedger);
+      const grossProf = validSales.reduce((s, b) => s + Number(b.profit || 0), 0);
+      const totalExp = expenses.filter(e => !isAssetExp(e)).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const compTax = (profile && profile.taxMode === 'COMPOSITION') ? sales.filter(b => !b.isEstimate).reduce((s, b) => s + Number(b.grandTotal || 0) * ((taxRules.compPct || 1) / 100), 0) : 0;
+      return grossProf - totalExp - compTax;
+      };
+      
+      const _origRenderKh = renderKharchaTab;
+      renderKharchaTab = function() {
+      _origRenderKh();
+      const today = todayIso(), month = today.slice(0, 7);
+      const opExp = expenses.filter(e => !isAssetExp(e));
+      document.getElementById('khToday').textContent = '₹' + fmt(opExp.filter(e => e.dateIso === today).reduce((s, e) => s + e.amount, 0));
+      document.getElementById('khMonth').textContent = '₹' + fmt(opExp.filter(e => (e.dateIso || '').startsWith(month)).reduce((s, e) => s + e.amount, 0));
+      const assetTot = getTotalAssetInvestment();
+      const listEl = document.getElementById('kharchaList');
+      if (assetTot > 0 && listEl) {
+      const banner = `<div class="bg-indigo-50 border border-indigo-300 rounded-xl p-2.5 flex justify-between items-center text-xs"><span class="font-extrabold text-indigo-950">🏭 Machine / Fixed Asset Investment (Profit-Safe):</span><b class="text-sm text-indigo-800">₹${fmt(assetTot)}</b></div>`;
+      listEl.innerHTML = banner + listEl.innerHTML;
+      }
+      };
+      
+      renderPurPreviewTable = function() {
+      const b = purBatches[activePurBatchIdx]; if (!b) return;
+      const isMfgOrAll = profile && (profile.bizType === 'MANUFACTURER' || profile.bizType === 'ALL');
+      document.getElementById('psTableBody').innerHTML = b.items.map((it, i) => {
+      let badge = '<span class="text-[10px] text-emerald-700 font-bold">🆕 New</span>';
+      if (it.buyAs === 'ASSET') badge = '<span class="text-[10px] text-indigo-700 font-bold">⚙️ Asset (No Stock)</span>';
+      else if (it.ex) {
+      const diff = +(it.netCost - Number(it.ex.netCost || 0)).toFixed(2);
+      const rTag = diff < -0.5 ? `<span class="text-emerald-700">📉 ₹${Math.abs(diff)} Cheaper!</span>` : diff > 0.5 ? `<span class="text-red-600">📈 +₹${diff} Higher!</span>` : '';
+      badge = `<span class="text-[10px] text-blue-700 font-bold">🔄 ${it.ex.qty}+${it.qty}=${it.ex.qty+it.qty} ${rTag}</span>`;
+      }
+      const mTag = it.mergedCount > 1 ? ` <span class="text-[10px] bg-indigo-100 text-indigo-800 px-1 rounded font-bold">🔁 ${it.mergedCount}x</span>` : '';
+      const opts = isMfgOrAll
+      ? `<option value="RAW" ${it.buyAs==='RAW'?'selected':''}>🧱 Raw (Banaane ke liye)</option><option value="FINISHED" ${it.buyAs==='FINISHED'?'selected':''}>🏭 Direct Sell (Ready)</option><option value="ASSET" ${it.buyAs==='ASSET'?'selected':''}>⚙️ Machine / Asset (No Stock)</option>`
+      : `<option value="GOODS" ${it.buyAs!=='ASSET'?'selected':''}>📦 Stock Item</option><option value="ASSET" ${it.buyAs==='ASSET'?'selected':''}>⚙️ Machine / Asset (No Stock)</option>`;
+      const typePick = `<select onchange="purBatches[activePurBatchIdx].items[${i}].buyAs=this.value;renderPurPreviewTable();" class="mt-0.5 border rounded px-1 py-0.5 text-[10px] font-bold bg-amber-50">${opts}</select>`;
+      return `<tr><td class="p-1"><input value="${esc(it.name)}" onchange="purBatches[activePurBatchIdx].items[${i}].name=this.value.toUpperCase()" class="w-full border rounded p-1 font-bold uppercase" /><div class="flex flex-wrap items-center gap-1">${badge}${mTag} ${typePick}</div></td><td class="p-1"><input value="${esc(it.partNo)}" onchange="purBatches[activePurBatchIdx].items[${i}].partNo=this.value.toUpperCase()" class="w-20 border rounded p-1 font-mono" /></td><td class="p-1"><input type="number" step="any" value="${it.qty}" onchange="purBatches[activePurBatchIdx].items[${i}].qty=Number(this.value)||0;updatePurTotalCheck();" class="w-14 border rounded p-1 text-center font-bold" /></td><td class="p-1"><input value="${esc(it.unit||'Pcs')}" onchange="purBatches[activePurBatchIdx].items[${i}].unit=this.value" class="w-12 border rounded p-1 text-center" /></td><td class="p-1"><input type="number" step="0.01" value="${it.netCost}" onchange="purBatches[activePurBatchIdx].items[${i}].netCost=Number(this.value)||0;updatePurTotalCheck();" class="w-16 border rounded p-1" /></td><td class="p-1"><input type="number" value="${it.gstPct}" onchange="purBatches[activePurBatchIdx].items[${i}].gstPct=Number(this.value)||0;updatePurTotalCheck();" class="w-12 border rounded p-1 text-center" /></td><td class="p-1"><input type="number" value="${it.sellPrice}" onchange="purBatches[activePurBatchIdx].items[${i}].sellPrice=Number(this.value)||0" class="w-16 border rounded p-1 font-bold text-emerald-700" /></td><td class="p-1"><button onclick="purBatches[activePurBatchIdx].items.splice(${i},1);renderPurPreviewTable();updatePurTotalCheck();" class="text-red-500 font-bold">✕</button></td></tr>`;
+      }).join('');
+      };
+      
+      commitOneBatch = function(b, keepOldSell) {
+      const supName = b.supplierName || 'GENERAL SUPPLIER', gstin = b.supplierGstin || '', isMfg = (profile && profile.bizType === 'MANUFACTURER');
+      let sup = parties.find(p => p.type === 'SUPPLIER' && norm(p.name) === norm(supName));
+      const newParties = [], touchedItems = [];
+      if (!sup) { sup = { id: 'SUP_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'SUPPLIER', name: supName, phone: b.supplierPhone || '', gstin, state: gstin.slice(0, 2) || '24', pin: '', address: '', bank: b.supplierBank || '', ifsc: b.supplierIfsc || '', upi: '' }; parties.push(sup); newParties.push(sup); }
+      else if (b.supplierBank && !sup.bank) { sup.bank = b.supplierBank; sup.ifsc = b.supplierIfsc || sup.ifsc; newParties.push(sup); }
+      b.items.forEach(it => {
+      if (!it.name || it.buyAs === 'ASSET') return;
+      const asRaw = (it.buyAs === 'RAW') || (isMfg && it.buyAs !== 'FINISHED' && it.buyAs !== 'GOODS');
+      const ex = items.find(x => !x.isService && ((it.partNo && norm(x.partNo) === norm(it.partNo)) || norm(x.name) === norm(it.name)));
+      if (ex) {
+      if (b.isReturn) ex.qty = Math.max(0, Number(ex.qty || 0) - it.qty);
+      else {
+      const oldQ = Math.max(0, Number(ex.qty || 0)), oldCost = Number(ex.netCost || 0), avgCost = (oldQ + it.qty) > 0 ? ((oldQ * oldCost) + (it.qty * it.netCost)) / (oldQ + it.qty) : it.netCost;
+      ex.qty = +(oldQ + it.qty).toFixed(3); ex.netCost = +avgCost.toFixed(2); ex.gstPct = it.gstPct; if (it.unit) ex.unit = it.unit;
+      if (it.buyAs === 'FINISHED') { ex.isRaw = false; ex.isFinished = true; ex.itemKind = 'FINISHED'; }
+      if (it.netCost > oldCost) ex.sellPrice = Math.max(Number(ex.sellPrice || 0), it.sellPrice);
+      else if (!(keepOldSell && Number(ex.sellPrice || 0) > it.sellPrice)) ex.sellPrice = it.sellPrice;
+      if (!Array.isArray(ex.supplierHistory)) ex.supplierHistory = [];
+      ex.supplierHistory.push({ supplier: supName, billNo: b.invoiceNo, date: isoToDmy(b.dateIso), qty: it.qty, remQty: it.qty, netCost: it.netCost });
+      }
+      touchedItems.push(ex);
+      } else if (!b.isReturn) {
+      const ni = { id: 'IT_' + Date.now() + Math.random().toString(36).slice(2, 5), itemKind: asRaw ? 'RAW' : (isMfg ? 'FINISHED' : 'GOODS'), isService: false, isRaw: asRaw, isFinished: !asRaw && isMfg, unit: it.unit || (asRaw ? 'Kg' : 'Pcs'), name: it.name, partNo: it.partNo, hsn: it.hsn, gstPct: it.gstPct, rack: '', qty: it.qty, netCost: it.netCost, profitPct: 15, sellPrice: asRaw ? 0 : it.sellPrice, supplierHistory: [{ supplier: supName, billNo: b.invoiceNo, date: isoToDmy(b.dateIso), qty: it.qty, remQty: it.qty, netCost: it.netCost }] };
+      items.unshift(ni); touchedItems.push(ni);
+      }
+      });
+      const pur = { id: 'PUR_' + Date.now() + Math.random().toString(36).slice(2, 5), partyId: sup.id, partyName: supName, invoiceNo: b.invoiceNo, dateIso: b.dateIso, date: isoToDmy(b.dateIso), total: b.isReturn ? -Math.abs(b.grandTotal) : Math.abs(b.grandTotal), paid: b.isReturn ? 0 : Number(b.paid || 0), isReturn: b.isReturn, items: b.items };
+      purchases.unshift(pur); cloudUpsert('parties', newParties.map(toPartyRow)); cloudUpsert('items', touchedItems.map(toItemRow)); cloudUpsert('invoices', toPurRow(pur));
+      };
+      })();
+      </script>
       </body>
       </html>
       
