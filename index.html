@@ -3247,6 +3247,121 @@
       };
       })();
       </script>
+      <script>
+      (function() {
+      const cleanTopLeft = v => {
+      const s = String(v || '').trim();
+      return (!s || /gst/i.test(s) || /\d{2}[A-Z]{5}\d{4}/i.test(s)) ? 'Debit Memo' : s.slice(0, 24);
+      };
+      if (customTheme) customTheme.topLeft = cleanTopLeft(customTheme.topLeft);
+      if (profile && profile.customTheme) {
+      profile.customTheme.topLeft = cleanTopLeft(profile.customTheme.topLeft);
+      localStorage.setItem(BV_KEYS.profile, JSON.stringify(profile));
+      }
+      
+      const _origClone = handleAiFormatClone;
+      handleAiFormatClone = async function(ev) {
+      await _origClone(ev);
+      if (customTheme) customTheme.topLeft = cleanTopLeft(customTheme.topLeft);
+      };
+      
+      const _origOpenBv = openBillView;
+      openBillView = async function(billId) {
+      if (profile && profile.customTheme) profile.customTheme.topLeft = cleanTopLeft(profile.customTheme.topLeft);
+      if (window._previewProfile && window._previewProfile.customTheme) window._previewProfile.customTheme.topLeft = cleanTopLeft(window._previewProfile.customTheme.topLeft);
+      await _origOpenBv(billId);
+      
+      // Re-render boxed template cleanly with wrapped Terms, wrapped Amount & 4-line Details
+      const isPrev = (billId === '__PREVIEW__' && window._previewBill && window._previewProfile);
+      const b = isPrev ? window._previewBill : sales.find(x => x.id === billId);
+      const prof = isPrev ? window._previewProfile : (profile || {});
+      if (!b || (b.isEstimate && b.isPaperQuote)) return;
+      const allF = prof.customTheme ? [prof.customTheme, ...BILL_FORMATS] : BILL_FORMATS;
+      const fmtCfg = allF.find(f => f.id === (prof.format || 'CLASSIC_BLUE')) || BILL_FORMATS[0];
+      if (fmtCfg.headerStyle === 'RIBBON_PAD' || fmtCfg.headerStyle === 'NAVY_ORANGE') return;
+      
+      const buyer = parties.find(p => p.id === b.partyId) || {}, col = fmtCfg.color || '#0f172a';
+      const shopName = prof.name || 'VISMAY AI', addrLine = `${prof.address || ''}${prof.pin ? ' - ' + prof.pin : ''}`.trim();
+      const [logoImg, qrImg, signImg] = await Promise.all([loadImgEl(prof.logoData), loadImgEl(prof.qrData), loadImgEl(prof.signData)]);
+      const isReg = (!b.isEstimate && b.taxMode === 'REGULAR'), PER_PAGE = 11, chunks = [], slabs = {};
+      b.items.forEach(it => { const k = String(it.gstPct || 0); if (!slabs[k]) slabs[k] = { taxable: 0, tax: 0 }; slabs[k].taxable += Number(it.taxable ?? it.qty * it.rate); slabs[k].tax += Number(it.tax || 0); });
+      const slabKeys = Object.keys(slabs); for (let i = 0; i < Math.max(1, b.items.length); i += PER_PAGE) chunks.push(b.items.slice(i, i + PER_PAGE));
+      let runningAmt = 0, runningQty = 0;
+      const invTitle = b.isEstimate ? 'ESTIMATE / QUOTATION' : b.taxMode === 'COMPOSITION' ? 'BILL OF SUPPLY' : b.taxMode === 'REGULAR' ? 'TAX INVOICE' : 'BILL / MEMO';
+      const contactLine = b.isEstimate ? `Mo: ${prof.phone || '-'} | Estimate` : `Mo: ${prof.phone || '-'} | GSTIN: ${prof.gstin || 'N/A'} | PAN: ${panFromGstin(prof.gstin) || '-'}`;
+      
+      activeViewImgUrls = chunks.map((pgItems, pgIdx) => {
+      const isFirst = (pgIdx === 0), isLast = (pgIdx === chunks.length - 1);
+      const rowsCount = pgItems.length + (isFirst ? 0 : 1), W = 840, hdrH = 120, metaH = 96, tblHdrH = 28, bodyH = Math.max(250, rowsCount * 40 + 18), totRowH = 24, botH = 240, H = 28 + hdrH + metaH + tblHdrH + bodyH + totRowH + botH;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+      const box = (x, y, w, h, fill) => { if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h); };
+      const line = (x1, y1, x2, y2, c = '#475569') => { ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+      const drawLogo = (lx, ly, sz) => { if (!logoImg) return false; const r = Math.min(sz / logoImg.width, sz / logoImg.height), dw = logoImg.width * r, dh = logoImg.height * r; ctx.drawImage(logoImg, lx + (sz - dw) / 2, ly + (sz - dh) / 2, dw, dh); return true; };
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(14, 14, W - 28, H - 28);
+      
+      if (fmtCfg.headerStyle === 'SOLID_BANNER') {
+      box(14, 14, W - 28, hdrH - 18, col); if (logoImg) drawLogo(ctx, 24, 24, 72);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 24px system-ui'; ctx.fillText(shopName, W / 2, 48);
+      ctx.font = '11px system-ui'; ctx.fillStyle = '#f1f5f9'; wrapCanvasText(ctx, addrLine, 620, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, 66 + i * 14)); ctx.fillText(contactLine, W / 2, 98);
+      } else if (fmtCfg.headerStyle === 'LEFT_LOGO_SPLIT' || fmtCfg.headerStyle === 'CORP_GST') {
+      box(14, 14, W - 28, hdrH - 18, '#f8fafc');
+      if (!drawLogo(ctx, 24, 24, 72)) { const ini = shopName.split(/\s+/).map(w => w[0]).join('').slice(0, 2) || 'VA'; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(58, 60, 28, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 20px system-ui'; ctx.fillText(ini, 58, 67); }
+      ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.font = 'bold 22px system-ui'; ctx.fillText(shopName.slice(0, 32), 104, 46);
+      ctx.fillStyle = '#334155'; ctx.font = '11px system-ui'; wrapCanvasText(ctx, addrLine, 510, 2).forEach((ln, i) => ctx.fillText(ln, 104, 64 + i * 14)); ctx.fillText(contactLine, 104, 96);
+      if (prof.tagline) { box(622, 20, 196, 82, '#fff'); ctx.fillStyle = col; ctx.font = 'bold 10px system-ui'; ctx.fillText('DETAILS:', 630, 34); ctx.fillStyle = '#334155'; ctx.font = '9.5px system-ui'; wrapCanvasText(ctx, prof.tagline, 182, 4).forEach((ln, i) => ctx.fillText(ln, 630, 48 + i * 12)); }
+      } else {
+      box(14, 14, W - 28, hdrH - 18, '#fff'); if (logoImg) drawLogo(ctx, 24, 24, 72);
+      ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.font = 'bold 24px system-ui'; ctx.fillText(shopName, W / 2, 46);
+      ctx.fillStyle = '#334155'; ctx.font = '11px system-ui'; wrapCanvasText(ctx, addrLine, 620, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, 64 + i * 14)); ctx.fillText(contactLine, W / 2, 96);
+      }
+      
+      let y = 14 + hdrH - 18; box(14, y, W - 28, 22, '#f1f5f9'); ctx.fillStyle = '#475569'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; ctx.fillText(b.isEstimate ? 'Estimate' : cleanTopLeft(fmtCfg.topLeft), 22, y + 15);
+      ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; ctx.fillText(invTitle, W / 2, y + 15);
+      ctx.fillStyle = '#475569'; ctx.textAlign = 'right'; ctx.font = 'bold 11px system-ui'; ctx.fillText(chunks.length > 1 ? `Page ${pgIdx+1} / ${chunks.length}` : (b.isEstimate ? 'Not a Tax Invoice' : (fmtCfg.topRight || 'Original for Recipient')), W - 22, y + 15); ctx.textAlign = 'left';
+      
+      y += 22; box(14, y, 496, metaH); box(510, y, 316, metaH); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px system-ui'; ctx.fillText(`M/s. ${b.partyName}`, 22, y + 20);
+      ctx.fillStyle = '#334155'; ctx.font = '11px system-ui'; wrapCanvasText(ctx, `Address: ${buyer.address || '-'}${buyer.pin ? ' - ' + buyer.pin : ''}`, 475, 2).forEach((ln, i) => ctx.fillText(ln, 22, y + 36 + i * 14));
+      ctx.fillText(`Mo: ${buyer.phone || '-'} | Place of Supply: ${b.partyState || '-'}`, 22, y + 66); ctx.font = 'bold 11px system-ui'; ctx.fillText(b.isEstimate ? `Note: ${(b.note || '-').slice(0, 54)}` : `GSTIN: ${buyer.gstin || 'Unregistered'} | PAN: ${panFromGstin(buyer.gstin) || '-'}`, 22, y + 84);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui'; ctx.fillText(`${b.isEstimate?'Est. No.':'Invoice No.'} : ${b.billNo}`, 520, y + 20); ctx.fillText(`Date : ${b.date}`, 520, y + 40);
+      ctx.font = '11px system-ui'; ctx.fillText(`Transport : ${(b.eway && b.eway.transName) || b.transport || '-'}`, 520, y + 60); ctx.fillText(`Veh / EWB : ${(b.eway && b.eway.vehicle) || b.vehicle || '-'} | ${(b.eway && b.eway.no) || '-'}`, 520, y + 80);
+      
+      y += metaH; const cols = isReg ? [14, 44, 314, 376, 420, 484, 526, 598, 646, 722, 826] : [14, 48, 430, 500, 560, 650, 720, 826], hdrs = isReg ? ['Sr', 'Item / Product Description', 'HSN/SAC', 'Qty', 'Rate', 'Dis%', 'Taxable', 'GST%', 'GST Amt', 'Net Amt'] : ['Sr', 'Item / Product Description', 'HSN/SAC', 'Qty', 'Rate', 'Dis%', 'Amount'];
+      box(14, y, W - 28, tblHdrH, '#e2e8f0'); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui'; hdrs.forEach((h, i) => ctx.fillText(h, cols[i] + 5, y + 18));
+      const tblBottom = y + tblHdrH + bodyH + totRowH; cols.forEach(cx => line(cx, y, cx, tblBottom));
+      let iy = y + tblHdrH + 16; if (!isFirst) { ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 11px system-ui'; ctx.fillText('B/F ->', cols[1] + 5, iy); ctx.fillText(fmt2(runningAmt), cols[cols.length - 2] + 5, iy); line(14, iy + 18, W - 14, iy + 18, '#cbd5e1'); iy += 36; }
+      pgItems.forEach((it, idx) => { const sr = pgIdx * PER_PAGE + idx + 1, lAmt = Number(it.lineTotal ?? it.qty * it.rate), dispRate = isReg ? (Number(it.taxable || 0) / Math.max(1, Number(it.qty || 1))) : Number(it.rate || 0); runningAmt += lAmt; runningQty += Number(it.qty || 0); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui'; ctx.fillText(String(sr), cols[0] + 6, iy); ctx.fillText(String(it.name).slice(0, 32), cols[1] + 5, iy); ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.fillText(it.isService ? 'SERVICE / LABOUR' : (it.partNo || (it.unit || '')), cols[1] + 5, iy + 13); ctx.fillStyle = '#0f172a'; ctx.font = '11px system-ui'; ctx.fillText(it.hsn || '-', cols[2] + 5, iy + 4); ctx.fillText(String(it.qty), cols[3] + 6, iy + 4); ctx.fillText(dispRate.toFixed(2), cols[4] + 5, iy + 4); ctx.fillText(String(it.disPct || 0) + '%', cols[5] + 5, iy + 4); if (isReg) { ctx.fillText(Number(it.taxable || 0).toFixed(2), cols[6] + 5, iy + 4); ctx.fillText((it.gstPct || 0) + '%', cols[7] + 5, iy + 4); ctx.fillText(Number(it.tax || 0).toFixed(2), cols[8] + 5, iy + 4); ctx.font = 'bold 11px system-ui'; ctx.fillText(lAmt.toFixed(2), cols[9] + 5, iy + 4); } else { ctx.font = 'bold 11px system-ui'; ctx.fillText(lAmt.toFixed(2), cols[6] + 5, iy + 4); } line(14, iy + 22, W - 14, iy + 22, '#cbd5e1'); iy += 40; });
+      
+      const totY = y + tblHdrH + bodyH; box(14, totY, W - 28, totRowH, '#f8fafc'); cols.forEach(cx => line(cx, totY, cx, totY + totRowH)); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui'; ctx.fillText(isLast ? 'Total' : 'Sub Total', cols[1] + 5, totY + 16); ctx.fillText(String(runningQty), cols[3] + 6, totY + 16);
+      if (isLast && isReg) { ctx.fillText(fmt2(b.subtotal), cols[6] + 5, totY + 16); ctx.fillText(fmt2(b.cgst + b.sgst + b.igst), cols[8] + 5, totY + 16); ctx.fillText(fmt2(b.grandTotal), cols[9] + 5, totY + 16); } else { ctx.fillText(fmt2(isLast ? b.grandTotal : runningAmt), cols[cols.length - 2] + 5, totY + 16); }
+      
+      const by = tblBottom; box(14, by, 476, botH - 14); box(490, by, 134, botH - 14, '#f8fafc'); box(624, by, 202, botH - 14);
+      let ly = by + 16; if (isReg) { ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.fillText('Ratewise GST Summary:', 22, ly); ly += 8; box(22, ly, 460, 18, '#f1f5f9'); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui'; ctx.fillText('Slab', 28, ly + 13); ctx.fillText('Taxable', 95, ly + 13); ctx.fillText(b.isSameState ? 'CGST' : 'IGST', 200, ly + 13); if (b.isSameState) ctx.fillText('SGST', 300, ly + 13); ctx.fillText('Total Tax', 395, ly + 13); ly += 18; slabKeys.slice(0, 3).forEach(sk => { const s = slabs[sk]; box(22, ly, 460, 18); ctx.fillStyle = '#334155'; ctx.font = '10px system-ui'; ctx.fillText(sk + '%', 28, ly + 13); ctx.fillText(s.taxable.toFixed(2), 95, ly + 13); if (b.isSameState) { ctx.fillText((s.tax/2).toFixed(2), 200, ly + 13); ctx.fillText((s.tax/2).toFixed(2), 300, ly + 13); } else ctx.fillText(s.tax.toFixed(2), 200, ly + 13); ctx.fillText(s.tax.toFixed(2), 395, ly + 13); ly += 18; }); }
+      else if (b.isEstimate) { ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.fillText('ESTIMATE NOTE:', 22, ly); ly += 16; ctx.fillStyle = '#334155'; ctx.font = '10px system-ui'; wrapCanvasText(ctx, b.note || 'Rates valid for 7 days. Not a Tax Invoice.', 454, 2).forEach((ln, i) => ctx.fillText(ln, 22, ly + i * 13)); ly += 28; }
+      else if (b.taxMode === 'COMPOSITION') { ctx.fillStyle = '#334155'; ctx.font = 'bold 10px system-ui'; ctx.fillText('Declaration: "Composition taxable person, not eligible to collect tax on supplies"', 22, ly + 4); ly += 22; }
+      ly += 14; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px system-ui';
+      const wLines = wrapCanvasText(ctx, `Amount: ${numToWords(b.grandTotal)}`, 458, 2); wLines.forEach((ln, i) => ctx.fillText(ln, 22, ly + i * 13)); ly += wLines.length * 13 + 4;
+      ctx.fillStyle = '#334155'; ctx.font = '10px system-ui'; ctx.fillText(`Bank: ${prof.bank || '-'} | IFSC: ${prof.ifsc || '-'}`, 22, ly); ly += 15;
+      ctx.font = '9px system-ui'; ctx.fillStyle = '#475569';
+      wrapCanvasText(ctx, `Terms: ${fmtCfg.terms || '1. Goods once sold will not be taken back. 2. Subject to local jurisdiction.'}`, 458, 3).forEach((ln, i) => ctx.fillText(ln, 22, ly + i * 12));
+      
+      ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('QR For Payment', 557, by + 20);
+      let qrOk = false;
+      if (qrImg) { ctx.drawImage(qrImg, 505, by + 28, 104, 104); qrOk = true; }
+      else if (prof.upi && window.qrcode) { try { const qr = window.qrcode(0, 'M'); qr.addData(`upi://pay?pa=${encodeURIComponent(prof.upi)}&pn=${encodeURIComponent(shopName)}&am=${b.grandTotal}&cu=INR`); qr.make(); const cnt = qr.getModuleCount(), cell = 104 / cnt; for (let r = 0; r < cnt; r++) for (let c = 0; c < cnt; c++) { ctx.fillStyle = qr.isDark(r, c) ? '#0f172a' : '#fff'; ctx.fillRect(505 + c * cell, by + 28 + r * cell, Math.ceil(cell), Math.ceil(cell)); } qrOk = true; } catch (e) {} }
+      if (qrOk) { ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px system-ui'; ctx.fillText((prof.upi || 'Scan & Pay').slice(0, 22), 557, by + 148); }
+      else { box(510, by + 35, 94, 94, '#fff'); ctx.fillStyle = '#64748b'; ctx.font = '10px system-ui'; ctx.fillText('Add UPI / QR', 557, by + 76); ctx.fillText('in Settings', 557, by + 92); }
+      
+      ctx.textAlign = 'left'; let ry = by + 20; ctx.fillStyle = '#334155'; ctx.font = '11px system-ui';
+      if (isLast) { if (b.pf > 0) { ctx.fillText('P & F (+)', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.pf), 816, ry); ctx.textAlign = 'left'; ry += 15; } if (b.cdPct > 0) { ctx.fillText(`C.D. (${b.cdPct}%)`, 634, ry); ctx.textAlign = 'right'; ctx.fillText('Applied', 816, ry); ctx.textAlign = 'left'; ry += 15; } ctx.fillText(isReg ? 'Taxable Amt' : 'Sub Total', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.subtotal), 816, ry); ctx.textAlign = 'left'; ry += 16; if (isReg) { if (b.isSameState) { ctx.fillText('CGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.cgst), 816, ry); ctx.textAlign = 'left'; ry += 15; ctx.fillText('SGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.sgst), 816, ry); ctx.textAlign = 'left'; ry += 15; } else { ctx.fillText('IGST', 634, ry); ctx.textAlign = 'right'; ctx.fillText('₹' + fmt2(b.igst), 816, ry); ctx.textAlign = 'left'; ry += 15; } } ctx.fillText('Round Off', 634, ry); ctx.textAlign = 'right'; ctx.fillText((b.roundOff>=0?'+':'')+Number(b.roundOff||0).toFixed(2), 816, ry); ctx.textAlign = 'left'; ry += 10; box(624, ry, 202, 34, col); ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.fillText('Grand Total', 632, ry + 22); ctx.textAlign = 'right'; ctx.font = 'bold 17px system-ui'; ctx.fillText('₹' + fmt(b.grandTotal), 816, ry + 22); ctx.textAlign = 'left'; ry += 46; ctx.fillStyle = '#059669'; ctx.font = 'bold 10px system-ui'; ctx.fillText(`Paid: ₹${fmt(b.paid || 0)} | Due: ₹${fmt(Math.max(0, b.grandTotal - (b.paid || 0)))}`, 634, ry); }
+      else { ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 12px system-ui'; ctx.fillText('C/F to Next page ->', 634, ry + 24); ctx.fillText('₹' + fmt2(runningAmt), 634, ry + 46); }
+      if (signImg) { const sr = Math.min(110 / signImg.width, 40 / signImg.height), sw = signImg.width * sr, sh = signImg.height * sr; ctx.drawImage(signImg, 760 - sw / 2, by + botH - 46 - sh, sw, sh); }
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'right'; ctx.fillText(`For, ${shopName.slice(0, 24)}`, 816, by + botH - 34); ctx.fillStyle = '#64748b'; ctx.font = '10px system-ui'; ctx.fillText('(Authorised Signatory)', 816, by + botH - 18);
+      return cv.toDataURL('image/png');
+      });
+      document.getElementById('bvPagesWrap').innerHTML = activeViewImgUrls.map((u, i) => `<img src="${u}" alt="Page ${i+1}" class="w-full max-w-md rounded-lg shadow bg-white object-contain" />`).join('');
+      };
+      })();
+      </script>
       </body>
       </html>
       
