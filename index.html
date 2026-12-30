@@ -2723,7 +2723,160 @@
       };
       })();
       </script>
+      <script>
+      (function() {
+      const noteEl = document.getElementById('bmScrapNote');
+      if (noteEl && !document.getElementById('bmScrapKg')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'grid grid-cols-2 gap-1.5 mt-1';
+      wrap.innerHTML = `<input id="bmScrapKg" type="number" step="any" min="0" placeholder="♻️ Scrap Kg (e.g. 80)" class="border rounded-lg p-1.5 bg-white font-bold text-amber-900" /><input id="bmScrapName" type="text" value="MS STEEL SCRAP" placeholder="Scrap Item Name" class="border rounded-lg p-1.5 bg-white uppercase font-bold" />`;
+      noteEl.parentElement.appendChild(wrap);
+      }
       
+      const _origOpenBm = openBuildModal;
+      openBuildModal = function(recipeId = '', draftId = '') {
+      _origOpenBm(recipeId, draftId);
+      const d = draftId ? mfgDrafts.find(x => x.id === draftId) : (recipeId ? mfgRecipes.find(x => x.id === recipeId) : null);
+      if (document.getElementById('bmScrapKg')) document.getElementById('bmScrapKg').value = (d && d.scrapKg) ? d.scrapKg : '';
+      if (document.getElementById('bmScrapName')) document.getElementById('bmScrapName').value = (d && d.scrapName) ? d.scrapName : 'MS STEEL SCRAP';
+      };
+      
+      const _origCollect = collectBuildPayload;
+      collectBuildPayload = function() {
+      const p = _origCollect();
+      p.scrapKg = Number(document.getElementById('bmScrapKg')?.value) || 0;
+      p.scrapName = (document.getElementById('bmScrapName')?.value || 'MS STEEL SCRAP').trim().toUpperCase();
+      return p;
+      };
+      
+      const _origExec = executeBuildProduction;
+      executeBuildProduction = function() {
+      const p = collectBuildPayload();
+      _origExec();
+      if (p.outs.length && p.scrapKg > 0 && p.scrapName) {
+      let sc = items.find(x => !x.isService && norm(x.name) === norm(p.scrapName));
+      if (sc) {
+      sc.qty = +(Number(sc.qty || 0) + p.scrapKg).toFixed(3);
+      sc.isRaw = false; sc.isFinished = true; sc.itemKind = 'FINISHED';
+      } else {
+      sc = { id: 'IT_' + Date.now() + 'SC', itemKind: 'FINISHED', isService: false, isRaw: false, isFinished: true, unit: 'Kg', name: p.scrapName, partNo: 'SCRAP', hsn: '7204', gstPct: 18, rack: '', qty: p.scrapKg, netCost: 0, profitPct: 100, sellPrice: 35, supplierHistory: [] };
+      items.unshift(sc);
+      }
+      cloudUpsert('items', toItemRow(sc));
+      saveLocal();
+      }
+      };
+      })();
+      </script>
+      
+      <script>
+      (function() {
+      const DEMO_START_KEY = 'bv_demo_start_v1', DEMO_CNT_KEY = 'bv_demo_bill_cnt_v1';
+      const MAX_DEMO_BILLS = 10, MAX_DEMO_DAYS = 7;
+      
+      if (isDemoMode && !localStorage.getItem(DEMO_START_KEY)) localStorage.setItem(DEMO_START_KEY, String(Date.now()));
+      const _origDemo = enterDemoMode;
+      enterDemoMode = function() {
+      if (!localStorage.getItem(DEMO_START_KEY)) localStorage.setItem(DEMO_START_KEY, String(Date.now()));
+      _origDemo();
+      };
+      
+      function isPlanActive() {
+      const pl = (planInfo && planInfo.plan) || 'TRIAL';
+      if (pl === 'PRO' || pl === 'BASIC') {
+      if (!planInfo.expiresAt) return true;
+      return new Date(planInfo.expiresAt).getTime() > Date.now();
+      }
+      return false;
+      }
+      
+      function getLockReason() {
+      if (isPromoter()) return '';
+      if (isPlanActive()) return '';
+      if (planInfo && (planInfo.plan === 'BLOCKED' || planInfo.plan === 'EXPIRED')) return 'TRIAL_EXPIRED';
+      if (isDemoMode) {
+      const start = Number(localStorage.getItem(DEMO_START_KEY) || Date.now());
+      const cnt = Math.max(sales.length, Number(localStorage.getItem(DEMO_CNT_KEY) || 0));
+      if (cnt >= MAX_DEMO_BILLS || (Date.now() - start) > MAX_DEMO_DAYS * 86400000) return 'DEMO_LIMIT';
+      return '';
+      }
+      if (planInfo && planInfo.plan === 'TRIAL' && planInfo.expiresAt) {
+      if (new Date(planInfo.expiresAt).getTime() < Date.now()) return 'TRIAL_EXPIRED';
+      }
+      return '';
+      }
+      
+      function ensureLockModal() {
+      if (document.getElementById('bizLockModal')) return;
+      const div = document.createElement('div');
+      div.id = 'bizLockModal';
+      div.style.zIndex = '80';
+      div.className = 'hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4';
+      div.innerHTML = `<div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-2xl border-2 border-amber-400 text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h2 id="blTitle" class="font-extrabold text-base text-slate-900">🔒 Upgrade / Login Required</h2><button onclick="document.getElementById('bizLockModal').classList.add('hidden')" class="text-2xl leading-none">&times;</button></div>
+      <p id="blMsg" class="text-slate-700 font-semibold leading-relaxed"></p>
+      <button id="blGoogleBtn" onclick="loginWithGoogle()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl shadow">🔵 Continue with Google (60-Day Cloud Trial)</button>
+      <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 space-y-2">
+      <p class="font-extrabold text-purple-950">🔑 Activation Code Daalein (Promoter se lein):</p>
+      <div class="flex gap-1.5"><input id="blCodeInput" type="text" placeholder="VM27-XXXX-XXXX" class="flex-1 border rounded-lg p-2 bg-white uppercase font-mono font-bold" /><button onclick="unlockFromLockModal()" class="bg-purple-700 text-white font-extrabold px-3 rounded-lg">Activate</button></div>
+      </div>
+      <p class="text-[10px] text-center text-slate-500">Aapke purane bills &amp; stock safe hain (View / Backup chalu rahega).</p>
+      </div>`;
+      document.body.appendChild(div);
+      }
+      
+      window.unlockFromLockModal = async function() {
+      const code = (document.getElementById('blCodeInput').value || '').trim().toUpperCase();
+      if (!code) return alert('Enter Activation Code (e.g. VM27-XXXX-XXXX)!');
+      document.getElementById('setLicenseCode').value = code;
+      await activateLicenseCode();
+      if (!getLockReason()) document.getElementById('bizLockModal').classList.add('hidden');
+      };
+      
+      function checkLockGuard() {
+      const rsn = getLockReason();
+      if (!rsn) return true;
+      ensureLockModal();
+      const isDemo = (rsn === 'DEMO_LIMIT');
+      document.getElementById('blTitle').textContent = isDemo ? '⏳ Free Offline Preview Khatam!' : '🔒 60-Day Trial Khatam Ho Gaya!';
+      document.getElementById('blMsg').innerHTML = isDemo
+      ? 'Aapne <b>Offline Preview (10 Bills / 7 Days)</b> pura use kar liya hai. Aage billing &amp; cloud sync ke liye <b>Google Login</b> karein ya <b>Activation Code</b> daalein.'
+      : 'Aapka <b>60-Day Free Trial</b> pura ho gaya hai. Aage continuous billing, AI Scan &amp; Cloud Sync ke liye apna <b>Activation Code</b> daalein.';
+      document.getElementById('blGoogleBtn').classList.toggle('hidden', !isDemo);
+      document.getElementById('bizLockModal').classList.remove('hidden');
+      return false;
+      }
+      
+      const _oSellOpen = openSellModal, _oSellSave = saveSellBill, _oPurOpen = openPurScanModal, _oBuildOpen = openBuildModal, _oExecBuild = executeBuildProduction, _oSaveExp = saveExpense, _oItemOpen = openItemModal;
+      openSellModal = function(k, e) { if (!checkLockGuard()) return; return _oSellOpen(k, e); };
+      saveSellBill = function() {
+      if (!checkLockGuard()) return;
+      const prevLen = sales.length;
+      _oSellSave();
+      if (isDemoMode && sales.length > prevLen) {
+      const c = Math.max(sales.length, Number(localStorage.getItem(DEMO_CNT_KEY) || 0) + 1);
+      localStorage.setItem(DEMO_CNT_KEY, String(c));
+      updateSyncBadge();
+      }
+      };
+      openPurScanModal = function(m) { if (!checkLockGuard()) return; return _oPurOpen(m); };
+      openBuildModal = function(r, d) { if (!checkLockGuard()) return; return _oBuildOpen(r, d); };
+      executeBuildProduction = function() { if (!checkLockGuard()) return; return _oExecBuild(); };
+      saveExpense = function() { if (!checkLockGuard()) return; return _oSaveExp(); };
+      openItemModal = function(id = '', pre = null, svc = false) { if (!id && !checkLockGuard()) return; return _oItemOpen(id, pre, svc); };
+      
+      const _oBadge = updateSyncBadge;
+      updateSyncBadge = function() {
+      _oBadge();
+      const el = document.getElementById('hdrSyncBadge');
+      if (el && isDemoMode && !isPlanActive()) {
+      const cnt = Math.max(sales.length, Number(localStorage.getItem(DEMO_CNT_KEY) || 0));
+      el.textContent = `Preview (${Math.min(cnt, MAX_DEMO_BILLS)}/${MAX_DEMO_BILLS} Bills)`;
+      }
+      };
+      updateSyncBadge();
+      })();
+      </script>
       </body>
       </html>
       
