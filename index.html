@@ -3103,6 +3103,93 @@
       };
       })();
       </script>
+      <script>
+      (function() {
+      // 1. Clean Format #6 & #7 descriptions (remove third-party names)
+      const f6 = BILL_FORMATS.find(f => f.id === 'NAVY_ORANGE');
+      if (f6) f6.desc = 'Dual-Tone Header + Logo + QR + Sign';
+      const f7 = BILL_FORMATS.find(f => f.id === 'CORP_GST');
+      if (f7) f7.desc = 'Executive Logo + GST Rate Grid + Sign';
+      if (!document.getElementById('onboardingOverlay').classList.contains('hidden')) renderFormatChooser();
+      
+      // 2. Demo & Trial Lock Logic
+      if (isDemoMode && !localStorage.getItem('bv_demo_start_v1')) {
+      localStorage.setItem('bv_demo_start_v1', String(Date.now()));
+      }
+      const _origDemo = enterDemoMode;
+      enterDemoMode = function() {
+      if (!localStorage.getItem('bv_demo_start_v1')) localStorage.setItem('bv_demo_start_v1', String(Date.now()));
+      _origDemo();
+      };
+      
+      function getLockReason() {
+      if (isPromoter()) return '';
+      if (isDemoMode) {
+      const st = Number(localStorage.getItem('bv_demo_start_v1') || Date.now());
+      if ((Date.now() - st) > 7 * 86400000) return 'DEMO_DAYS';
+      if (sales.length >= 10) return 'DEMO_BILLS';
+      return '';
+      }
+      if (planInfo && planInfo.plan === 'TRIAL' && planInfo.expiresAt) {
+      if (new Date(planInfo.expiresAt).getTime() <= Date.now()) return 'TRIAL_EXPIRED';
+      }
+      return '';
+      }
+      
+      function showLicenseLockModal(reason) {
+      let m = document.getElementById('bvLockModal');
+      if (!m) {
+      m = document.createElement('div');
+      m.id = 'bvLockModal';
+      m.style.zIndex = '80';
+      m.className = 'fixed inset-0 bg-black/80 flex items-center justify-center p-4';
+      document.body.appendChild(m);
+      }
+      const isDemoLock = reason.startsWith('DEMO');
+      m.innerHTML = `<div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl border-2 border-amber-400 text-xs">
+      <div class="text-center space-y-1">
+      <div class="text-3xl">🔒</div>
+      <h2 class="font-extrabold text-base text-slate-900">${isDemoLock ? 'Free Preview Limit Complete!' : '60-Day Trial Expired!'}</h2>
+      <p class="text-slate-600">${isDemoLock ? 'Offline Demo mein max <b>10 Bills / 7 Days</b> hi milte hain. Aage billing &amp; cloud sync ke liye Google Login karein!' : 'Aapka 60-day trial khatam ho gaya hai. Continue karne ke liye <b>Activation Code (VM27-XXXX-XXXX)</b> daalein!'}</p>
+      </div>
+      ${isDemoLock ? `<button onclick="document.getElementById('bvLockModal').classList.add('hidden');loginWithGoogle();" class="w-full bg-blue-600 text-white font-extrabold py-3 rounded-xl shadow">🔵 Continue with Google (60-Day Trial)</button>` : `<div class="space-y-2"><input id="bvLockCodeInput" type="text" placeholder="VM27-XXXX-XXXX" class="w-full border-2 border-purple-400 rounded-xl p-2.5 text-center uppercase font-mono font-extrabold text-sm" /><button onclick="window._redeemFromLock()" class="w-full bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow">🔑 Verify &amp; Unlock Plan</button></div>`}
+      <div class="grid grid-cols-2 gap-2 pt-1">
+      <button onclick="downloadFullBackup()" class="bg-slate-100 font-bold py-2 rounded-xl border">⬇️ Backup Data</button>
+      <button onclick="document.getElementById('bvLockModal').classList.add('hidden')" class="bg-slate-900 text-white font-bold py-2 rounded-xl">View Only ✕</button>
+      </div>
+      </div>`;
+      m.classList.remove('hidden');
+      }
+      
+      window._redeemFromLock = async function() {
+      const code = (document.getElementById('bvLockCodeInput')?.value || '').trim().toUpperCase();
+      if (!code) return alert('Activation Code daalein!');
+      if (!sbClient || !currentShopId || !navigator.onLine) return alert('📡 Activation Code verify karne ke liye Internet ON hona zaroori hai!');
+      const { data, error } = await sbClient.rpc('redeem_license_code', { p_code: code, p_shop_id: currentShopId });
+      if (error) return alert('❌ ' + error.message);
+      if (data && data.ok) {
+      planInfo = { plan: data.plan || 'PRO', code, expiresAt: data.days ? new Date(Date.now() + Number(data.days) * 86400000).toISOString() : '' };
+      saveLocal(); applyProfileHeader();
+      document.getElementById('bvLockModal').classList.add('hidden');
+      return alert('🎉 Plan Activated! Ab aap unlimited use kar sakte hain.');
+      }
+      alert('❌ ' + (data?.error || 'Invalid / Used Code'));
+      };
+      
+      const guard = fn => function(...args) {
+      const r = getLockReason();
+      if (r) { showLicenseLockModal(r); return; }
+      return fn.apply(this, args);
+      };
+      
+      openSellModal = guard(openSellModal);
+      saveSellBill = guard(saveSellBill);
+      openBuildModal = guard(openBuildModal);
+      executeBuildProduction = guard(executeBuildProduction);
+      saveActivePurBatch = guard(saveActivePurBatch);
+      saveAllPurBatches = guard(saveAllPurBatches);
+      })();
+      </script>
       </body>
       </html>
       
