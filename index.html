@@ -3363,7 +3363,7 @@
       })();
       </script>
       <script>
-      // === ZERO-BLUR VECTOR PDF ENGINE (ALL 7 FORMATS + QUOTATION) ===
+      // === ZERO-BLUR VECTOR PDF + ULTRA-HD SAVE/SHARE ENGINE ===
       if (Array.isArray(BILL_FORMATS)) {
       BILL_FORMATS.splice(0, BILL_FORMATS.length,
       { id: 'CLASSIC_BLUE', name: '1. Classic Trade Grid', desc: 'Zero-Blur Vector PDF + Full Bordered Grid + QR', color: '#0f172a', headerStyle: 'CENTERED_CLASSIC', logo: false },
@@ -3380,7 +3380,7 @@
       document.getElementById('obName').value = m === 'COMPOSITION' ? 'BHARAT AUTO TRADERS' : 'BHARAT ENGINEERING WORKS';
       document.getElementById('obGstin').value = m === 'COMPOSITION' ? '24CVOPK3421J1ZI' : '24AQXPJ5718P1ZY'; document.getElementById('obState').value = '24';
       document.getElementById('obDefaultGst').value = m === 'COMPOSITION' ? '5' : '18'; document.getElementById('obPhone').value = '9727652837';
-      document.getElementById('obAddress').value = 'Shop No.9/1841, Orazone Complex, Palanpur-Ahmedabad Highway, Palanpur - 385001'; document.getElementById('obPin').value = '385001';
+      document.getElementById('obAddress').value = 'Shop No.9/1841, Orazone Complex, Palanpur-Ahmedabad Highway, Palanpur'; document.getElementById('obPin').value = '385001';
       document.getElementById('obTagline').value = m === 'COMPOSITION' ? 'All Types of Engine Parts - Available For All Cars' : 'Mechanical Seals & Precision Industrial Spares';
       document.getElementById('obBank').value = 'HDFC BANK - 50200103444331'; document.getElementById('obIfsc').value = 'HDFC0003086'; document.getElementById('obUpi').value = 'shop@okhdfc'; renderFormatChooser();
       }
@@ -3397,11 +3397,14 @@
       function renderAllVectorHtml(b, prof, fmtCfg) {
       var col = fmtCfg.color || '#1d4ed8', acc = fmtCfg.accent || '#f97316', stStyle = fmtCfg.headerStyle || 'CENTERED_CLASSIC';
       var shopName = prof.name || 'VISMAY AI', buyer = parties.find(function(p){ return p.id === b.partyId; }) || {};
-      var addrLine = ((prof.address || '') + (prof.pin ? ' - ' + prof.pin : '')).trim();
+      var rawAddr = String(prof.address || '').trim(), rawPin = String(prof.pin || '').trim();
+      var addrLine = (rawPin && rawAddr.indexOf(rawPin) === -1) ? (rawAddr ? rawAddr + ' - ' + rawPin : rawPin) : rawAddr;
+      var bAddr = String(buyer.address || '').trim(), bPin = String(buyer.pin || '').trim();
+      var buyerAddr = (bPin && bAddr.indexOf(bPin) === -1) ? (bAddr ? bAddr + ' - ' + bPin : bPin) : (bAddr || '-');
       var isReg = (!b.isEstimate && b.taxMode === 'REGULAR'), isSame = (b.isSameState !== false);
       var invTitle = b.isEstimate ? (b.isPaperQuote ? 'QUOTATION' : 'ESTIMATE / QUOTATION') : b.taxMode === 'COMPOSITION' ? 'BILL OF SUPPLY' : b.taxMode === 'REGULAR' ? 'TAX INVOICE' : 'BILL / MEMO';
       var stObj = GST_STATES.find(function(s){ return s[0] === (b.partyState || '24'); }), posName = stObj ? (stObj[1] + ' (' + stObj[0] + ')') : (b.partyState || '24');
-      var maxW = (prof.paperSize === 'A5') ? '580px' : '790px';
+      var docW = (prof.paperSize === 'A5') ? '580px' : '790px';
       var upiUrl = prof.upi ? ('upi://pay?pa=' + encodeURIComponent(prof.upi) + '&pn=' + encodeURIComponent(shopName) + '&am=' + b.grandTotal + '&cu=INR') : '';
       var qrHtml = prof.qrData ? '<img src="'+prof.qrData+'" style="width:84px;height:84px;object-fit:contain;display:block;margin:0 auto;"/>' : buildVectorQrSvg(upiUrl, 84);
       var signHtml = prof.signData ? '<img src="'+prof.signData+'" style="max-height:50px;max-width:150px;object-fit:contain;display:block;margin:0 auto;"/>' : '';
@@ -3409,11 +3412,11 @@
       
       if (b.isEstimate && b.isPaperQuote) {
       var qRows = (b.items || []).map(function(it, i){ return '<tr><td class="vc">'+(i+1)+'</td><td class="vl"><b>'+esc(it.name)+'</b></td><td class="vc">'+esc(it.hsn||'-')+'</td><td class="vr">'+Number(it.qty||0)+'</td><td class="vr">'+fmt2(it.rate)+'</td><td class="vr"><b>₹'+fmt2(it.lineTotal ?? it.qty*it.rate)+'</b></td></tr>'; }).join('');
-      return `<div class="vdoc" style="max-width:${maxW};border:1.5px solid #cbd5e1;border-top:7px solid ${col};padding:16px;background:#fff;">
+      return `<div class="vdoc" style="width:${docW};max-width:100%;border:1.5px solid #cbd5e1;border-top:7px solid ${col};padding:16px;background:#fff;">
       <style>.vdoc{font-family:system-ui,-apple-system,sans-serif;color:#0f172a;margin:0 auto;box-sizing:border-box;}.vdoc table{width:100%;border-collapse:collapse;}.vtbl th,.vtbl td{border:1px solid ${col};padding:5px 6px;font-size:10.5px;}.vtbl th{background:#f8fafc;font-weight:700;text-align:center;}.vc{text-align:center;}.vr{text-align:right;font-variant-numeric:tabular-nums;}.vl{text-align:left;}</style>
       <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid ${col};padding-bottom:10px;">${logoHtml}<div style="flex:1;text-align:${logoHtml?'left':'center'};"><div style="font-size:21px;font-weight:900;color:${col};">${esc(shopName)}</div>${prof.tagline?`<div style="font-size:11px;color:#475569;font-weight:600;">${esc(prof.tagline)}</div>`:''}<div style="font-size:10.5px;color:#334155;">${esc(addrLine)} | Mo: ${esc(prof.phone||'-')}</div></div></div>
       <div style="text-align:center;font-size:15px;font-weight:900;color:${col};margin:10px 0;">QUOTATION / ESTIMATE</div>
-      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;"><div><b>To, M/s. ${esc(b.partyName)}</b><div style="color:#475569;">${esc(buyer.address||'-')} | Mo: ${esc(buyer.phone||'-')}</div></div><div style="text-align:right;"><div><b>Ref:</b> ${esc(b.billNo)}</div><div><b>Date:</b> ${esc(b.date)}</div></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;"><div><b>To, M/s. ${esc(b.partyName)}</b><div style="color:#475569;">${esc(buyerAddr)} | Mo: ${esc(buyer.phone||'-')}</div></div><div style="text-align:right;"><div><b>Ref:</b> ${esc(b.billNo)}</div><div><b>Date:</b> ${esc(b.date)}</div></div></div>
       <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:6px 8px;font-size:11px;font-weight:700;color:${col};margin-bottom:8px;">Subject: ${esc(b.subject||'Quotation for Goods / Supply')}</div>
       <table class="vtbl"><thead><tr><th style="width:32px;">Sr</th><th>Particulars Description</th><th style="width:68px;">HSN/SAC</th><th style="width:48px;">Qty</th><th style="width:70px;">Rate</th><th style="width:86px;">Amount</th></tr></thead><tbody>${qRows}</tbody></table>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;"><div style="font-size:10.5px;"><b>In Words:</b> ${esc(numToWords(b.grandTotal))}</div><div style="background:${col};color:#fff;padding:8px 14px;font-weight:900;font-size:14px;white-space:nowrap;">Total: ₹${fmt(b.grandTotal)}</div></div>
@@ -3434,8 +3437,8 @@
       
       var colSpanCount = isReg ? (isSame ? 11 : 9) : (showHsnCol ? 6 : 5);
       var theadHtml = isReg ? (isSame
-      ? `<tr><th rowspan="2" style="width:30px;">Sr</th><th rowspan="2">Particulars / Description</th><th rowspan="2" style="width:62px;">HSN</th><th rowspan="2" style="width:44px;">Qty</th><th rowspan="2" style="width:60px;">Rate</th><th rowspan="2" style="width:70px;">Taxable</th><th colspan="2">CGST</th><th colspan="2">SGST</th><th rowspan="2" style="width:72px;">Total</th></tr><tr><th style="width:34px;">%</th><th style="width:52px;">Amt</th><th style="width:34px;">%</th><th style="width:52px;">Amt</th></tr>`
-      : `<tr><th rowspan="2" style="width:30px;">Sr</th><th rowspan="2">Particulars / Description</th><th rowspan="2" style="width:62px;">HSN</th><th rowspan="2" style="width:44px;">Qty</th><th rowspan="2" style="width:60px;">Rate</th><th rowspan="2" style="width:70px;">Taxable</th><th colspan="2">IGST</th><th rowspan="2" style="width:72px;">Total</th></tr><tr><th style="width:36px;">%</th><th style="width:56px;">Amt</th></tr>`)
+      ? `<tr><th rowspan="2" style="width:28px;">Sr</th><th rowspan="2">Particulars / Description</th><th rowspan="2" style="width:58px;">HSN</th><th rowspan="2" style="width:42px;">Qty</th><th rowspan="2" style="width:56px;">Rate</th><th rowspan="2" style="width:66px;">Taxable</th><th colspan="2">CGST</th><th colspan="2">SGST</th><th rowspan="2" style="width:68px;">Total</th></tr><tr><th style="width:32px;">%</th><th style="width:48px;">Amt</th><th style="width:32px;">%</th><th style="width:48px;">Amt</th></tr>`
+      : `<tr><th rowspan="2" style="width:28px;">Sr</th><th rowspan="2">Particulars / Description</th><th rowspan="2" style="width:58px;">HSN</th><th rowspan="2" style="width:42px;">Qty</th><th rowspan="2" style="width:56px;">Rate</th><th rowspan="2" style="width:66px;">Taxable</th><th colspan="2">IGST</th><th rowspan="2" style="width:68px;">Total</th></tr><tr><th style="width:36px;">%</th><th style="width:54px;">Amt</th></tr>`)
       : `<tr><th style="width:34px;">Sr</th><th>Particulars / Description</th>${showHsnCol?'<th style="width:66px;">HSN</th>':''}<th style="width:52px;">Qty</th><th style="width:72px;">Rate</th><th style="width:86px;">Amount</th></tr>`;
       var totRowCols = isReg ? (isSame ? `<td class="vr"><b>${fmt2(totCgst)}</b></td><td></td><td class="vr"><b>${fmt2(totSgst)}</b></td>` : `<td class="vr"><b>${fmt2(totIgst)}</b></td>`) : '';
       var totRow = `<tr style="background:#f8fafc;border-top:1.5px solid ${col};"><td colspan="${showHsnCol?3:2}" class="vr"><b>Total</b></td><td class="vr"><b>${totQty%1===0?totQty:totQty.toFixed(2)}</b></td><td></td>${isReg?`<td class="vr"><b>${fmt2(b.subtotal||totTaxable)}</b></td><td></td>`:''}${totRowCols}<td class="vr"><b>₹${fmt2(b.grandTotal)}</b></td></tr>`;
@@ -3443,33 +3446,33 @@
       var topHtml = '';
       if (stStyle === 'RIBBON_PAD') {
       topHtml = `<div style="border-bottom:1.5px solid ${col};padding:8px 10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;color:${col};"><span>${b.isEstimate?'Estimate':('GST NO. '+esc(prof.gstin||'N/A'))}</span><span style="border:1.5px solid ${col};padding:2px 12px;background:#f8fafc;">${invTitle}</span><span>Mo: ${esc(prof.phone||'-')}</span></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div style="font-size:24px;font-weight:900;color:${col};line-height:1.1;">${esc(shopName)}</div></div>${prof.tagline?`<div style="text-align:right;font-size:11.5px;font-weight:700;color:${col};max-width:250px;">${esc(prof.tagline)}</div>`:''}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;color:${col};"><span>${b.isEstimate?'Estimate':('GSTIN : '+esc(prof.gstin||'N/A'))}</span><span style="border:1.5px solid ${col};padding:2px 14px;background:#f8fafc;">${invTitle}</span><span>Mo: ${esc(prof.phone||'-')}</span></div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px;">${logoHtml}<div style="text-align:center;"><div style="font-size:24px;font-weight:900;color:${col};line-height:1.1;">${esc(shopName)}</div>${prof.tagline?`<div style="font-size:10.5px;font-weight:700;color:#334155;margin-top:3px;">${esc(prof.tagline)}</div>`:''}</div></div>
       <div style="background:${col};color:#fff;text-align:center;font-size:10.5px;font-weight:700;padding:5px 10px;margin-top:6px;line-height:1.35;">${esc(addrLine)}</div>
       </div>`;
       } else if (stStyle === 'NAVY_ORANGE') {
       topHtml = `<div><div style="display:flex;height:28px;"><div style="flex:1.4;background:${col};"></div><div style="flex:1;background:${acc};color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;letter-spacing:0.5px;">${invTitle}</div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-bottom:2px solid ${acc};">${logoHtml}<div style="flex:1;"><div style="font-size:20px;font-weight:900;color:${col};">${esc(shopName)}</div>${prof.tagline?`<div style="font-size:10px;font-weight:700;color:${acc};">${esc(prof.tagline)}</div>`:''}<div style="font-size:10.5px;color:#334155;">${esc(addrLine)}</div></div><div style="text-align:right;font-size:10.5px;white-space:nowrap;"><div><b>GSTIN:</b> ${esc(prof.gstin||'N/A')}</div><div><b>Mo:</b> ${esc(prof.phone||'-')}</div></div></div></div>`;
       } else if (stStyle === 'SOLID_BANNER') {
-      topHtml = `<div style="background:${col};color:#fff;padding:12px;display:flex;align-items:center;gap:12px;">${logoHtml}<div style="flex:1;text-align:${logoHtml?'left':'center'};"><div style="font-size:22px;font-weight:900;">${esc(shopName)}</div><div style="font-size:10.5px;opacity:0.95;">${esc(addrLine)}</div><div style="font-size:10px;margin-top:2px;">Mo: ${esc(prof.phone||'-')} | GSTIN: ${esc(prof.gstin||'N/A')}</div></div></div>`;
+      topHtml = `<div style="background:${col};color:#fff;padding:12px;display:flex;align-items:center;gap:12px;">${logoHtml}<div style="flex:1;text-align:${logoHtml?'left':'center'};"><div style="font-size:22px;font-weight:900;">${esc(shopName)}</div>${prof.tagline?`<div style="font-size:10.5px;opacity:0.95;margin-top:2px;">${esc(prof.tagline)}</div>`:''}<div style="font-size:10.5px;opacity:0.95;">${esc(addrLine)}</div><div style="font-size:10px;margin-top:2px;">Mo: ${esc(prof.phone||'-')} | GSTIN: ${esc(prof.gstin||'N/A')}</div></div></div>`;
       } else if (stStyle === 'LEFT_LOGO_SPLIT' || stStyle === 'CORP_GST') {
       topHtml = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 12px;border-bottom:1.5px solid ${col};background:${stStyle==='LEFT_LOGO_SPLIT'?'#f8fafc':'#fff'};">
-      <div style="display:flex;align-items:flex-start;gap:12px;">${logoHtml}<div><div style="font-size:20px;font-weight:900;color:${stStyle==='CORP_GST'?'#0f172a':col};">${esc(shopName)}</div>${prof.tagline?`<div style="font-size:10px;font-weight:700;color:${col};">${esc(prof.tagline)}</div>`:''}<div style="font-size:10.5px;color:#334155;max-width:360px;line-height:1.35;">${esc(addrLine)}</div></div></div>
+      <div style="display:flex;align-items:flex-start;gap:12px;">${logoHtml}<div><div style="font-size:20px;font-weight:900;color:${stStyle==='CORP_GST'?'#0f172a':col};">${esc(shopName)}</div>${prof.tagline?`<div style="font-size:10px;font-weight:700;color:${col};">${esc(prof.tagline)}</div>`:''}<div style="font-size:10.5px;color:#334155;max-width:380px;line-height:1.35;">${esc(addrLine)}</div></div></div>
       <div style="text-align:right;font-size:10.5px;line-height:1.45;white-space:nowrap;"><div><b>Phone :</b> ${esc(prof.phone||'-')}</div><div><b>State :</b> ${esc(prof.state||'24')}</div></div>
       </div>`;
       } else {
-      topHtml = `<div style="padding:10px 12px;border-bottom:1.5px solid ${col};display:flex;align-items:center;gap:10px;">${logoHtml}<div style="flex:1;text-align:center;"><div style="font-size:22px;font-weight:900;color:${col};">${esc(shopName)}</div>${prof.tagline?`<div style="font-size:10.5px;color:#475569;font-weight:600;">${esc(prof.tagline)}</div>`:''}<div style="font-size:10.5px;color:#334155;">${esc(addrLine)}</div><div style="font-size:10px;font-weight:700;margin-top:2px;">Mo: ${esc(prof.phone||'-')} | GSTIN: ${esc(prof.gstin||'N/A')} | PAN: ${esc(panFromGstin(prof.gstin)||'-')}</div></div></div>`;
+      topHtml = `<div style="padding:10px 12px;border-bottom:1.5px solid ${col};display:flex;align-items:center;gap:10px;">${logoHtml}<div style="flex:1;text-align:center;"><div style="font-size:22px;font-weight:900;color:${col};">${esc(shopName)}</div>${prof.tagline?`<div style="font-size:10.5px;color:#475569;font-weight:600;margin-top:2px;">${esc(prof.tagline)}</div>`:''}<div style="font-size:10.5px;color:#334155;margin-top:2px;">${esc(addrLine)}</div><div style="font-size:10px;font-weight:700;margin-top:3px;">Mo: ${esc(prof.phone||'-')} | GSTIN: ${esc(prof.gstin||'N/A')} | PAN: ${esc(panFromGstin(prof.gstin)||'-')}</div></div></div>`;
       }
       
       var stripHtml = (stStyle === 'RIBBON_PAD' || stStyle === 'NAVY_ORANGE') ? '' : `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1.5px solid ${col};background:#f8fafc;"><span style="font-weight:800;font-size:11px;">${b.isEstimate?'Estimate / Quote':('GSTIN : '+esc(prof.gstin||'N/A'))}</span><span style="font-weight:900;font-size:14px;color:${col};">${invTitle}</span><span style="font-weight:700;font-size:10px;">${b.isEstimate?'Not a Tax Invoice':'ORIGINAL FOR RECIPIENT'}</span></div>`;
       var thBg = stStyle === 'NAVY_ORANGE' ? `background:${col};color:#fff;` : 'background:#f8fafc;color:#0f172a;';
       
-      return `<div class="vdoc" style="max-width:${maxW};background:#fff;padding:6px;">
+      return `<div class="vdoc" style="min-width:${docW};width:${docW};background:#fff;padding:6px;">
       <style>.vdoc{font-family:system-ui,-apple-system,sans-serif;color:#0f172a;margin:0 auto;box-sizing:border-box;}.vdoc table{width:100%;border-collapse:collapse;}.vtbl th,.vtbl td{border:1px solid ${col};padding:4px 5px;font-size:10.5px;vertical-align:top;}.vtbl th{${thBg}text-align:center;font-weight:700;}.vc{text-align:center;}.vr{text-align:right;font-variant-numeric:tabular-nums;}.vl{text-align:left;}.vmeta td{padding:2px 6px;font-size:10.5px;vertical-align:top;}</style>
       <div style="border:1.5px solid ${col};">
       ${topHtml}${stripHtml}
       <div style="display:grid;grid-template-columns:1.1fr 1fr;border-bottom:1.5px solid ${col};">
-      <div style="border-right:1.5px solid ${col};"><div style="text-align:center;font-weight:700;font-size:10.5px;padding:2px;border-bottom:1px solid ${col};background:#f8fafc;">Customer Detail</div><table class="vmeta"><tr><td style="width:74px;"><b>M/S</b></td><td><b>${esc(b.partyName)}</b></td></tr><tr><td><b>Address</b></td><td>${esc(buyer.address||'-')}${buyer.pin?' - '+esc(buyer.pin):''}</td></tr><tr><td><b>Phone</b></td><td>${esc(buyer.phone||'-')}</td></tr>${b.isEstimate?'':`<tr><td><b>GSTIN</b></td><td>${esc(buyer.gstin||'Unregistered')}</td></tr><tr><td><b>PAN</b></td><td>${esc(panFromGstin(buyer.gstin)||'-')}</td></tr>`}<tr><td><b>Supply</b></td><td>${esc(posName)}</td></tr></table></div>
+      <div style="border-right:1.5px solid ${col};"><div style="text-align:center;font-weight:700;font-size:10.5px;padding:2px;border-bottom:1px solid ${col};background:#f8fafc;">Customer Detail</div><table class="vmeta"><tr><td style="width:74px;"><b>M/S</b></td><td><b>${esc(b.partyName)}</b></td></tr><tr><td><b>Address</b></td><td>${esc(buyerAddr)}</td></tr><tr><td><b>Phone</b></td><td>${esc(buyer.phone||'-')}</td></tr>${b.isEstimate?'':`<tr><td><b>GSTIN</b></td><td>${esc(buyer.gstin||'Unregistered')}</td></tr><tr><td><b>PAN</b></td><td>${esc(panFromGstin(buyer.gstin)||'-')}</td></tr>`}<tr><td><b>Supply</b></td><td>${esc(posName)}</td></tr></table></div>
       <div><table class="vmeta" style="margin-top:4px;"><tr><td style="width:82px;"><b>${b.isEstimate?'Est. No.':'Invoice No.'}</b></td><td><b>${esc(b.billNo)}</b></td></tr><tr><td><b>Date</b></td><td><b>${esc(b.date)}</b></td></tr><tr><td><b>Transport</b></td><td>${esc((b.eway&&b.eway.transName)||b.transport||'-')}</td></tr><tr><td><b>Veh / EWB</b></td><td>${esc((b.eway&&b.eway.vehicle)||b.vehicle||'-')} ${b.eway&&b.eway.no?'/ '+esc(b.eway.no):''}</td></tr></table></div>
       </div>
       <table class="vtbl"><thead>${theadHtml}</thead><tbody>${rowsHtml}<tr style="height:${Math.max(36,190-(b.items||[]).length*24)}px;"><td colspan="${colSpanCount}"></td></tr>${totRow}</tbody></table>
@@ -3502,39 +3505,99 @@
       </div>
       </div>`;
       }
-      if (!window._v2OpenBillWrapped) {
-      window._v2OpenBillWrapped = true;
-      var _origOpenBillView = window.openBillView;
+      window.previewCurrentFormat = function() {
+      try {
+      var mode = (document.getElementById('obTaxMode') && document.getElementById('obTaxMode').value) || 'REGULAR';
+      var getV = function(id, def) { var el = document.getElementById(id); return el ? el.value : def; };
+      window._previewProfile = {
+      name: (getV('obName', 'YOUR COMPANY NAME') || 'YOUR COMPANY NAME').trim().toUpperCase(),
+      taxMode: mode, defaultGst: Number(getV('obDefaultGst', 18)), bizType: getV('obBizType', 'ALL'),
+      gstin: getV('obGstin', '').trim().toUpperCase() || '24ABCDE1234F1Z5', state: getV('obState', '24') || '24',
+      phone: getV('obPhone', '').trim() || '9876543210', address: getV('obAddress', '').trim() || 'Main Market Road, Palanpur',
+      pin: getV('obPin', '').trim() || '385001', tagline: getV('obTagline', '').trim(),
+      bank: getV('obBank', '').trim() || 'HDFC BANK - 5020010344', ifsc: getV('obIfsc', '').trim().toUpperCase() || 'HDFC0003086',
+      upi: getV('obUpi', '').trim(), format: (typeof selectedFormatId !== 'undefined' && selectedFormatId) || 'CLASSIC_BLUE',
+      paperSize: (typeof tempBrand !== 'undefined' && tempBrand.paperSize) || 'A4',
+      logoData: (typeof tempBrand !== 'undefined' && tempBrand.logoData) || '',
+      qrData: (typeof tempBrand !== 'undefined' && tempBrand.qrData) || '',
+      signData: (typeof tempBrand !== 'undefined' && tempBrand.signData) || '',
+      customTheme: typeof customTheme !== 'undefined' ? customTheme : null
+      };
+      var isReg = (mode === 'REGULAR');
+      window._previewBill = {
+      id: '__PREVIEW__', isEstimate: false, billNo: 'PRV-101', dateIso: todayIso(), date: isoToDmy(todayIso()),
+      partyId: 'WALKIN', partyName: 'SAMPLE CUSTOMER PVT LTD', partyState: window._previewProfile.state,
+      taxMode: mode, rateMode: 'EXCL', isSameState: true, transport: 'Shree Ganesh', vehicle: 'GJ08AB1234',
+      pf: 0, cdPct: 0, subtotal: 1000, cgst: isReg ? 90 : 0, sgst: isReg ? 90 : 0, igst: 0, roundOff: 0,
+      grandTotal: isReg ? 1180 : 1000, paid: isReg ? 1180 : 1000, profit: 200,
+      items: [{ name: 'SAMPLE PRODUCT / SEAL', partNo: 'MG-20', hsn: '8484', unit: 'Pcs', gstPct: isReg ? 18 : 0, qty: 2, rate: 500, disPct: 0, taxable: 1000, tax: isReg ? 180 : 0, lineTotal: isReg ? 1180 : 1000 }]
+      };
+      window.openBillView('__PREVIEW__');
+      } catch (e) { alert('Preview Error: ' + e.message); }
+      };
       window.openBillView = async function(billId) {
-      await _origOpenBillView(billId);
+      try {
       var isPrev = (billId === '__PREVIEW__' && window._previewBill && window._previewProfile);
       var b = isPrev ? window._previewBill : sales.find(function(x){ return x.id === billId; });
-      if (!b) return;
+      if (!b) return alert('Bill not found!');
+      activeViewBillId = billId;
       var prof = isPrev ? window._previewProfile : (profile || {});
       var allF = prof.customTheme ? [prof.customTheme].concat(BILL_FORMATS) : BILL_FORMATS;
       var fmtCfg = allF.find(function(f){ return f.id === (prof.format || 'CLASSIC_BLUE'); }) || BILL_FORMATS[0];
+      document.getElementById('bvConvertBtn').classList.toggle('hidden', isPrev || !b.isEstimate);
+      document.getElementById('bvDelBtn').classList.toggle('hidden', isPrev);
+      document.getElementById('bvEditFmtBtn').classList.toggle('hidden', isPrev);
       activeViewVectorHtml = renderAllVectorHtml(b, prof, fmtCfg);
       document.getElementById('bvSub').textContent = `${b.billNo} | ${b.partyName} (${prof.paperSize || 'A4'} • Vector PDF)`;
       document.getElementById('bvPagesWrap').innerHTML = `<div class="w-full overflow-x-auto bg-white rounded-lg shadow p-1">${activeViewVectorHtml}</div>`;
+      document.getElementById('billViewModal').classList.remove('hidden');
+      } catch (e) { alert('Bill View Error: ' + e.message); }
       };
+      function ensureHtml2Canvas() {
+      return new Promise(function(res, rej) {
+      if (window.html2canvas) return res(window.html2canvas);
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+      s.onload = function(){ res(window.html2canvas); };
+      s.onerror = function(){ rej(new Error('Image converter load failed — try Print -> Save as PDF!')); };
+      document.head.appendChild(s);
+      });
       }
-      function printActiveBill() {
+      async function captureVectorHdPng() {
+      var h2c = await ensureHtml2Canvas();
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;padding:10px;z-index:-1;';
+      wrap.innerHTML = activeViewVectorHtml;
+      document.body.appendChild(wrap);
+      try {
+      var docEl = wrap.querySelector('.vdoc') || wrap;
+      var w = docEl.offsetWidth || 790;
+      var cv = await h2c(docEl, { scale: 2.5, width: w, windowWidth: w + 40, backgroundColor: '#ffffff', useCORS: true });
+      return cv.toDataURL('image/png');
+      } finally { wrap.remove(); }
+      }
+      window.downloadBillImg = async function() {
+      try {
+      var u = await captureVectorHdPng();
+      var a = document.createElement('a'); a.href = u; a.download = (activeViewBillId || 'VismayBill') + '_HD.png'; a.click();
+      } catch (e) { alert('⚠️ ' + e.message); }
+      };
+      window.shareBillImg = async function() {
+      try {
+      var u = await captureVectorHdPng();
+      var blob = await (await fetch(u)).blob();
+      var file = new File([blob], (activeViewBillId || 'VismayBill') + '_HD.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Vismay AI Bill' });
+      else { var a = document.createElement('a'); a.href = u; a.download = file.name; a.click(); }
+      } catch (e) { window.downloadBillImg(); }
+      };
+      window.printActiveBill = function() {
       var p = document.getElementById('printableArea'), sz = (profile && profile.paperSize === 'A5') ? 'A5' : 'A4';
-      p.innerHTML = `<style>@page{size:${sz};margin:6mm;} body{margin:0;}</style>` + (activeViewVectorHtml || activeViewImgUrls.map(function(u, i){ return `<img src="${u}" class="${i<activeViewImgUrls.length-1?'print-page-break':''}" style="width:100%;max-width:${sz==='A5'?'530px':'780px'};margin:0 auto;display:block;" />`; }).join(''));
+      p.innerHTML = `<style>@page{size:${sz};margin:6mm;} body{margin:0;}</style>` + activeViewVectorHtml;
       p.classList.remove('hidden'); window.print(); p.classList.add('hidden');
-      }
+      };
       </script>
       </body>
       </html>
-      Sub').textContent = `${b.billNo} | ${b.partyName} (${prof.paperSize || 'A4'} • Vector PDF)`;
-      document.getElementById('bvPagesWrap').innerHTML = `<div class="w-full overflow-x-auto bg-white rounded-lg shadow p-1">${activeViewVectorHtml}</div>`;
-      }
-      function printActiveBill() {
-      var p = document.getElementById('printableArea'), sz = (profile && profile.paperSize === 'A5') ? 'A5' : 'A4';
-      p.innerHTML = `<style>@page{size:${sz};margin:6mm;} body{margin:0;}</style>` + (activeViewVectorHtml || activeViewImgUrls.map(function(u, i){ return `<img src="${u}" class="${i<activeViewImgUrls.length-1?'print-page-break':''}" style="width:100%;max-width:${sz==='A5'?'530px':'780px'};margin:0 auto;display:block;" />`; }).join(''));
-      p.classList.remove('hidden'); window.print(); p.classList.add('hidden');
-      }
-      </script>
-      </body>
-      </html>
+        </html>
       
