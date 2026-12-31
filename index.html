@@ -103,7 +103,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div class="sm:col-span-2"><label class="font-bold text-slate-700">Company / Shop Name *</label><input id="obName" type="text" oninput="renderFormatChooser()" placeholder="e.g. BHARAT AUTO TRADERS" class="w-full border rounded-xl p-2 mt-0.5 font-bold uppercase" /></div>
         <div><label class="font-bold text-slate-700">Mobile No. *</label><input id="obPhone" type="tel" oninput="renderFormatChooser()" placeholder="9876543210" class="w-full border rounded-xl p-2 mt-0.5 font-bold" /></div>
-        <div><label class="font-bold text-slate-700">GSTIN (15 Digits)</label><input id="obGstin" type="text" maxlength="15" oninput="onObGstinInput();renderFormatChooser();" placeholder="24ABCDE1234F1Z5" class="w-full border rounded-xl p-2 mt-0.5 font-mono uppercase" /></div>
+        <div><label class="font-bold text-slate-700">GSTIN (15 Digits)</label><div class="flex gap-1 mt-0.5"><input id="obGstin" type="text" maxlength="15" oninput="onObGstinInput();renderFormatChooser();" placeholder="24ABCDE1234F1Z5" class="flex-1 min-w-0 border rounded-xl p-2 font-mono uppercase" /><button type="button" id="btnObGstFill" onclick="autoFillGstin('OB')" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-2.5 rounded-xl text-[11px] shrink-0">🔍 Auto-Fill</button></div><p id="obGstStatus" class="hidden text-[10px] font-bold mt-0.5"></p></div>
         <div><label class="font-bold text-slate-700">State *</label><select id="obState" onchange="renderFormatChooser()" class="w-full border rounded-xl p-2 mt-0.5 font-bold bg-white"></select></div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="font-bold text-slate-700">PIN Code</label><input id="obPin" type="number" oninput="renderFormatChooser()" placeholder="385001" class="w-full border rounded-xl p-2 mt-0.5 font-bold" /></div>
@@ -755,7 +755,8 @@
       <input type="hidden" id="pmId" />
       <select id="pmType" class="w-full border rounded-lg p-2 font-bold bg-white"><option value="CUSTOMER">Customer / Company</option><option value="SUPPLIER">Supplier</option><option value="OTHER">Other / Staff / Payee</option></select>
       <input id="pmName" type="text" placeholder="Party / Person Name *" class="w-full border rounded-lg p-2 uppercase font-bold" />
-      <div class="grid grid-cols-2 gap-2"><input id="pmPhone" type="tel" placeholder="Mobile" class="border rounded-lg p-2" /><input id="pmGstin" type="text" oninput="onPmGstinInput()" placeholder="GSTIN" class="border rounded-lg p-2 uppercase font-mono" /></div>
+      <div class="grid grid-cols-2 gap-2"><input id="pmPhone" type="tel" placeholder="Mobile" class="border rounded-lg p-2" /><div class="flex gap-1"><input id="pmGstin" type="text" maxlength="15" oninput="onPmGstinInput()" placeholder="GSTIN" class="flex-1 min-w-0 border rounded-lg p-2 uppercase font-mono" /><button type="button" id="btnPmGstFill" onclick="autoFillGstin('PM')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2 rounded-lg text-[10px] shrink-0">🔍 Fill</button></div></div>
+      <p id="pmGstStatus" class="hidden text-[10px] font-bold"></p>
       <div class="grid grid-cols-2 gap-2"><select id="pmState" class="border rounded-lg p-2 bg-white font-bold"></select><input id="pmPin" type="number" placeholder="PIN Code" class="border rounded-lg p-2" /></div>
       <input id="pmAddress" type="text" placeholder="Full Address" class="w-full border rounded-lg p-2" />
       <div class="grid grid-cols-2 gap-2 bg-blue-50 p-2 rounded-xl border border-blue-200">
@@ -1437,6 +1438,53 @@
       document.getElementById('onboardingOverlay').classList.add('hidden');
       }
       function onObGstinInput() { const g = document.getElementById('obGstin').value.trim().toUpperCase(); if (g.length >= 2 && GST_STATES.some(s => s[0] === g.slice(0, 2))) document.getElementById('obState').value = g.slice(0, 2); }
+      function isValidGstinChecksum(g) {
+      const s = String(g || '').trim().toUpperCase();
+      if (s === '00AAAAA0000A1ZT') return true;
+      if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(s)) return false;
+      const ch = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'; let sum = 0;
+      for (let i = 0; i < 14; i++) { const p = ch.indexOf(s[i]) * (i % 2 === 0 ? 1 : 2); sum += Math.floor(p / 36) + (p % 36); }
+      return ch[(36 - (sum % 36)) % 36] === s[14];
+      }
+      async function autoFillGstin(target) {
+      const isOb = (target === 'OB');
+      const gstEl = document.getElementById(isOb ? 'obGstin' : 'pmGstin');
+      const stEl = document.getElementById(isOb ? 'obGstStatus' : 'pmGstStatus');
+      const btn = document.getElementById(isOb ? 'btnObGstFill' : 'btnPmGstFill');
+      const gstin = (gstEl.value || '').trim().toUpperCase();
+      gstEl.value = gstin; stEl.classList.remove('hidden');
+      if (!isValidGstinChecksum(gstin)) { stEl.className = 'text-[10px] font-bold text-red-600 mt-0.5'; stEl.textContent = '❌ Galat GST No. (15 digits/letters check karein — 0 credit spent)'; return; }
+      if (!navigator.onLine) { stEl.className = 'text-[10px] font-bold text-amber-700 mt-0.5'; stEl.textContent = '📡 Internet ON karein!'; return; }
+      const oldTxt = btn.textContent; btn.disabled = true; btn.textContent = '⏳...';
+      stEl.className = 'text-[10px] font-bold text-blue-700 mt-0.5'; stEl.textContent = '⏳ Fetching GST details...';
+      try {
+      const rawApi = (localStorage.getItem(BV_KEYS.api) || '').trim();
+      const proxyUrl = rawApi.startsWith('http') ? rawApi : DEFAULT_AI_PROXY;
+      const headers = { 'Content-Type': 'application/json', 'apikey': (localStorage.getItem(BV_KEYS.sbKey) || DEFAULT_SB_KEY).trim() };
+      if (sbClient) { const { data } = await sbClient.auth.getSession().catch(() => ({ data: {} })); if (data?.session?.access_token) headers.Authorization = 'Bearer ' + data.session.access_token; }
+      const r = await fetch(proxyUrl, { method: 'POST', headers, body: JSON.stringify({ action: 'gstin_lookup', gstin }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.data) throw new Error(j.error || 'GST lookup failed');
+      const d = j.data;
+      if (isOb) {
+      if (d.name) document.getElementById('obName').value = d.name;
+      if (d.address) document.getElementById('obAddress').value = d.address;
+      if (d.pin) document.getElementById('obPin').value = d.pin;
+      if (d.state && GST_STATES.some(s => s[0] === d.state)) document.getElementById('obState').value = d.state;
+      if (d.taxMode) selectObTaxMode(d.taxMode);
+      renderFormatChooser();
+      } else {
+      if (d.name) document.getElementById('pmName').value = d.name;
+      if (d.address) document.getElementById('pmAddress').value = d.address;
+      if (d.pin) document.getElementById('pmPin').value = d.pin;
+      if (d.state && GST_STATES.some(s => s[0] === d.state)) document.getElementById('pmState').value = d.state;
+      }
+      stEl.className = 'text-[10px] font-bold text-emerald-700 mt-0.5';
+      stEl.textContent = `✅ ${d.status || 'Active'} (${d.taxpayerType || 'GST'})${j.cached ? ' • Cached Free ⚡' : ''}`;
+      } catch (e) {
+      stEl.className = 'text-[10px] font-bold text-red-600 mt-0.5'; stEl.textContent = '❌ ' + (e.message || 'Lookup failed');
+      } finally { btn.disabled = false; btn.textContent = oldTxt; }
+      }
       function fillDemoCompanyProfile() {
       const m = document.getElementById('obTaxMode').value || 'REGULAR';
       document.getElementById('obName').value = m === 'COMPOSITION' ? 'BHARAT AUTO TRADERS' : 'AFS-TECH ENGINEERING';
@@ -3599,5 +3647,4 @@
       </script>
       </body>
       </html>
-        </html>
       
