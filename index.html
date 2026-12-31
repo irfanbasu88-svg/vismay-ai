@@ -3502,8 +3502,10 @@
       </div>
       </div>`;
       }
-      var _origOpenBillView = openBillView;
-      async function openBillView(billId) {
+      if (!window._v2OpenBillWrapped) {
+      window._v2OpenBillWrapped = true;
+      var _origOpenBillView = window.openBillView;
+      window.openBillView = async function(billId) {
       await _origOpenBillView(billId);
       var isPrev = (billId === '__PREVIEW__' && window._previewBill && window._previewProfile);
       var b = isPrev ? window._previewBill : sales.find(function(x){ return x.id === billId; });
@@ -3513,6 +3515,18 @@
       var fmtCfg = allF.find(function(f){ return f.id === (prof.format || 'CLASSIC_BLUE'); }) || BILL_FORMATS[0];
       activeViewVectorHtml = renderAllVectorHtml(b, prof, fmtCfg);
       document.getElementById('bvSub').textContent = `${b.billNo} | ${b.partyName} (${prof.paperSize || 'A4'} • Vector PDF)`;
+      document.getElementById('bvPagesWrap').innerHTML = `<div class="w-full overflow-x-auto bg-white rounded-lg shadow p-1">${activeViewVectorHtml}</div>`;
+      };
+      }
+      function printActiveBill() {
+      var p = document.getElementById('printableArea'), sz = (profile && profile.paperSize === 'A5') ? 'A5' : 'A4';
+      p.innerHTML = `<style>@page{size:${sz};margin:6mm;} body{margin:0;}</style>` + (activeViewVectorHtml || activeViewImgUrls.map(function(u, i){ return `<img src="${u}" class="${i<activeViewImgUrls.length-1?'print-page-break':''}" style="width:100%;max-width:${sz==='A5'?'530px':'780px'};margin:0 auto;display:block;" />`; }).join(''));
+      p.classList.remove('hidden'); window.print(); p.classList.add('hidden');
+      }
+      </script>
+      </body>
+      </html>
+      Sub').textContent = `${b.billNo} | ${b.partyName} (${prof.paperSize || 'A4'} • Vector PDF)`;
       document.getElementById('bvPagesWrap').innerHTML = `<div class="w-full overflow-x-auto bg-white rounded-lg shadow p-1">${activeViewVectorHtml}</div>`;
       }
       function printActiveBill() {
