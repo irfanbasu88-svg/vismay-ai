@@ -483,7 +483,7 @@
       </div>
       
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-2">
-      <div class="flex flex-wrap justify-between items-center gap-1.5"><label class="font-bold text-emerald-900">👤 Customer / Company:</label><div class="flex gap-1.5"><label class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold cursor-pointer"><input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleSellCustomerScan(event)" />📸 Card/Bill Scan</label><button onclick="openPartyModal('CUSTOMER', true)" class="bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold">+ Add</button></div></div>
+      <div class="flex flex-wrap justify-between items-center gap-1.5"><label class="font-bold text-emerald-900">👤 Customer / Company:</label><div class="flex gap-1.5"><label class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold cursor-pointer"><input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleSellCustomerScan(event)" />📸 Card/Bill Scan</label><button type="button" onclick="editSelectedSellParty()" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">✏️ Edit</button><button onclick="openPartyModal('CUSTOMER', true)" class="bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold">+ Add</button></div></div>
       <p id="sbScanStatus" class="hidden text-[11px] font-bold text-indigo-700"></p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="sbParty" onchange="onSellPartyChange()" class="sm:col-span-2 border rounded-lg p-2 bg-white font-bold"></select><input id="sbDate" type="date" class="border rounded-lg p-2 bg-white font-bold" /></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"><div id="sbPlaceWrap" class="flex items-center justify-between gap-2"><span class="font-semibold">Customer State:</span><select id="sbState" onchange="renderSellCart()" class="flex-1 border rounded-lg px-2 py-1 bg-white font-bold"></select></div><div id="sbRateModeWrap" class="flex items-center justify-between gap-2"><span class="font-semibold">Rate Type:</span><select id="sbRateMode" onchange="renderSellCart()" class="flex-1 border-2 border-blue-400 rounded-lg px-2 py-1 bg-blue-50 text-blue-900 font-extrabold"><option value="EXCL">Rate Excl. GST (Tax Extra)</option><option value="INCL">Rate Incl. GST (MRP)</option></select></div></div>
@@ -765,9 +765,9 @@
       <input id="pmUpi" type="text" placeholder="📲 UPI ID" class="border rounded-lg p-1.5 bg-white" />
       </div>
       <button onclick="savePartyModal()" class="w-full bg-blue-600 text-white font-extrabold py-2.5 rounded-xl">✅ Save Party</button>
+      <button id="pmDelBtn" type="button" onclick="deletePartyFromModal()" class="hidden w-full bg-red-50 text-red-700 border border-red-300 font-bold py-2 rounded-xl">🗑️ Delete Party</button>
       </div>
       </div>
-      
       <div id="partyLedgerModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
       <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-xs">
       <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center"><h2 id="plTitle" class="font-bold text-sm truncate">Party Ledger</h2><button onclick="document.getElementById('partyLedgerModal').classList.add('hidden')" class="text-2xl">&times;</button></div>
@@ -2455,9 +2455,29 @@
       }
       function printLedgerStatement() { const evs = getFilteredLedgerEvents(), sum = document.getElementById('hsDayTotals').textContent, p = document.getElementById('printableArea'); p.innerHTML = `<div style="max-width:780px;margin:0 auto;padding:20px;font-family:system-ui;"><h2 style="margin:0;">${esc((profile&&profile.name)||'VISMAY AI')} — LEDGER STATEMENT</h2><p style="font-size:12px;color:#475569;">${esc(sum)}</p><hr style="margin:10px 0;"/><table style="width:100%;border-collapse:collapse;font-size:12px;"><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Date</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Particulars</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Ref</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Amount (₹)</th></tr>${evs.map(e=>`<tr><td style="border:1px solid #e2e8f0;padding:5px;">${esc(e.date)}</td><td style="border:1px solid #e2e8f0;padding:5px;">${esc(e.title)}</td><td style="border:1px solid #e2e8f0;padding:5px;">${esc(e.sub)}</td><td style="border:1px solid #e2e8f0;padding:5px;text-align:right;font-weight:bold;">₹${fmt2(e.amt)}</td></tr>`).join('')}</table></div>`; p.classList.remove('hidden'); window.print(); p.classList.add('hidden'); }
       function exportLedgerCsv() { const evs = getFilteredLedgerEvents(); saveCsvFile(`VismayAI_Ledger_${todayIso()}.csv`, [['Date','Type','Party / Particulars','Ref / Note','Amount','Paid'], ...evs.map(e => [e.date, e.kind, e.title, e.sub, e.amt, e.paid])]); }
-      
+      function editSelectedSellParty() {
+      const pid = document.getElementById('sbParty').value;
+      if (!pid || pid === 'WALKIN') return alert('Walk-in Customer edit/delete nahi hota — + Add dabayein.');
+      openPartyModal('CUSTOMER', true, pid);
+      }
+      function deletePartyFromModal() {
+      const eid = document.getElementById('pmId').value;
+      if (!eid || eid === 'WALKIN') return;
+      const p = parties.find(x => x.id === eid);
+      if (!confirm(`"${p ? p.name : 'Party'}" ko permanently delete karein?`)) return;
+      parties = parties.filter(x => x.id !== eid);
+      cloudDelete('parties', eid);
+      document.getElementById('partyModal').classList.add('hidden');
+      saveLocal();
+      if (!document.getElementById('sellModal').classList.contains('hidden')) {
+      const cus = parties.filter(x => x.type === 'CUSTOMER');
+      document.getElementById('sbParty').innerHTML = cus.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      onSellPartyChange();
+      }
+      }
       function openPartyModal(defType = 'CUSTOMER', fromSell = false, editId = '') {
       returnToSellAfterParty = fromSell; document.getElementById('pmId').value = editId;
+      document.getElementById('pmDelBtn').classList.toggle('hidden', !editId || editId === 'WALKIN');
       if (editId) {
       const p = parties.find(x => x.id === editId); if (!p) return;
       document.getElementById('pmType').value = p.type; document.getElementById('pmName').value = p.name; document.getElementById('pmPhone').value = p.phone || '';
